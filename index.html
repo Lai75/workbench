@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>我的工作台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a developer's daily workbench, dense and exact, with a sense of progress
    IDEA a planning office's pinned-up boards: ruled white sheets on a stone wall, one brick-red pen for what matters
@@ -407,32 +407,114 @@ details.rv b{font-weight:500;color:var(--muted)}
 }
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}td,th{padding:9px 8px}.stats{gap:10px}.stat{padding:14px}.search{max-width:none}}
 
-/* 首页：先给行动，再给状态 */
-.action-lead{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;padding:clamp(22px,3vw,34px);background:var(--card);border:1px solid var(--line2);border-radius:8px}
+/* Visual refresh: calm studio workspace */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f1f4f1,#131b18);
+  --card:light-dark(#ffffff,#1d2823);
+  --ink:light-dark(#17231e,#edf4ef);
+  --muted:light-dark(#5f7068,#a7b8ae);
+  --faint:light-dark(#7d8c84,#819188);
+  --line:light-dark(#dfe7e1,#304039);
+  --line2:light-dark(#c2d0c7,#45594e);
+  --soft:light-dark(#e9efeb,#26332d);
+  --acc:light-dark(#17775d,#71c6a0);
+  --acc2:light-dark(#b2dcc5,#2e604c);
+  --red:light-dark(#bd4f45,#f08e7d);
+  --blue:light-dark(#3974a7,#8bb9e1);
+  --yellow:light-dark(#a86e17,#e5b967);
+  --green:light-dark(#287b5b,#78cea0);
+  --pink:light-dark(#a64f7f,#de91ba);
+  --bad:light-dark(#b42318,#f0806e);
+  --warn:light-dark(#9a5b00,#e7b862);
+  --good:light-dark(#287b5b,#7ed69b);
+  --tint-acc:light-dark(#e1f0e7,#203b30);
+  --tint-red:light-dark(#f7e5e1,#432521);
+  --red-ink:light-dark(#963c34,#f3a092);
+  --tint-amber:light-dark(#f5edda,#3a321f);
+  --amber-ink:light-dark(#7a5000,#e9c27a);
+  --tint-blue:light-dark(#e5edf5,#202f3d);
+  --blue-ink:light-dark(#285c88,#9db9ee);
+  --tint-good:light-dark(#e3f1e8,#1d382b)
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+body{font:15px/1.55 "Manrope","Noto Sans SC",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+.app{grid-template-columns:248px minmax(0,1fr)}
+.side{background:#172b24;border-right:1px solid #294138;padding:26px 14px}
+.brand{font-size:19px;color:#f0f5f1;padding:0 12px 22px}
+.gt2{color:#94aa9d;padding:18px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.04em}
+.side a{color:#bdcdc3;min-height:44px;border-radius:10px;font-size:14px}
+.side a:hover{background:#21382f;color:#fff}
+.side a.on{background:#2b4439;color:#fff;box-shadow:none}
+.side .cnt{color:#8fa79a}
+.side .foot2{color:#92a89c}
+main{max-width:1360px;padding:clamp(24px,3.5vw,48px) clamp(20px,4vw,56px) 72px}
+.page.on{gap:22px}
+h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;letter-spacing:-.025em}
+.ph p{font-size:14px;color:var(--muted)}
+.box,.stat{border-radius:14px;border-color:var(--line);box-shadow:0 2px 3px rgba(18,40,29,.035),0 10px 28px rgba(18,40,29,.035)}
+.panel .hd{padding:20px 22px 15px}
+.panel h2{font-size:16px;letter-spacing:-.01em}
+.cap{font-size:13px;color:var(--muted)}
+.row{padding:12px 22px}
+.grp{padding:14px 22px 7px}
+.btn{min-height:40px;padding:0 15px;border-radius:9px;border-color:var(--line2);font-weight:600;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+.btn:hover{border-color:var(--line2);transform:translateY(-1px)}
+.btn.primary{background:#17775d;border-color:#17775d;color:#fff}
+.btn.primary:hover{background:#12684f;border-color:#12684f}
+:root[data-theme=dark] .btn.primary{background:#267a5e;border-color:#267a5e;color:#fff}
+.stat{padding:17px 19px}
+.stat .k,.kpi .k{font-size:13px;color:var(--muted)}
+.kpi{padding:18px 20px}
+input,select,textarea{border-radius:9px;border-color:var(--line2)}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.proj{border-radius:10px;padding:16px}
+.proj:hover{border-color:var(--line2);transform:translateY(-1px);transition:transform .16s ease,border-color .16s ease}
+.empty{color:var(--muted)}
+.action-lead{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:clamp(26px,4vw,42px);background:#173b30;color:#f4f8f5;border:0;border-radius:18px;box-shadow:0 14px 32px rgba(18,55,42,.12)}
 .action-copy{max-width:62ch}
-.action-copy h2{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.15;letter-spacing:-.025em}
-.action-copy p{margin:10px 0 0;color:var(--muted);font-size:15px;line-height:1.55}
-.action-buttons{display:flex;align-items:center;gap:16px;flex-wrap:wrap;flex:none}
-.action-secondary{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
-.action-secondary:hover{color:var(--ink)}
+.action-copy h2{margin:0;font-size:clamp(26px,3.3vw,40px);line-height:1.12;letter-spacing:-.03em;color:#f4f8f5}
+.action-copy p{margin:12px 0 0;color:#c2d6cb;font-size:15px;line-height:1.6}
+.action-buttons{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex:none}
+.action-buttons .btn.primary{background:#d8ef8b;border-color:#d8ef8b;color:#213327}
+.action-buttons .btn.primary:hover{background:#cce77a;border-color:#cce77a}
+.action-secondary{font-size:14px;font-weight:500;color:#e2eee7;text-decoration:underline;text-underline-offset:4px}
+.action-secondary:hover{color:#fff}
 .home-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"today projects" "progress goals";align-items:start}
 .home-today{grid-area:today}.home-projects{grid-area:projects}.home-progress{grid-area:progress}.home-goals{grid-area:goals}
 .home-grid .hd{align-items:flex-start}
 .home-metrics{display:grid;gap:10px}
 .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.section-heading h2{margin:0;font-size:17px}
+.section-heading h2{margin:0;font-size:16px}
 .section-heading p{margin:0;color:var(--faint);font-size:13px}
-@media(max-width:760px){
-  .action-lead{align-items:flex-start;flex-direction:column;gap:18px}
+::selection{background:#bde5cf;color:#173b30}
+@media(max-width:900px){
+  .app{grid-template-columns:220px minmax(0,1fr)}
+  main{padding:24px 24px 64px}
   .home-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"today" "projects" "progress" "goals"}
+}
+@media(max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .side{background:#172b24;border-top-color:#294138}
+  .side a{color:#bdcdc3}
+  .side a.on{background:#2b4439;color:#fff}
+  .action-lead{align-items:flex-start;flex-direction:column;gap:20px}
   #p-overview #kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .morepanel:not([hidden]){background:#1d2823;border-color:#304039;box-shadow:0 10px 30px rgba(0,0,0,.24)}
+  .morepanel a{color:#edf4ef}
 }
 @media(max-width:560px){
-  .action-lead{padding:20px}
-  .action-copy h2{font-size:25px}
-  .action-buttons{width:100%;align-items:flex-start}
-  .action-buttons .btn{min-height:42px}
+  main{padding:20px 14px calc(82px + env(safe-area-inset-bottom))}
+  .action-lead{padding:22px 20px;border-radius:14px}
+  .action-copy h2{font-size:27px}
+  .action-buttons{width:100%;align-items:flex-start;gap:14px}
+  .action-buttons .btn{min-height:44px}
   .section-heading{align-items:flex-start;flex-direction:column;gap:3px}
+  .box,.stat{border-radius:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
 </style>
 </head>
@@ -441,7 +523,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   <nav class="side" id="side">
     <div class="brand">我的工作台</div>
     <div class="gt2">今天</div>
-    <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>总览</a>
+    <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>今天</a>
     <a href="#todos" data-p="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
     <div class="gt2">推进</div>
     <a href="#projects" data-p="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
