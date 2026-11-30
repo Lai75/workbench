@@ -84,6 +84,12 @@ h1{font-size:clamp(30px,3.4vw,44px);line-height:1.08;font-weight:700;margin:0;te
 .bar.over i{background:var(--red)}
 .prow{display:flex;justify-content:space-between;font-size:13px;color:var(--faint)}
 .next{font-size:14px}.next b{color:var(--muted);font-weight:500}
+.nextf{display:flex;align-items:center;gap:8px}
+.nextf b{flex:none}
+.nextf input{flex:1;min-width:0;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 8px}
+.nextf input:hover{border-color:var(--line)}
+.nextf input:focus{border-color:var(--acc);outline:none;background:var(--card)}
+.nextf .btn{flex:none;min-height:32px;padding:0 10px;font-size:13px}
 .note{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .mini-proj{padding:12px 20px;border-top:1px solid var(--line);display:grid;gap:2px}
 .mini-proj .line1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
@@ -1213,7 +1219,7 @@ function renderProjDetail(){
         ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接 ↗</a>` : ''}</div>
       <div><div class="prow"><span>${t.length ? `任务完成 ${t.filter(x => x.status === 'done').length}/${t.length}` : '还没有任务，进度按手动填写'}${p.start ? ' · ' + esc(p.start) + ' 开始' : ''}</span><span class="num" style="color:var(--ink);font-weight:600">${prog}%</span></div>
         <div class="bar" style="height:6px"><i style="width:${prog}%"></i></div></div>
-      ${p.next ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : ''}${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? '<button type="button" class="btn" data-act="next-done">✓ 做完了</button>' : ''}</form>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     </section>
     <div class="dash">
       <section class="box panel s8"><div class="hd"><h2>任务看板</h2><span class="sub">用 ← → 移动任务</span></div><div class="kanban">${col('todo', '待做')}${col('doing', '进行中')}${col('done', '完成')}</div></section>
@@ -1515,6 +1521,10 @@ function projAct(e){
   const bid = b.closest('[data-bid]')?.dataset.bid, bug = bid && p.bugs.find(x => x.id === bid);
   const cols = ['todo', 'doing', 'done'];
   if(act === 'p-edit') openProj(p);
+  if(act === 'next-done'){ const old = p.next; p.next = '';
+    if(p.kind === 'work' || !p.repo) (p.logs = p.logs || []).unshift({id: uid(), date: todayStr(), text: '完成：' + old, next: ''});
+    log(`项目「${p.name}」完成：${old}`, 'var(--green)'); persist('station-projects'); renderProjDetail();
+    document.querySelector('#projDetail [data-form="next"] input')?.focus(); toast('做完了，写下一步吧'); }
   if(act === 'p-del'){ const i = projects().indexOf(p); projects().splice(i, 1); persist('station-projects'); location.hash = 'projects';
     toast('已删除“' + p.name + '”', () => { projects().splice(i, 0, p); persist('station-projects'); }); }
   if(task && (act === 't-left' || act === 't-right')){
@@ -1534,6 +1544,7 @@ function projAct(e){
   if(act === 'note-open'){ ui.nopen = b.dataset.nid; location.hash = 'notes'; }
 }
 $('projDetail').addEventListener('click', projAct);
+$('projDetail').addEventListener('focusout', e => { const f = e.target.closest('form[data-form="next"]'); if(f && !f.contains(e.relatedTarget)) f.requestSubmit(); });
 $('projDetail').addEventListener('keydown', e => {
   const inp = e.target.closest('[data-addtask]'); if(!inp || e.key !== 'Enter' || e.isComposing) return;
   e.preventDefault();
@@ -1547,6 +1558,7 @@ $('projDetail').addEventListener('submit', e => {
   const p = findProj(ui.pid); if(!p) return;
   const v = Object.fromEntries(new FormData(f).entries());
   if(f.dataset.form === 'bug'){ if(!v.title.trim()) return; p.bugs.unshift({id: uid(), title: v.title.trim(), sev: v.sev, fixed: false, at: todayStr()}); log(`记录 bug「${v.title.trim()}」· ${p.name}`, 'var(--red)'); }
+  if(f.dataset.form === 'next'){ const n = v.next.trim(); if(n === (p.next || '')) return; p.next = n; toast(n ? '下一步已更新' : '已清空下一步'); }
   if(f.dataset.form === 'log'){ const text = v.text.trim(), next = v.next.trim(); if(!text) return;
     (p.logs = p.logs || []).unshift({id: uid(), date: v.date || todayStr(), text, next});
     p.logs.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
