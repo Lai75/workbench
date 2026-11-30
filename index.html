@@ -270,6 +270,15 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .kc .mv{display:flex;gap:2px;justify-content:flex-end}
 .kc .mv button{width:28px;height:28px;border-radius:6px;color:var(--faint);font-size:14px}
 .kc .mv button:hover{background:var(--soft);color:var(--ink)}
+.kc button.t{text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
+.kc button.t:hover{text-decoration:underline}
+.kc .nt{font-size:12px;color:var(--faint);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.vn{width:72px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;color:var(--ink)}
+.vn:hover{border-color:var(--line)}
+.vn:focus{border-color:var(--acc);outline:none;background:var(--card)}
+.vn::placeholder{color:var(--faint)}
+#vidList td:first-child{min-width:160px}
+#vidList td.r{padding-left:4px;padding-right:4px}
 .kadd{min-height:36px!important;font-size:14px!important;border-style:dashed!important;background:transparent!important}
 .inl{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap}
 .inl input,.inl select{min-height:38px;font-size:15px;flex:1;min-width:120px}
@@ -634,13 +643,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0
       <div class="ph"><div><h1>短视频</h1><p>每条视频从选题到发布按看板推进，发布后记下播放和互动数据</p></div><button class="btn primary" data-new="video">＋ 新视频</button></div>
       <div class="stats" id="vidStats"></div>
       <section class="box panel">
-        <div class="hd"><div><h2>制作进度</h2><p class="cap">用 ← → 移动；待发布再点 → 就算发布了</p></div><div class="seg" id="vidSeg"></div></div>
+        <div class="hd"><div><h2>制作进度</h2><p class="cap">用 ← → 移动，点标题看脚本；待发布再点 → 就算发布了</p></div></div>
         <div class="kanban vk" id="vidBoard"></div>
       </section>
       <section class="box panel">
-        <div class="hd"><h2>已发布</h2><span class="sub">点 ✎ 更新播放、点赞等数字</span></div>
+        <div class="hd"><h2>已发布</h2><span class="sub" id="vidHint">数字直接在表格里改，自动保存</span></div>
         <div style="overflow-x:auto"><table>
-          <thead><tr><th>视频</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">评论</th><th class="r hide-s">涨粉</th><th style="width:80px"></th></tr></thead>
+          <thead><tr><th>视频</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">评论</th><th class="r hide-s">涨粉</th><th class="r hide-s">互动率</th><th style="width:80px"></th></tr></thead>
           <tbody id="vidList"></tbody>
         </table></div>
       </section>
@@ -810,7 +819,7 @@ const services = () => data['station-services'], notes = () => data['station-not
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let tasks = [], loggedIn = false;
-let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pkind: 'all', vplat: 'all'};
+let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pkind: 'all'};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -1594,12 +1603,12 @@ document.addEventListener('click', e => { if(!e.target.closest('#morePanel, #mor
 /* ---------- 短视频 ---------- */
 const VSTAGE = [['idea', '选题'], ['shoot', '拍摄'], ['edit', '剪辑'], ['ready', '待发布']];
 const VORDER = ['idea', 'shoot', 'edit', 'ready', 'posted'];
-const PLAT = {tiktok: 'TikTok', youtube: 'YouTube', both: 'TikTok + YouTube'};
 const VNUM = ['views', 'likes', 'comments', 'subs'];
-const fmtN = n => n == null || n === '' ? '<span class="sub">—</span>' : (+n).toLocaleString('en-MY');
-const onPlat = v => ui.vplat === 'all' || v.platform === ui.vplat || v.platform === 'both';
+const vRate = v => +v.views ? ((+v.likes || 0) + (+v.comments || 0)) / v.views : null;
+// 发布超过 2 天还没填播放数
+const needsData = v => v.views == null && v.postedAt && daysFromToday(v.postedAt) <= -2;
 function renderVideos(){
-  const list = videos().filter(onPlat), posted = list.filter(v => v.stage === 'posted');
+  const list = videos(), posted = list.filter(v => v.stage === 'posted');
   const wk = weekRange(0), d30 = localDate(new Date(Date.now() - 30 * 864e5));
   const recent = posted.filter(v => (v.postedAt || '') >= d30), views30 = recent.reduce((s, v) => s + (+v.views || 0), 0);
   $('vidStats').innerHTML = [
@@ -1608,20 +1617,22 @@ function renderVideos(){
     ['近 30 天播放', views30.toLocaleString('en-MY'), `${recent.length} 条视频`],
     ['平均每条播放', recent.length ? Math.round(views30 / recent.length).toLocaleString('en-MY') : '–', '近 30 天发布的']]
     .map(([k, v, sub]) => `<div class="stat"><div class="k">${k}</div><div class="v num" style="font-size:26px">${v}</div><div class="s">${esc(sub)}</div></div>`).join('');
-  $('vidSeg').innerHTML = [['all', '全部'], ['tiktok', 'TikTok'], ['youtube', 'YouTube']].map(([k, l]) => `<button data-v="${k}" class="${ui.vplat === k ? 'on' : ''}">${l}</button>`).join('');
   $('vidBoard').innerHTML = VSTAGE.map(([k, name]) => { const col = list.filter(v => v.stage === k).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
     return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
-      ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><span class="t">${esc(v.title)}</span>
-        <div class="meta"><span class="plat">${PLAT[v.platform] || ''}</span>${v.due ? `<span>${md(v.due)}</span>${daysChip(v.due)}` : ''}</div>
+      ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
+        ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
         <div class="mv">${k !== 'idea' ? '<button data-act="v-left" aria-label="移到左边一栏">←</button>' : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到右边一栏'}">→</button>
         <button data-act="v-edit" aria-label="编辑">✎</button><button data-act="v-del" aria-label="删除">✕</button></div></div>`).join('')}
       ${k === 'idea' ? '<input class="kadd" data-addvid placeholder="＋ 记个选题，回车保存">' : ''}</div>`; }).join('');
   $('vidList').innerHTML = posted.length ? posted.slice().sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || '')).map(v => `<tr data-vid="${esc(v.id)}">
-      <td><div class="t">${esc(v.title)}</div><div class="meta"><span class="plat">${PLAT[v.platform] || ''}</span>${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开 ↗</a>` : ''}</div></td>
+      <td><div class="t">${esc(v.title)}</div><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开 ↗</a>` : ''}</div></td>
       <td class="num" style="font-size:14px;white-space:nowrap">${v.postedAt ? md(v.postedAt) : ''}</td>
-      <td class="r num">${fmtN(v.views)}</td><td class="r num hide-s">${fmtN(v.likes)}</td><td class="r num hide-s">${fmtN(v.comments)}</td><td class="r num hide-s">${fmtN(v.subs)}</td>
+      ${VNUM.map((k, j) => `<td class="r${j ? ' hide-s' : ''}"><input class="vn" data-vk="${k}" type="number" min="0" inputmode="numeric" value="${v[k] ?? ''}" placeholder="—" aria-label="${['播放', '点赞', '评论', '涨粉'][j]}"></td>`).join('')}
+      <td class="r num hide-s">${vRate(v) == null ? '<span class="sub">—</span>' : (vRate(v) * 100).toFixed(1) + '%'}</td>
       <td><div class="acts" style="opacity:1"><button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-left" aria-label="撤回到待发布" title="撤回到待发布">↩</button></div></td></tr>`).join('')
-    : '<tr><td colspan="7" class="empty">还没有发布的视频。待发布栏里点 → 就会移到这里</td></tr>';
+    : '<tr><td colspan="8" class="empty">还没有发布的视频。待发布栏里点 → 就会移到这里</td></tr>';
+  const todo = posted.filter(needsData).length;
+  $('vidHint').textContent = todo ? `${todo} 条发布两天以上还没填播放` : '数字直接在表格里改，自动保存';
 }
 function setStage(v, stage){
   v.stage = stage;
@@ -1631,7 +1642,6 @@ function setStage(v, stage){
 function openVideo(v){
   openForm(v ? '编辑视频' : '新视频', [
     {k: 'title', label: '标题 / 选题', value: v?.title, req: true, ph: '例如：一分钟看懂……'},
-    {k: 'platform', label: '平台', type: 'select', value: v?.platform || 'both', opts: Object.entries(PLAT)},
     {k: 'stage', label: '进度', type: 'select', value: v?.stage || 'idea', opts: VSTAGE.concat([['posted', '已发布']])},
     {k: 'due', label: '计划发布日期（可选）', type: 'date', value: v?.due},
     {k: 'link', label: '发布后的链接', type: 'url', value: v?.link, ph: 'https://'},
@@ -1650,11 +1660,21 @@ function openVideo(v){
     persist('station-videos');
   });
 }
-$('vidSeg').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if(b){ ui.vplat = b.dataset.v; renderVideos(); } });
+$('vidList').addEventListener('change', e => {
+  const inp = e.target.closest('input[data-vk]'); if(!inp) return;
+  const v = videos().find(x => x.id === inp.closest('[data-vid]').dataset.vid); if(!v) return;
+  v[inp.dataset.vk] = inp.value === '' ? null : Math.max(0, Math.round(+inp.value));
+  // 等焦点移到下一格再保存重绘，再把焦点放回去，Tab 连续填写不会断
+  setTimeout(() => {
+    const a = document.activeElement, vid = a?.closest?.('[data-vid]')?.dataset.vid, k = a?.dataset?.vk;
+    persist('station-videos');
+    if(k) $('vidList').querySelector(`[data-vid="${vid}"] [data-vk="${k}"]`)?.focus();
+  });
+});
 $('vidBoard').addEventListener('keydown', e => {
   const i = e.target.closest('[data-addvid]'); if(!i || e.key !== 'Enter' || e.isComposing) return;
   const title = i.value.trim(); if(!title) return;
-  videos().unshift({id: uid(), title, platform: ui.vplat === 'all' ? 'both' : ui.vplat, stage: 'idea', at: todayStr()});
+  videos().unshift({id: uid(), title, stage: 'idea', at: todayStr()});
   persist('station-videos'); $('vidBoard').querySelector('[data-addvid]')?.focus();
 });
 function vidAct(e){
