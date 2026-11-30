@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>workbench 压测台</title>
+<style>
+  html,body{margin:0;height:100%;font:13px/1.5 system-ui,sans-serif;background:#2a2a2a}
+  iframe{display:block;width:100%;height:calc(100% - 46px);border:0;background:#fff}
+  .bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 12px;color:#ddd}
+  .seg{display:inline-flex;background:#1b1b1b;border-radius:8px;padding:3px;gap:2px}
+  .seg button{font:inherit;border:0;background:none;color:#aaa;padding:6px 11px;border-radius:6px;cursor:pointer}
+  .seg button.on{background:#fff;color:#111;font-weight:600}
+  select{font:inherit;background:#1b1b1b;color:#ddd;border:1px solid #444;border-radius:6px;padding:5px 8px}
+  .note{margin-left:auto;color:#888}
+</style>
+<div class="bar">
+  <div class="seg" id="data">
+    <button data-k="seed.js">演示数据</button>
+    <button data-k="seed-worst.js">最坏情况</button>
+    <button data-k="seed-edge.js?set=empty">空</button>
+    <button data-k="seed-edge.js?set=one">各一条</button>
+    <button data-k="seed-edge.js?set=many">一千条</button>
+  </div>
+  <select id="page"></select>
+  <select id="width"></select>
+  <select id="theme"><option value="light">浅色</option><option value="dark">深色</option></select>
+  <span class="note" id="note"></span>
+</div>
+<iframe id="app"></iframe>
+<script>
+const PAGES = ['overview','todos','projects','services','notes','ideas','videos','goals','review','prefs','proj-w1','proj-p1','proj-o1','proj-m0'];
+const WIDTHS = [1440, 1100, 900, 760, 600, 390];
+const q = new URLSearchParams(location.search);
+let state = {data: q.get('data') || 'seed.js', page: q.get('page') || 'overview', width: +(q.get('width') || 1440), theme: q.get('theme') || 'light'};
+
+page.innerHTML = PAGES.map(p => `<option value="${p}">#${p}</option>`).join('');
+width.innerHTML = WIDTHS.map(w => `<option value="${w}">${w}px</option>`).join('');
+
+async function apply(reseed){
+  [...data.children].forEach(b => b.classList.toggle('on', b.dataset.k === state.data));
+  page.value = state.page; width.value = state.width; theme.value = state.theme;
+  const u = new URLSearchParams(state); history.replaceState(null, '', '?' + u);
+  app.style.width = state.width + 'px';
+  if(reseed){
+    // 数据从 localStorage 这个边界进，不碰 index.html 本身
+    app.src = 'about:blank';
+    await new Promise(r => app.onload = r);
+    const src = await fetch(state.data).then(r => r.text());
+    note.textContent = eval(src);
+  }
+  app.src = '../index.html?t=' + Date.now() + '#' + state.page;
+  app.onload = () => { app.contentDocument.documentElement.dataset.theme = state.theme; };
+}
+data.onclick = e => { const b = e.target.closest('button'); if(b){ state.data = b.dataset.k; apply(true); } };
+page.onchange = () => { state.page = page.value; apply(false); };
+width.onchange = () => { state.width = +width.value; apply(false); };
+theme.onchange = () => { state.theme = theme.value; apply(false); };
+apply(true);
+</script>
