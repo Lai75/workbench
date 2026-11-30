@@ -7,19 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a developer's daily workbench, dense and exact, with a sense of progress
-   IDEA a planning office's pinned-up boards: ruled white sheets on a stone wall, one brick-red pen for what matters
-   PICTURE the overview's "today" sheet and the 12-week progress chart, drawn large in the brick accent
-   COLOUR stone #e7e4df ground, black ink, white sheets, brick #c8371e leads every mark; night #171513
-   TYPE Schibsted Grotesk 700 for titles and figures + Schibsted Grotesk / Noto Sans SC for text
-   LAYOUT laptop: sidebar + bento of sheets, figures top; 720px: two columns; phone: one column, tab bar below */
-:root{color-scheme:light dark;
-  --bg:light-dark(#e7e4df,#171513);--card:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#ece8e2);--muted:light-dark(#57524c,#aaa39a);--faint:light-dark(#8a847c,#78716a);
-  --line:light-dark(#ddd8d1,#35302b);--line2:light-dark(#b9b3aa,#4c463f);--soft:light-dark(#f2efea,#2a2622);
-  --acc:light-dark(#c8371e,#ec6a4f);--acc2:light-dark(#e9a596,#7a3527);
-  --red:light-dark(#c8371e,#ec6a4f);--blue:light-dark(#2f5fa8,#86a8e6);--yellow:light-dark(#a86a00,#e2b04f);--green:light-dark(#1f6b3a,#6fcf8f);--pink:light-dark(#9c3f7a,#e08fc4);--bad:light-dark(#b42318,#f0806e);--warn:light-dark(#9a5b00,#e7b862);
-  --good:light-dark(#1f6b3a,#7ed69b);--tint-acc:light-dark(#f7e4df,#3a201a);--tint-red:light-dark(#f7e0dc,#3f1d17);--red-ink:light-dark(#a3271a,#f3a092);
-  --tint-amber:light-dark(#f5ead4,#382d17);--amber-ink:light-dark(#7a5000,#e9c27a);--tint-blue:light-dark(#e2e8f4,#1d2536);--blue-ink:light-dark(#22508f,#9db9ee);--tint-good:light-dark(#e2efe6,#18301f)}
+/* Calm studio workspace: clear action hierarchy, quiet surfaces, forest green anchors. */
+/* Base palette is declared in the visual refresh below. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
@@ -454,6 +443,8 @@ main{max-width:1360px;padding:clamp(24px,3.5vw,48px) clamp(20px,4vw,56px) 72px}
 h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;letter-spacing:-.025em}
 .ph p{font-size:14px;color:var(--muted)}
 .box,.stat{border-radius:14px;border-color:var(--line);box-shadow:0 2px 3px rgba(18,40,29,.035),0 10px 28px rgba(18,40,29,.035)}
+.seg{padding:4px}
+.seg button{min-height:34px;padding:0 12px;border-radius:7px}
 .panel .hd{padding:20px 22px 15px}
 .panel h2{font-size:16px;letter-spacing:-.01em}
 .cap{font-size:13px;color:var(--muted)}
