@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#131b18" media="(prefers-color-scheme: dark)">
 <title>我的工作台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -76,6 +78,7 @@
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+button,a,input,select,textarea,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Manrope","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{letter-spacing:-.02em}
 .num,.stat .v,.kpi .v,.stage .pc,.hb .n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
@@ -83,6 +86,8 @@ a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 [hidden]{display:none!important}
+.skip{position:absolute;left:12px;top:-60px;z-index:70;background:var(--card);color:var(--ink);border:1px solid var(--line2);border-radius:var(--r-sm);padding:10px 14px;text-decoration:none;transition:top .15s}
+.skip:focus{top:12px}
 ::selection{background:var(--select);color:var(--select-ink)}
 html{scrollbar-color:var(--line2) transparent;scrollbar-width:thin}
 input,textarea{caret-color:var(--acc)}
@@ -121,7 +126,7 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 
 /* 面板 */
 .panel .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:20px 22px 15px}
-.panel h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+.panel h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-wrap:balance}
 .panel h2 .tag{font-size:13px;font-weight:400;color:var(--faint)}
 .more{font-size:14px;color:var(--acc);text-decoration:none}.more:hover{text-decoration:underline}
 .btn{border:1px solid var(--line2);border-radius:var(--r-sm);min-height:40px;padding:0 15px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
@@ -171,7 +176,7 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 .nextf b{flex:none}
 .nextf input{flex:1;min-width:0;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 8px}
 .nextf input:hover{border-color:var(--line)}
-.nextf input:focus{border-color:var(--acc);outline:none;background:var(--card)}
+.nextf input:focus{border-color:var(--acc);outline:none;background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 .nextf .btn{flex:none;min-height:32px;padding:0 10px;font-size:13px}
 .note{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .acts{display:flex;flex:none}
@@ -194,7 +199,8 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 th:first-child,td:first-child{padding-left:20px}
 th.r,td.r{text-align:right;white-space:nowrap}
 tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
-.chk{width:20px;height:20px;border:1.5px solid var(--line2);border-radius:var(--r-xs);display:grid;place-items:center}
+.chk{width:20px;height:20px;border:1.5px solid var(--line2);border-radius:var(--r-xs);display:grid;place-items:center;position:relative}
+.chk::before{content:"";position:absolute;inset:-6px}
 .chk.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chk svg{width:12px;height:12px}
 
@@ -205,9 +211,11 @@ tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
 .kv span:first-child{color:var(--muted)}
 
 /* 表单 */
-.sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;padding:16px}
-.sheet.on{display:flex}
-.sheet form{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:22px;border-radius:var(--r-lg);box-shadow:var(--sh-3)}
+.sheet{border:0;padding:16px;background:none;width:100%;max-width:100vw;height:100%;max-height:100dvh;overscroll-behavior:contain}
+.sheet:not([open]){display:none}
+.sheet[open]{display:flex;align-items:center;justify-content:center}
+.sheet::backdrop{background:rgba(9,22,17,.45)}
+.sheet form{width:min(460px,100%);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;display:grid;gap:14px;padding:22px;border-radius:var(--r-lg);box-shadow:var(--sh-3)}
 .sheet h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
@@ -254,6 +262,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .vchart .c .v{font-size:12px;color:var(--ink);font-weight:600;margin-bottom:2px;font-variant-numeric:tabular-nums}
 .vchart .c .x{height:24px;line-height:24px;font-size:12px;color:var(--faint);white-space:nowrap}
 .vchart .c:hover .b{opacity:.8}
+.vchart .c:focus-visible,.bul:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r-xs)}
 .vchart .emptymsg{position:absolute;inset:30% 0 auto;text-align:center;color:var(--faint);font-size:14px}
 .bul{padding:12px 20px;border-top:1px solid var(--line);display:grid;gap:8px}
 .bul .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
@@ -303,12 +312,12 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .kc .mv{display:flex;gap:2px;justify-content:flex-end}
 .kc .mv button{width:28px;height:28px;border-radius:var(--r-xs);color:var(--faint);font-size:14px}
 .kc .mv button:hover{background:var(--soft);color:var(--ink)}
-.kc button.t{text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
+.kc button.t{text-align:left;font:inherit;color:inherit;padding:2px 0;min-height:24px;cursor:pointer}
 .kc button.t:hover{text-decoration:underline}
 .kc .nt{font-size:12px;color:var(--faint);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .vn{width:72px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;color:var(--ink)}
 .vn:hover{border-color:var(--line)}
-.vn:focus{border-color:var(--acc);outline:none;background:var(--card)}
+.vn:focus{border-color:var(--acc);outline:none;background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 .vn::placeholder{color:var(--faint)}
 #vidList td:first-child{min-width:160px}
 #vidList td.r{padding-left:4px;padding-right:4px}
@@ -320,6 +329,8 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .sev.high{background:var(--tint-red);color:var(--red-ink)}.sev.mid{background:var(--tint-amber);color:var(--amber-ink)}.sev.low{background:var(--soft);color:var(--muted)}
 .ver{padding:10px 20px;border-top:1px solid var(--line)}
 .ver b{font-family:inherit;font-weight:600}
+.ver .sub[data-act]{min-height:24px;padding:0 6px;border-radius:var(--r-xs)}
+.ver .sub[data-act]:hover{background:var(--soft)}
 .ver p{margin:4px 0 0;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .commit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 20px;border-top:1px solid var(--line);font-size:14px;text-decoration:none;color:inherit}
 .commit:hover{background:var(--soft)}
@@ -360,7 +371,7 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 /* 目标 */
 .goal{padding:20px;display:grid;gap:14px}
 .goal .gt{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.goal h2{font-size:18px;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.goal h2{font-size:18px;margin:0;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
 .why{color:var(--muted);font-size:14px;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dual{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .dual .bar{margin:0;height:6px}.dual .num{text-align:right;color:var(--ink)}
@@ -376,7 +387,7 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .step{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 14px;border-top:1px solid var(--line);font-size:15px;min-height:42px}
 .step .t{flex:1}
 .step.done .t{color:var(--faint);text-decoration:line-through}
-.wk{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:1px 7px;color:var(--faint);white-space:nowrap}
+.wk{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:4px 8px;min-height:24px;color:var(--faint);white-space:nowrap}
 .wk:hover{color:var(--ink)}.wk.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
 .addstep{padding:6px 14px 10px;border-top:1px solid var(--line)}
 .addstep input{min-height:36px;border-style:dashed;font-size:15px}
@@ -460,28 +471,29 @@ details.rv b{font-weight:500;color:var(--muted)}
 </head>
 <body>
 <div class="app">
-  <nav class="side" id="side">
+  <a class="skip" href="#main">跳到主要内容</a>
+  <nav class="side" id="side" aria-label="主导航">
     <div class="brand">我的工作台</div>
     <div class="gt2">今天</div>
-    <a href="#overview" data-p="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>今天</a>
-    <a href="#todos" data-p="todos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
+    <a href="#overview" data-p="overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="15" width="7" height="6" rx="1.5"/></svg>今天</a>
+    <a href="#todos" data-p="todos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
     <div class="gt2">推进</div>
-    <a href="#projects" data-p="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
-    <a href="#goals" data-p="goals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
-    <a href="#review" data-p="review" class="mx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg>每周回顾<span class="cnt" id="c-review"></span></a>
+    <a href="#projects" data-p="projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
+    <a href="#goals" data-p="goals"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
+    <a href="#review" data-p="review" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg>每周回顾<span class="cnt" id="c-review"></span></a>
     <div class="gt2">收集</div>
-    <a href="#ideas" data-p="ideas" class="mx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>灵感<span class="cnt" id="c-ideas"></span></a>
-    <a href="#notes" data-p="notes" class="mx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>笔记<span class="cnt" id="c-notes"></span></a>
+    <a href="#ideas" data-p="ideas" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>灵感<span class="cnt" id="c-ideas"></span></a>
+    <a href="#notes" data-p="notes" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>笔记<span class="cnt" id="c-notes"></span></a>
     <div class="gt2">管理</div>
-    <a href="#videos" data-p="videos" class="mx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>短视频<span class="cnt" id="c-videos"></span></a>
-    <a href="#services" data-p="services" class="mx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>服务与费用<span class="cnt" id="c-services"></span></a>
-    <a href="#prefs" data-p="prefs" class="mx" style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>设置</a>
-        <button type="button" class="morebtn" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
+    <a href="#videos" data-p="videos" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>短视频<span class="cnt" id="c-videos"></span></a>
+    <a href="#services" data-p="services" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>服务与费用<span class="cnt" id="c-services"></span></a>
+    <a href="#prefs" data-p="prefs" class="mx" style="margin-top:12px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>设置</a>
+        <button type="button" class="morebtn" id="moreBtn" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
         <div class="foot2" id="sideSync"></div>
   </nav>
   <div class="morepanel" id="morePanel" hidden></div>
 
-  <main>
+  <main id="main" tabindex="-1">
     <!-- 总览 -->
     <section class="page" id="p-overview">
       <div class="ph"><div><h1 id="greet">你好</h1><p id="today"></p></div></div>
@@ -527,7 +539,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd" style="padding-bottom:14px">
           <div class="seg" id="todoSeg"><button data-f="active" class="on">进行中</button><button data-f="today">今天及逾期</button><button data-f="done">已完成</button></div>
-          <input class="search" id="todoSearch" type="search" placeholder="搜索待办">
+          <input class="search" id="todoSearch" type="search" placeholder="搜索待办" aria-label="搜索待办" autocomplete="off" spellcheck="false">
         </div>
         <div class="tools" id="listChips"></div>
         <div id="todoList"></div>
@@ -553,7 +565,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd"><div class="seg" id="svcSeg"></div></div>
         <div class="xscroll"><table>
-          <thead><tr><th>服务</th><th class="hide-s">类别</th><th class="r">费用</th><th>续费</th><th class="hide-s">项目</th><th style="width:110px"></th></tr></thead>
+          <th scope="col"ead><tr><th scope="col">服务</th><th scope="col" class="hide-s">类别</th><th scope="col" class="r">费用</th><th scope="col">续费</th><th scope="col" class="hide-s">项目</th><th scope="col" style="width:110px"></th></tr></thead>
           <tbody id="svcList"></tbody>
         </table></div>
       </section>
@@ -563,7 +575,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <section class="page" id="p-notes">
       <div class="ph"><div><h1>笔记</h1><p>学到的东西、代码片段、常用命令。用 ``` 包住的内容会显示成代码块，并带复制按钮。</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
       <section class="box panel">
-        <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记"><div class="seg" id="noteTags"></div></div>
+        <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off" spellcheck="false"><div class="seg" id="noteTags"></div></div>
         <div id="noteList"></div>
       </section>
     </section>
@@ -572,7 +584,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <section class="page" id="p-ideas">
       <div class="ph"><div><h1>灵感箱</h1><p>想到就先记下来，觉得可行再转成项目</p></div></div>
       <section class="box panel">
-        <form class="quick" id="ideaForm"><input id="ideaIn" placeholder="记下一个想法，回车保存" autocomplete="off"><button class="btn primary" type="submit">记下</button></form>
+        <form class="quick" id="ideaForm"><input id="ideaIn" placeholder="记下一个想法，回车保存" autocomplete="off" aria-label="记下一个想法"><button class="btn primary" type="submit">记下</button></form>
         <div class="tools"><div class="seg" id="ideaSeg"></div></div>
         <div id="ideaList"></div>
       </section>
@@ -589,7 +601,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd"><h2>已发布</h2><span class="sub" id="vidHint">数字直接在表格里改，自动保存</span></div>
         <div class="xscroll"><table>
-          <thead><tr><th>视频</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">评论</th><th class="r hide-s">涨粉</th><th class="r hide-s">互动率</th><th style="width:80px"></th></tr></thead>
+          <th scope="col"ead><tr><th scope="col">视频</th><th scope="col">发布</th><th scope="col" class="r">播放</th><th scope="col" class="r hide-s">点赞</th><th scope="col" class="r hide-s">评论</th><th scope="col" class="r hide-s">涨粉</th><th scope="col" class="r hide-s">互动率</th><th scope="col" style="width:80px"></th></tr></thead>
           <tbody id="vidList"></tbody>
         </table></div>
       </section>
@@ -605,7 +617,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <section class="page" id="p-review">
       <div class="ph"><div><h1>每周回顾</h1><p>每周花几分钟，看看离大目标又近了多少</p></div></div>
       <section class="box panel">
-        <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M10 3L5 8l5 5"/></svg></button><button id="rvNext" aria-label="下一周"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
+        <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M10 3L5 8l5 5"/></svg></button><button id="rvNext" aria-label="下一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
         <div class="sum3" id="rvSum"></div>
         <form class="rform" id="rvForm">
           <label>本周做得好的<textarea id="rvGood" placeholder="这周有什么收获、完成了什么"></textarea></label>
@@ -653,7 +665,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   </main>
 </div>
 
-<div class="sheet" id="projSheet"><form id="projForm" class="box">
+<dialog class="sheet" id="projSheet" aria-labelledby="projTitle"><form id="projForm" class="box">
   <h3 id="projTitle">新项目</h3>
   <label>项目名<input id="p-name" required></label>
   <label>类型<select id="p-kind"><option value="dev">开发</option><option value="work">工作</option></select></label>
@@ -665,15 +677,15 @@ details.rv b{font-weight:500;color:var(--muted)}
   <label>其他链接<input id="p-link" type="url" placeholder="https://"></label>
   <label>备注<textarea id="p-note"></textarea></label>
   <div class="btns"><button type="button" class="btn" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
-</form></div>
+</form></dialog>
 
-<div class="sheet" id="formSheet"><form id="genForm" class="box">
+<dialog class="sheet" id="formSheet" aria-labelledby="genTitle"><form id="genForm" class="box">
   <h3 id="genTitle"></h3>
   <div id="genFields" style="display:grid;gap:14px"></div>
   <div class="btns"><button type="button" class="btn" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
-</form></div>
+</form></dialog>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="tip" role="tooltip"></div>
 
 <script>
@@ -692,15 +704,15 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
 const ICON = {
-  edit: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>',
-  del: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
-  tick: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 8.5l3.2 3L13 4"/></svg>',
-  plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>',
-  left: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg>',
-  right: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>',
-  close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
-  ext: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5L7 9"/></svg>',
-  renew: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8a5 5 0 11-1.6-3.7M13 2v3h-3"/></svg>'
+  edit: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>',
+  del: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
+  tick: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 8.5l3.2 3L13 4"/></svg>',
+  plus: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>',
+  left: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg>',
+  right: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>',
+  close: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  ext: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5L7 9"/></svg>',
+  renew: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8a5 5 0 11-1.6-3.7M13 2v3h-3"/></svg>'
 };
 let toastTimer;
 function toast(msg, undo){
@@ -932,7 +944,7 @@ function renderOverview(){
   const max = Math.max(4, ...weeks.map(w => w.count)), step = max <= 6 ? 2 : max <= 12 ? 4 : Math.ceil(max / 3 / 5) * 5, top = Math.ceil(max / step) * step;
   const ticks = []; for(let v = 0; v <= top; v += step) ticks.push(v);
   $('cWeeks').innerHTML = `<div class="grid">${ticks.map(v => `<div class="gl ${v ? '' : 'base'}" style="bottom:${v / top * 100}%"><span>${v}</span></div>`).join('')}</div>
-    <div class="cols2">${weeks.map(w => `<div class="c ${w.off === 0 ? 'cur' : ''}" data-tip="第 ${w.no} 周 · ${md(w.range[0])} – ${md(w.range[1])}<br>完成 ${w.count} 个小步骤">
+    <div class="cols2">${weeks.map(w => `<div class="c ${w.off === 0 ? 'cur' : ''}" tabindex="0" role="img" aria-label="第 ${w.no} 周，${md(w.range[0])} 到 ${md(w.range[1])}，完成 ${w.count} 个小步骤" data-tip="第 ${w.no} 周 · ${md(w.range[0])} – ${md(w.range[1])}<br>完成 ${w.count} 个小步骤">
       <div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;width:100%">
       ${w.off === 0 || (w.count && w.count === max) ? `<span class="v">${w.count}</span>` : ''}<div class="b" style="height:${w.count / top * 100}%"></div></div>
       <span class="x">${w.off === 0 ? '本周' : w.no}</span></div>`).join('')}</div>
@@ -950,7 +962,7 @@ function renderOverview(){
 
   // 目标进度
   $('cGoals').innerHTML = goals().length ? goals().map((g, i) => { const gs = gsAll[i], t = gs.time ?? 0;
-    return `<div class="bul" data-tip="${esc(g.title)}<br>完成 ${gs.pct}% · 时间已过 ${gs.time ?? '–'}%"><div class="l1"><b>${esc(g.title)}</b>${gs.state[0] ? `<span class="state ${gs.state[1]}">${gs.state[0]}</span>` : ''}</div>
+    return `<div class="bul" tabindex="0" aria-label="${esc(g.title)}，完成 ${gs.pct}%，时间已过 ${gs.time ?? '未设置'}%" data-tip="${esc(g.title)}<br>完成 ${gs.pct}% · 时间已过 ${gs.time ?? '–'}%"><div class="l1"><b>${esc(g.title)}</b>${gs.state[0] ? `<span class="state ${gs.state[1]}">${gs.state[0]}</span>` : ''}</div>
       <div class="track"><i style="width:${gs.pct}%"></i>${gs.time !== null ? `<em style="left:calc(${t}% - 1px)"></em>` : ''}</div>
       <div class="nums"><span>完成 <b class="num" style="color:var(--ink)">${gs.pct}%</b></span><span>时间已过 ${gs.time ?? '–'}%</span>${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}</div></div>`; }).join('')
     : `<div class="notice"><span>写下一个两年后想达成的大目标，再拆成小步骤</span><button class="btn" data-new="goal">${ICON.plus}新目标</button></div>`;
@@ -965,14 +977,24 @@ function renderOverview(){
     : `<div class="notice"><span>还没有进行中的项目</span><button class="btn" data-new="proj">${ICON.plus}新项目</button></div>`;
 }
 
-// 悬停提示
-document.addEventListener('mouseover', e => {
-  const el = e.target.closest?.('[data-tip]'), tip = $('tip');
+// 提示：鼠标悬停或键盘聚焦都能看到
+function showTip(el){
+  const tip = $('tip');
   if(!el){ tip.classList.remove('on'); return; }
   // 属性值已被浏览器解码，只能当纯文本放进提示框，<br> 作为换行
   const parts = el.getAttribute('data-tip').split('<br>');
   tip.replaceChildren(...parts.flatMap((t, i) => i ? [document.createElement('br'), t] : [t])); tip.classList.add('on');
+  return tip;
+}
+document.addEventListener('mouseover', e => showTip(e.target.closest?.('[data-tip]')));
+document.addEventListener('focusin', e => {
+  const el = e.target.closest?.('[data-tip]'), tip = showTip(el);
+  if(!tip) return;
+  const r = el.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left)) + 'px';
+  tip.style.top = (r.top - tip.offsetHeight - 8 < 4 ? r.bottom + 8 : r.top - tip.offsetHeight - 8) + 'px';
 });
+document.addEventListener('focusout', () => $('tip').classList.remove('on'));
 document.addEventListener('mousemove', e => {
   const tip = $('tip'); if(!tip.classList.contains('on')) return;
   const w = tip.offsetWidth, h = tip.offsetHeight;
@@ -1055,7 +1077,7 @@ const agoIso = iso => iso ? ago(Date.parse(iso)) : '';
 function logPanel(p){
   const logs = p.logs || [];
   return `<section class="box panel s4"><div class="hd"><h2>进度记录</h2><span class="sub">${logs.length ? logs.length + ' 条' : ''}</span></div>
-    <form class="inl" data-form="log" style="display:grid;gap:8px"><input name="date" type="date" value="${todayStr()}">
+    <form class="inl" data-form="log" style="display:grid;gap:8px"><input name="date" type="date" value="${todayStr()}" aria-label="日期">
       <textarea name="text" placeholder="做了什么" style="min-height:70px" required></textarea>
       <input name="next" placeholder="下一步要做什么" value="">
       <div><button class="btn primary" type="submit">记录进度</button></div></form>
@@ -1132,7 +1154,7 @@ function renderProjDetail(){
         ${fixedBugs.length ? `<details style="border-top:1px solid var(--line)"><summary class="grp" style="cursor:pointer;border:0">已修好 ${fixedBugs.length} 个</summary>${fixedBugs.map(bugRow).join('')}</details>` : ''}
       </section>
       <section class="box panel s4"><div class="hd"><h2>版本记录</h2></div>
-        <form class="inl" data-form="ver" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input name="ver" placeholder="版本号，如 1.2.0" required><input name="date" type="date" value="${todayStr()}">
+        <form class="inl" data-form="ver" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input name="ver" placeholder="版本号，如 1.2.0" required aria-label="版本号"><input name="date" type="date" value="${todayStr()}" aria-label="发布日期">
           <textarea name="notes" placeholder="这个版本改了什么" style="grid-column:1/-1;min-height:60px"></textarea><div style="grid-column:1/-1"><button class="btn primary" type="submit">记录版本</button></div></form>
         ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></div>${v.notes ? `<p>${esc(v.notes)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有发布记录</div>'}
       </section>
@@ -1348,7 +1370,7 @@ function route(){
   if(p === 'proj' && !h.startsWith('proj-')) p = 'projects';
   PAGES.forEach(x => $('p-' + x).classList.toggle('on', x === p));
   const navP = p === 'proj' ? 'projects' : p;
-  document.querySelectorAll('#side a, #morePanel a').forEach(a => a.classList.toggle('on', a.dataset.p === navP));
+  document.querySelectorAll('#side a, #morePanel a').forEach(a => { const on = a.dataset.p === navP; a.classList.toggle('on', on); if(on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('moreBtn').classList.toggle('on', !!document.querySelector('#side a.mx.on'));
   $('morePanel').hidden = true;
   if(p === 'review'){ delete $('rvForm').dataset.key; renderReview(); }
@@ -1367,8 +1389,11 @@ $('todoSearch').addEventListener('input', e => { ui.q = e.target.value.trim(); r
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('loginErr').textContent = '';
+  const btn = e.target.querySelector('button[type=submit]'), label = btn.textContent;
+  btn.disabled = true; btn.textContent = '登录中…';
   try{ saveSession(await sbAuth('token?grant_type=password', {email: $('email').value.trim(), password: $('pass').value})); $('pass').value = ''; await sync(); toast('登录成功'); }
-  catch(err){ $('loginErr').textContent = '登录失败：' + err.message; }
+  catch(err){ $('loginErr').textContent = '登录失败：' + err.message; $('email').focus(); }
+  finally{ btn.disabled = false; btn.textContent = label; }
 });
 $('logout').onclick = () => { saveSession(null); setLogin(false); toast('已退出登录'); };
 $('refresh').onclick = sync;
@@ -1378,10 +1403,10 @@ $('copyBackup').onclick = async () => {
 };
 $('clearFeed').onclick = () => { const old = feed; feed = []; store.set('station-feed', feed); renderAll(); toast('已清空', () => { feed = old; store.set('station-feed', feed); renderAll(); }); };
 
-const open = id => { $(id).classList.add('on'); setTimeout(() => $(id).querySelector('input').focus(), 30); };
-const close = id => $(id).classList.remove('on');
+// <dialog> 自带焦点陷阱、背景 inert、Esc 关闭、关闭后把焦点还回去
+const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector('input,select,textarea')?.focus(); };
+const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
-document.addEventListener('keydown', e => { if(e.key === 'Escape') document.querySelectorAll('.sheet.on').forEach(s => close(s.id)); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
   ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null)})[b.dataset.new](); });
 
