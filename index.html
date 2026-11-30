@@ -13,8 +13,8 @@
   --bg:light-dark(#f1f4f1,#131b18);
   --card:light-dark(#ffffff,#1d2823);
   --ink:light-dark(#17231e,#edf4ef);
-  --muted:light-dark(#5f7068,#a7b8ae);
-  --faint:light-dark(#7d8c84,#819188);
+  --muted:light-dark(#5d6e66,#a7b8ae);
+  --faint:light-dark(#616c66,#8a9b92);
   --line:light-dark(#dfe7e1,#304039);
   --line2:light-dark(#c2d0c7,#45594e);
   --soft:light-dark(#e9efeb,#26332d);
@@ -27,7 +27,7 @@
   --pink:light-dark(#a64f7f,#de91ba);
   --bad:light-dark(#b42318,#f0806e);
   --warn:light-dark(#9a5b00,#e7b862);
-  --good:light-dark(#287b5b,#7ed69b);
+  --good:light-dark(#277758,#7ed69b);
   --tint-acc:light-dark(#e1f0e7,#203b30);
   --tint-red:light-dark(#f7e5e1,#432521);
   --red-ink:light-dark(#963c34,#f3a092);
@@ -35,46 +35,86 @@
   --amber-ink:light-dark(#7a5000,#e9c27a);
   --tint-blue:light-dark(#e5edf5,#202f3d);
   --blue-ink:light-dark(#285c88,#9db9ee);
-  --tint-good:light-dark(#e3f1e8,#1d382b)
+  --tint-good:light-dark(#e3f1e8,#1d382b);
+
+  /* 圆角：越靠外越大 */
+  --r-xs:6px;   /* 徽章、小图标按钮 */
+  --r-sm:8px;   /* 按钮、输入框、分段控件 */
+  --r:10px;     /* 卡片、阶段、看板列这类嵌套面板 */
+  --r-lg:14px;  /* 顶层面板、弹层、行动条 */
+
+  /* 阴影：只给真正浮起来的东西 */
+  --sh-1:0 1px 2px rgba(18,40,29,.08);
+  --sh-2:0 8px 20px rgba(18,40,29,.10);
+  --sh-3:0 18px 44px rgba(18,40,29,.20);
+
+  /* 侧栏：浅色深色都是深绿，算第二层中性色 */
+  --rail:#172b24;
+  --rail-line:#294138;
+  --rail-ink:#bdcdc3;
+  --rail-ink-on:#fff;
+  --rail-dim:#96afa2;
+  --rail-hover:#21382f;
+  --rail-on:#2b4439;
+  --rail-panel:#1d2823;
+  --rail-panel-line:#304039;
+
+  /* 行动条 */
+  --slab:light-dark(#173b30,#17382e);
+  --slab-ink:#f4f8f5;
+  --slab-sub:#c2d6cb;
+  --lime:#d8ef8b;
+  --lime-hover:#cce77a;
+  --lime-ink:#213327;
+
+  /* 主按钮 */
+  --brand:light-dark(#17775d,#267a5e);
+  --brand-hover:light-dark(#12684f,#2f8b6c);
+
+  --select:light-dark(#bde5cf,#2c5c48);
+  --select-ink:light-dark(#173b30,#eaf5ef)
 }
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Manrope","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.stat .v{font-family:"Schibsted Grotesk","Noto Sans SC",sans-serif;letter-spacing:-.02em}
-.num{font-family:"Schibsted Grotesk","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{letter-spacing:-.02em}
+.num,.stat .v,.kpi .v,.stage .pc,.hb .n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 [hidden]{display:none!important}
-::selection{background:#bde5cf;color:#173b30}
+::selection{background:var(--select);color:var(--select-ink)}
+html{scrollbar-color:var(--line2) transparent;scrollbar-width:thin}
+input,textarea{caret-color:var(--acc)}
 
 /* 框架 */
 .app{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
-.side{position:sticky;top:0;height:100vh;background:#172b24;border-right:1px solid #294138;padding:26px 14px;display:flex;flex-direction:column;gap:2px}
-.brand{font-weight:700;font-size:19px;letter-spacing:-.02em;color:#f0f5f1;padding:0 12px 22px}
-.gt2{font-size:11px;font-weight:600;letter-spacing:.04em;color:#94aa9d;padding:18px 12px 6px}
-.side a{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:10px;color:#bdcdc3;text-decoration:none;font-size:14px}
+.side{position:sticky;top:0;height:100vh;background:var(--rail);border-right:1px solid var(--rail-line);padding:26px 14px;display:flex;flex-direction:column;gap:2px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em;color:var(--rail-ink-on);padding:0 12px 22px}
+.gt2{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--rail-dim);padding:18px 12px 6px}
+.side a{display:flex;align-items:center;gap:12px;padding:0 12px;min-height:44px;border-radius:var(--r);color:var(--rail-ink);text-decoration:none;font-size:14px}
 .side a svg{width:18px;height:18px;flex:none}
-.side a:hover{background:#21382f;color:#fff}
-.side a.on{background:#2b4439;color:#fff;font-weight:700;box-shadow:none}
-.side .cnt{margin-left:auto;font-size:12px;color:#8fa79a;font-weight:400}
-.side .foot2{margin-top:auto;padding:12px;font-size:12px;color:#92a89c;line-height:1.5}
+.side a:hover{background:var(--rail-hover);color:var(--rail-ink-on)}
+.side a.on{background:var(--rail-on);color:var(--rail-ink-on);font-weight:700;box-shadow:none}
+.side .cnt{margin-left:auto;font-size:12px;color:var(--rail-dim);font-weight:400;display:flex;align-items:center}
+.side .done-mark svg{width:13px;height:13px;color:var(--rail-dim)}
+.side .foot2{margin-top:auto;padding:12px;font-size:12px;color:var(--rail-dim);line-height:1.5}
 .morebtn{display:none}
 .morepanel{display:none}
 main{padding:clamp(24px,3.5vw,48px) clamp(20px,4vw,56px) 72px;max-width:1360px;width:100%}
 .page{display:none}.page.on{display:grid;gap:22px}
 .ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
-h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.025em}
+h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.02em}
 .ph p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 3px rgba(18,40,29,.035),0 10px 28px rgba(18,40,29,.035)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
 
 /* 统计 */
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 3px rgba(18,40,29,.035),0 10px 28px rgba(18,40,29,.035);padding:17px 19px;display:flex;flex-direction:column;gap:4px;text-decoration:none}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:17px 19px;display:flex;flex-direction:column;gap:4px;text-decoration:none}
 .stat:hover{border-color:var(--line2)}
 .stat .k{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
 .stat .k svg{width:18px;height:18px;color:var(--c)}
-.stat .v{font-size:clamp(26px,3vw,34px);font-weight:600;line-height:1.15;margin-top:6px;white-space:nowrap;letter-spacing:-.02em}
+.stat .v{font-size:27px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
 .stat .v small{font-size:.5em;font-weight:500;color:var(--muted);margin-right:4px}
 .stat .s{font-size:13px;color:var(--faint)}
 .c-red{--c:var(--red)}.c-yellow{--c:var(--yellow)}.c-blue{--c:var(--blue)}.c-green{--c:var(--green)}
@@ -84,12 +124,17 @@ h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;font-weight:700;margin:0;te
 .panel h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
 .panel h2 .tag{font-size:13px;font-weight:400;color:var(--faint)}
 .more{font-size:14px;color:var(--acc);text-decoration:none}.more:hover{text-decoration:underline}
-.btn{border:1px solid var(--line2);border-radius:9px;min-height:40px;padding:0 15px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
+.btn{border:1px solid var(--line2);border-radius:var(--r-sm);min-height:40px;padding:0 15px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
 .btn:hover{background:var(--soft);border-color:var(--line2);transform:translateY(-1px)}
-.btn.primary{background:#17775d;border-color:#17775d;color:#fff}
-.btn.primary:hover{background:#12684f;border-color:#12684f}
-:root[data-theme=dark] .btn.primary{background:#267a5e;border-color:#267a5e;color:#fff}
+.btn:active{transform:translateY(0);background:var(--soft)}
+.btn.primary:active{background:var(--brand-hover)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;background:var(--card)}
+.btn svg{width:15px;height:15px;flex:none}
+.wkbar svg,.kc .mv svg{width:15px;height:15px}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-hover);border-color:var(--brand-hover)}
 .empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:15px}
+.empty-act{margin-top:14px;display:flex;justify-content:center}
 .notice{padding:18px 20px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
 /* 工具类 */
@@ -103,14 +148,15 @@ h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;font-weight:700;margin:0;te
 .row.done .t{color:var(--faint);text-decoration:line-through}
 .t{overflow-wrap:anywhere}
 .meta{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;color:var(--muted)}
-.meta a{color:var(--acc);text-decoration:none}.meta a:hover{text-decoration:underline}
+.meta a{color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:3px}.meta a:hover{text-decoration:underline}
+.meta svg{width:12px;height:12px}
 .grp{padding:14px 22px 7px;font-size:13px;color:var(--faint);border-top:1px solid var(--line)}
 .grp:first-child{border-top:0}
 .grp+.row{border-top:0}
 
 /* 项目 */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;padding:0 20px 20px}
-.proj{padding:16px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.proj{padding:16px;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;gap:6px}
 .proj:hover{border-color:var(--line2);transform:translateY(-1px);transition:transform .16s ease,border-color .16s ease}
 .proj .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .proj .name{font-size:16px;font-weight:600;overflow-wrap:anywhere;line-height:1.4;margin-top:4px}
@@ -129,16 +175,16 @@ h1{font-size:clamp(30px,3.2vw,40px);line-height:1.12;font-weight:700;margin:0;te
 .nextf .btn{flex:none;min-height:32px;padding:0 10px;font-size:13px}
 .note{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .acts{display:flex;flex:none}
-.acts button{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;color:var(--faint)}
+.acts button{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--faint)}
 .acts button:hover{background:var(--soft);color:var(--ink)}
 .acts svg{width:15px;height:15px}
 @media(hover:hover){.proj .acts,tr .acts{opacity:0;transition:opacity .15s}.proj:hover .acts,.proj:focus-within .acts,tr:hover .acts,tr:focus-within .acts{opacity:1}}
 
 /* 筛选 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 14px}
-.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:8px;padding:4px}
-.seg button{min-height:34px;padding:0 12px;font-size:13px;color:var(--muted);border-radius:7px}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:4px}
+.seg button{min-height:34px;padding:0 12px;font-size:13px;color:var(--muted);border-radius:var(--r-xs)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-1)}
 .search{max-width:220px;min-height:36px!important;padding:6px 10px!important;font-size:15px!important}
 
 /* 表格 */
@@ -148,7 +194,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 th:first-child,td:first-child{padding-left:20px}
 th.r,td.r{text-align:right;white-space:nowrap}
 tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
-.chk{width:20px;height:20px;border:1.5px solid var(--line2);border-radius:5px;display:grid;place-items:center}
+.chk{width:20px;height:20px;border:1.5px solid var(--line2);border-radius:var(--r-xs);display:grid;place-items:center}
 .chk.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .chk svg{width:12px;height:12px}
 
@@ -161,17 +207,17 @@ tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
 /* 表单 */
 .sheet{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.25);display:none;align-items:center;justify-content:center;padding:16px}
 .sheet.on{display:flex}
-.sheet form{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.15)}
-.sheet h3{margin:0;font-size:18px;font-weight:600}
+.sheet form{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;display:grid;gap:14px;padding:22px;border-radius:var(--r-lg);box-shadow:var(--sh-3)}
+.sheet h3{margin:0;font-size:18px;font-weight:600;letter-spacing:-.01em}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 label{display:grid;gap:6px;font-size:13px;color:var(--muted)}
-input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:9px;padding:8px 12px;width:100%;min-height:42px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line2);border-radius:var(--r-sm);padding:8px 12px;width:100%;min-height:42px}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 textarea{min-height:80px;resize:vertical}
 input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box-shadow:none}
 .btns{display:flex;justify-content:flex-end;gap:8px}
 .err{color:var(--bad);font-size:14px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,130px);background:var(--ink);color:var(--card);border-radius:10px;padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:14px;transition:transform .25s;z-index:50;white-space:nowrap}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,130px);background:var(--ink);color:var(--card);border-radius:var(--r);box-shadow:var(--sh-3);padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:14px;transition:transform .25s;z-index:50;white-space:nowrap}
 #toast.show{transform:translate(-50%,0)}
 #toast button{color:var(--acc2);font-weight:600}
 
@@ -183,7 +229,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .kpi+.kpi{border-left:1px solid var(--line)}
 .kpi:hover{background:var(--soft)}
 .kpi .k{font-size:13px;color:var(--muted)}
-.kpi .v{font-size:clamp(30px,3vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
 .kpi .v small{font-size:.45em;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
 .kpi .s{font-size:13px;color:var(--muted)}.kpi .s b{color:var(--good);font-weight:600}
 .orow{display:grid;gap:4px;padding:12px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
@@ -218,15 +264,15 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .bul .nums{display:flex;gap:14px;font-size:13px;color:var(--muted);flex-wrap:wrap}
 
 /* 首页 */
-.action-lead{display:flex;align-items:center;justify-content:space-between;gap:30px;padding:clamp(26px,4vw,42px);background:#173b30;color:#f4f8f5;border:0;border-radius:18px;box-shadow:0 14px 32px rgba(0,0,0,.16)}
+.action-lead{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px clamp(24px,3vw,32px);background:var(--slab);color:var(--slab-ink);border:0;border-radius:var(--r-lg)}
 .action-copy{max-width:62ch}
-.action-copy h2{margin:0;font-size:clamp(26px,3.3vw,40px);line-height:1.12;letter-spacing:-.03em;color:#f4f8f5}
-.action-copy p{margin:12px 0 0;color:#c2d6cb;font-size:15px;line-height:1.6}
+.action-copy h2{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.02em;color:var(--slab-ink)}
+.action-copy p{margin:8px 0 0;color:var(--slab-sub);font-size:14px;line-height:1.6}
 .action-buttons{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex:none}
-.action-buttons .btn.primary{background:#d8ef8b;border-color:#d8ef8b;color:#213327}
-.action-buttons .btn.primary:hover{background:#cce77a;border-color:#cce77a}
-.action-secondary{font-size:14px;font-weight:500;color:#e2eee7;text-decoration:underline;text-underline-offset:4px}
-.action-secondary:hover{color:#fff}
+.action-buttons .btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.action-buttons .btn.primary:hover{background:var(--lime-hover);border-color:var(--lime-hover)}
+.action-secondary{font-size:14px;font-weight:500;color:var(--slab-sub);text-decoration:underline;text-underline-offset:4px}
+.action-secondary:hover{color:var(--slab-ink)}
 .home-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"today projects" "progress goals";align-items:start}
 .home-today{grid-area:today}.home-projects{grid-area:projects}.home-progress{grid-area:progress}.home-goals{grid-area:goals}
 .home-grid .hd{align-items:flex-start}
@@ -245,15 +291,17 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .phead h1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .up{color:var(--good)}.down{color:var(--red)}
+.dotlab{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.dotlab::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 20px}
 .vk{grid-template-columns:repeat(4,minmax(0,1fr))}
-.plat{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.kcol{background:var(--soft);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.plat{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:0 6px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.kcol{background:var(--soft);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 .kcol h3{margin:0;font-size:13px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between}
-.kc{background:var(--card);border:1px solid var(--line);border-radius:3px;padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 10px;font-size:14px;display:grid;gap:4px}
 .kc .t{line-height:1.45}
 .kc .mv{display:flex;gap:2px;justify-content:flex-end}
-.kc .mv button{width:28px;height:28px;border-radius:6px;color:var(--faint);font-size:14px}
+.kc .mv button{width:28px;height:28px;border-radius:var(--r-xs);color:var(--faint);font-size:14px}
 .kc .mv button:hover{background:var(--soft);color:var(--ink)}
 .kc button.t{text-align:left;font:inherit;color:inherit;padding:0;cursor:pointer}
 .kc button.t:hover{text-decoration:underline}
@@ -268,7 +316,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .inl{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap}
 .inl input,.inl select{min-height:38px;font-size:15px;flex:1;min-width:120px}
 .inl select{flex:0 0 auto;width:auto}
-.sev{display:inline-block;font-size:12px;border-radius:4px;padding:0 6px;white-space:nowrap}
+.sev{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:0 6px;white-space:nowrap}
 .sev.high{background:var(--tint-red);color:var(--red-ink)}.sev.mid{background:var(--tint-amber);color:var(--amber-ink)}.sev.low{background:var(--soft);color:var(--muted)}
 .ver{padding:10px 20px;border-top:1px solid var(--line)}
 .ver b{font-family:inherit;font-weight:600}
@@ -279,7 +327,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .commit small{grid-column:1/-1;font-size:12px;color:var(--faint)}
 
 /* 服务 */
-.days{font-size:12px;border-radius:4px;padding:0 6px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.days{font-size:12px;border-radius:var(--r-xs);padding:0 6px;white-space:nowrap;background:var(--soft);color:var(--muted)}
 .days.soon{background:var(--tint-amber);color:var(--amber-ink)}.days.late{background:var(--tint-red);color:var(--red-ink)}
 
 /* 笔记 */
@@ -291,9 +339,9 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .nbody p{margin:0 0 8px}
 .nbody code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 5px;font-size:13px}
 .code{position:relative;margin:0 0 10px}
-.code pre{background:#1d1d1f;color:#f2f2ef;border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0;font-family:ui-monospace,Consolas,monospace}
-.code .cp{position:absolute;top:6px;right:6px;font-size:12px;color:#d1d1d6;border:1px solid #444;border-radius:6px;padding:2px 8px;background:#2a2a2c}
-.tagc{font-size:12px;background:var(--soft);color:var(--muted);border-radius:4px;padding:0 6px;margin-right:4px}
+.code pre{background:#1d1d1f;color:#f2f2ef;border-radius:var(--r);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0;font-family:ui-monospace,Consolas,monospace}
+.code .cp{position:absolute;top:6px;right:6px;font-size:12px;color:#d1d1d6;border:1px solid #444;border-radius:var(--r-xs);padding:2px 8px;background:#2a2a2c}
+.tagc{font-size:12px;background:var(--soft);color:var(--muted);border-radius:var(--r-xs);padding:0 6px;margin-right:4px}
 textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
 
 /* 灵感 */
@@ -302,24 +350,24 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 20px;border-top:1px solid var(--line);align-items:start}
 .idea .t{font-weight:500}
 .idea.done .t,.idea.drop .t{color:var(--faint)}
-.istat{font-size:12px;border-radius:4px;padding:1px 8px;white-space:nowrap;cursor:pointer;border:0}
+.istat{font-size:12px;border-radius:var(--r-xs);padding:1px 8px;white-space:nowrap;cursor:pointer;border:0}
 .istat.new{background:var(--tint-blue);color:var(--blue-ink)}.istat.think{background:var(--tint-amber);color:var(--amber-ink)}.istat.done{background:var(--tint-good);color:var(--good)}.istat.drop{background:var(--soft);color:var(--faint)}
 .iacts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .iacts .btn{min-height:30px;font-size:13px;padding:0 10px}
-#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.45;padding:6px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .1s}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.45;padding:6px 10px;border-radius:var(--r-sm);white-space:nowrap;opacity:0;transition:opacity .1s}
 #tip.on{opacity:1}
 
 /* 目标 */
 .goal{padding:20px;display:grid;gap:14px}
 .goal .gt{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.goal h2{font-size:19px;margin:0;line-height:1.35;overflow-wrap:anywhere}
+.goal h2{font-size:18px;margin:0;line-height:1.35;overflow-wrap:anywhere}
 .why{color:var(--muted);font-size:14px;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dual{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .dual .bar{margin:0;height:6px}.dual .num{text-align:right;color:var(--ink)}
 .bar.time i{background:var(--line2)}
-.state{display:inline-block;font-size:12px;border-radius:4px;padding:1px 8px;white-space:nowrap;background:var(--soft);color:var(--muted)}
+.state{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:1px 8px;white-space:nowrap;background:var(--soft);color:var(--muted)}
 .state.ahead{background:var(--tint-good);color:var(--good)}.state.behind{background:var(--tint-red);color:var(--red)}
-.stage{border:1px solid var(--line);border-radius:10px}
+.stage{border:1px solid var(--line);border-radius:var(--r)}
 .stage .sh{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px}
 .stage .ttl{font-weight:600;flex:1;overflow-wrap:anywhere}
 .stage .ttl small{font-weight:400;color:var(--faint);margin-right:6px}
@@ -328,27 +376,27 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .step{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 14px;border-top:1px solid var(--line);font-size:15px;min-height:42px}
 .step .t{flex:1}
 .step.done .t{color:var(--faint);text-decoration:line-through}
-.wk{font-size:12px;border:1px dashed var(--line2);border-radius:4px;padding:1px 7px;color:var(--faint);white-space:nowrap}
+.wk{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:1px 7px;color:var(--faint);white-space:nowrap}
 .wk:hover{color:var(--ink)}.wk.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
 .addstep{padding:6px 14px 10px;border-top:1px solid var(--line)}
 .addstep input{min-height:36px;border-style:dashed;font-size:15px}
 @media(hover:hover){.step .acts,.sh .acts,.goal .gt .acts{opacity:0;transition:opacity .15s}.step:hover .acts,.step:focus-within .acts,.sh:hover .acts,.sh:focus-within .acts,.gt:hover .acts,.gt:focus-within .acts{opacity:1}}
-.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tint-acc);color:var(--acc);border-radius:12px;padding:12px 18px;font-size:15px}
+.banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tint-acc);color:var(--acc);border-radius:var(--r);padding:12px 18px;font-size:15px}
 .banner a{font-weight:600;color:var(--acc)}
 
 /* 回顾 */
 .wkbar{display:flex;align-items:center;gap:6px}
-.wkbar button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px}
+.wkbar button{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;place-items:center;color:var(--muted)}
 .wkbar button:disabled{opacity:.35;cursor:default}
 .sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 16px}
-.sum3>div{background:var(--soft);border-radius:10px;padding:12px 14px}
+.sum3>div{background:var(--soft);border-radius:var(--r);padding:12px 14px}
 .sum3 h3{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
 .sum3 ul{margin:0;padding-left:18px;font-size:14px}.sum3 .none{font-size:14px;color:var(--faint)}
 .rform{padding:0 20px 20px;display:grid;gap:14px}
 .score{display:flex;gap:6px;flex-wrap:wrap}
-.score button{width:44px;height:44px;border:1px solid var(--line);border-radius:8px;font-weight:600;font-family:inherit}
+.score button{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:600;font-family:inherit}
 .score button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
-.pick{display:grid;gap:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px}
+.pick{display:grid;gap:0;max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:var(--r);padding:4px}
 .pick label{display:flex;flex-direction:row;align-items:center;gap:10px;color:var(--ink);font-size:14px;padding:6px 8px;border-radius:6px;cursor:pointer}
 .pick label:hover{background:var(--soft)}
 .pick label small{color:var(--faint);margin-left:auto;white-space:nowrap}
@@ -372,15 +420,15 @@ details.rv b{font-weight:500;color:var(--muted)}
 }
 @media(max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:30;flex-direction:row;border-right:0;border-top:1px solid #294138;padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
+  .side{position:fixed;top:auto;bottom:0;left:0;right:0;height:auto;z-index:30;flex-direction:row;border-right:0;border-top:1px solid var(--rail-line);padding:4px 6px calc(4px + env(safe-area-inset-bottom))}
   .brand,.side .foot2,.side .cnt,.gt2,.side a.mx{display:none}
   .side a,.morebtn{flex:1;flex-direction:column;gap:2px;justify-content:center;padding:0;min-height:54px;font-size:11px;min-width:0}
-  .morebtn{display:flex;align-items:center;color:var(--muted)}.morebtn svg{width:18px;height:18px}
-  .morebtn.on{color:var(--acc)}
-  .morepanel:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:31;background:#1d2823;border:1px solid #304039;border-radius:14px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.24)}
-  .morepanel a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;text-decoration:none;color:#edf4ef;font-size:13px}
+  .morebtn{display:flex;align-items:center;color:var(--rail-ink)}.morebtn svg{width:18px;height:18px}
+  .morebtn.on{color:var(--rail-ink-on)}
+  .morepanel:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:31;background:var(--rail-panel);border:1px solid var(--rail-panel-line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-3)}
+  .morepanel a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:var(--r);text-decoration:none;color:var(--rail-ink-on);font-size:13px}
   .morepanel a svg{width:20px;height:20px}
-  .morepanel a.on{background:var(--soft);color:var(--acc)}
+  .morepanel a.on{background:var(--rail-on);color:var(--rail-ink-on)}
   .sum3{grid-template-columns:minmax(0,1fr)}
   .action-lead{align-items:flex-start;flex-direction:column;gap:20px}
   main{padding-bottom:100px}
@@ -402,7 +450,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   .action-buttons{width:100%;align-items:flex-start;gap:14px}
   .action-buttons .btn{min-height:44px}
   .section-heading{align-items:flex-start;flex-direction:column;gap:3px}
-  .box,.stat{border-radius:12px}
+  .box,.stat{border-radius:var(--r)}
 }
 @media(prefers-reduced-motion:reduce){
   #toast{transition:none}
@@ -475,7 +523,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <!-- 待办 -->
     <section class="page" id="p-todos">
       <div class="ph"><div><h1>待办</h1><p>来自黎记，这里只能查看；修改请到黎记里操作</p></div>
-        <a class="btn" href="https://lai75.github.io/liji-app/" target="_blank" rel="noopener">在黎记里编辑 ↗</a></div>
+        <a class="btn" href="https://lai75.github.io/liji-app/" target="_blank" rel="noopener">在黎记里编辑<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></a></div>
       <section class="box panel">
         <div class="hd" style="padding-bottom:14px">
           <div class="seg" id="todoSeg"><button data-f="active" class="on">进行中</button><button data-f="today">今天及逾期</button><button data-f="done">已完成</button></div>
@@ -488,7 +536,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 项目 -->
     <section class="page" id="p-projects">
-      <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><button class="btn primary" data-new="proj">＋ 新项目</button></div>
+      <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><button class="btn primary" data-new="proj"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新项目</button></div>
       <section class="box panel">
         <div class="hd"><div class="hstack"><div class="seg" id="projKind"></div><div class="seg" id="projSeg"></div></div><button class="btn" id="ghRefresh">刷新 GitHub</button></div>
         <div class="grid" id="projList"></div>
@@ -500,7 +548,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 服务 -->
     <section class="page" id="p-services">
-      <div class="ph"><div><h1>服务与费用</h1><p>记录用到的服务、续费日期和花费。这里不保存密码和密钥。</p></div><button class="btn primary" data-new="svc">＋ 添加服务</button></div>
+      <div class="ph"><div><h1>服务与费用</h1><p>记录用到的服务、续费日期和花费。这里不保存密码和密钥。</p></div><button class="btn primary" data-new="svc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加服务</button></div>
       <div class="stats" id="svcStats"></div>
       <section class="box panel">
         <div class="hd"><div class="seg" id="svcSeg"></div></div>
@@ -513,7 +561,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 笔记 -->
     <section class="page" id="p-notes">
-      <div class="ph"><div><h1>笔记</h1><p>学到的东西、代码片段、常用命令。用 ``` 包住的内容会显示成代码块，并带复制按钮。</p></div><button class="btn primary" data-new="note">＋ 新笔记</button></div>
+      <div class="ph"><div><h1>笔记</h1><p>学到的东西、代码片段、常用命令。用 ``` 包住的内容会显示成代码块，并带复制按钮。</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
       <section class="box panel">
         <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记"><div class="seg" id="noteTags"></div></div>
         <div id="noteList"></div>
@@ -532,7 +580,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 短视频 -->
     <section class="page" id="p-videos">
-      <div class="ph"><div><h1>短视频</h1><p>每条视频从选题到发布按看板推进，发布后记下播放和互动数据</p></div><button class="btn primary" data-new="video">＋ 新视频</button></div>
+      <div class="ph"><div><h1>短视频</h1><p>每条视频从选题到发布按看板推进，发布后记下播放和互动数据</p></div><button class="btn primary" data-new="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新视频</button></div>
       <div class="stats" id="vidStats"></div>
       <section class="box panel">
         <div class="hd"><div><h2>制作进度</h2><p class="cap">用 ← → 移动，点标题看脚本；待发布再点 → 就算发布了</p></div></div>
@@ -549,7 +597,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 目标 -->
     <section class="page" id="p-goals">
-      <div class="ph"><div><h1>目标</h1><p>把长期的大目标拆成阶段和小步骤，每周挑几步来推进</p></div><button class="btn primary" id="addGoal">＋ 新目标</button></div>
+      <div class="ph"><div><h1>目标</h1><p>把长期的大目标拆成阶段和小步骤，每周挑几步来推进</p></div><button class="btn primary" id="addGoal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新目标</button></div>
       <div id="goalList" class="vstack"></div>
     </section>
 
@@ -557,7 +605,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <section class="page" id="p-review">
       <div class="ph"><div><h1>每周回顾</h1><p>每周花几分钟，看看离大目标又近了多少</p></div></div>
       <section class="box panel">
-        <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周">‹</button><button id="rvNext" aria-label="下一周">›</button></div></div>
+        <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M10 3L5 8l5 5"/></svg></button><button id="rvNext" aria-label="下一周"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
         <div class="sum3" id="rvSum"></div>
         <form class="rform" id="rvForm">
           <label>本周做得好的<textarea id="rvGood" placeholder="这周有什么收获、完成了什么"></textarea></label>
@@ -647,7 +695,12 @@ const ICON = {
   edit: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.5 2.5l3 3L6 13H3v-3z"/></svg>',
   del: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5"/></svg>',
   tick: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M3 8.5l3.2 3L13 4"/></svg>',
-  plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>'
+  plus: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>',
+  left: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg>',
+  right: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>',
+  close: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
+  ext: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5L7 9"/></svg>',
+  renew: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8a5 5 0 11-1.6-3.7M13 2v3h-3"/></svg>'
 };
 let toastTimer;
 function toast(msg, undo){
@@ -900,7 +953,7 @@ function renderOverview(){
     return `<div class="bul" data-tip="${esc(g.title)}<br>完成 ${gs.pct}% · 时间已过 ${gs.time ?? '–'}%"><div class="l1"><b>${esc(g.title)}</b>${gs.state[0] ? `<span class="state ${gs.state[1]}">${gs.state[0]}</span>` : ''}</div>
       <div class="track"><i style="width:${gs.pct}%"></i>${gs.time !== null ? `<em style="left:calc(${t}% - 1px)"></em>` : ''}</div>
       <div class="nums"><span>完成 <b class="num" style="color:var(--ink)">${gs.pct}%</b></span><span>时间已过 ${gs.time ?? '–'}%</span>${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}</div></div>`; }).join('')
-    : '<div class="notice"><span>写下一个两年后想达成的大目标，再拆成小步骤</span><button class="btn" data-new="goal">＋ 新目标</button></div>';
+    : `<div class="notice"><span>写下一个两年后想达成的大目标，再拆成小步骤</span><button class="btn" data-new="goal">${ICON.plus}新目标</button></div>`;
 
   // 进行中的项目
   const order = {dev: 0, test: 1, idea: 2};
@@ -909,7 +962,7 @@ function renderOverview(){
     return `<a class="orow" href="#proj-${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><span class="num">${prog}%</span></div>
       <div class="bar"><i style="width:${prog}%"></i></div>
       <div class="meta"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span>${t.length ? `<span>任务 ${t.filter(x => x.status === 'done').length}/${t.length}</span>` : ''}${bugs ? `<span style="color:var(--bad)">${bugs} 个 bug</span>` : ''}${gh?.info ? `<span>${agoIso(gh.info.pushed)}提交</span>` : ''}</div></a>`; }).join('')
-    : '<div class="notice"><span>还没有进行中的项目</span><button class="btn" data-new="proj">＋ 新项目</button></div>';
+    : `<div class="notice"><span>还没有进行中的项目</span><button class="btn" data-new="proj">${ICON.plus}新项目</button></div>`;
 }
 
 // 悬停提示
@@ -995,7 +1048,7 @@ async function checkSite(url){
   clearTimeout(timer); renderAll();
 }
 function checkAllSites(){ projects().forEach(p => p.site && checkSite(p.site)); }
-const siteLabel = url => ({up: '<span class="up" title="网址能连上（不代表页面没有出错）">● 能连上</span>', down: '<span class="down">● 连不上</span>', checking: '<span style="color:var(--faint)">● 检查中</span>'})[siteState[url]] || '';
+const siteLabel = url => ({up: '<span class="dotlab up" title="网址能连上（不代表页面没有出错）">能连上</span>', down: '<span class="dotlab down">连不上</span>', checking: '<span class="dotlab" style="color:var(--faint)">检查中</span>'})[siteState[url]] || '';
 const agoIso = iso => iso ? ago(Date.parse(iso)) : '';
 
 /* ---------- 渲染：项目列表 ---------- */
@@ -1031,7 +1084,7 @@ function renderProjects(){
       <div class="bar"><i style="width:${prog}%"></i></div>
       ${p.next ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : ''}
       ${projSummary(p)}</a>`;
-  }).join('') : `<div class="empty" style="grid-column:1/-1">${all.length ? '这个状态下没有项目' : '还没有项目，点“新项目”添加第一个'}</div>`;
+  }).join('') : `<div class="empty" style="grid-column:1/-1">${all.length ? '这个状态下没有项目' : `还没有项目<div class="empty-act"><button class="btn primary" data-new="proj">${ICON.plus}新项目</button></div>`}</div>`;
 }
 
 /* ---------- 渲染：项目详情 ---------- */
@@ -1044,8 +1097,8 @@ function renderProjDetail(){
   const col = (k, name) => { const list = t.filter(x => x.status === k);
     return `<div class="kcol" data-col="${k}"><h3><span>${name}</span><span>${list.length}</span></h3>
       ${list.map(x => `<div class="kc" data-tid="${esc(x.id)}"><span class="t">${esc(x.title)}</span><div class="mv">
-        ${k !== 'todo' ? `<button data-act="t-left" aria-label="移到左边一栏">←</button>` : ''}${k !== 'done' ? `<button data-act="t-right" aria-label="移到右边一栏">→</button>` : ''}
-        <button data-act="t-del" aria-label="删除任务">✕</button></div></div>`).join('')}
+        ${k !== 'todo' ? `<button data-act="t-left" aria-label="移到左边一栏">${ICON.left}</button>` : ''}${k !== 'done' ? `<button data-act="t-right" aria-label="移到右边一栏">→</button>` : ''}
+        <button data-act="t-del" aria-label="删除任务">${ICON.close}</button></div></div>`).join('')}
       ${k === 'todo' ? '<input class="kadd" data-addtask placeholder="＋ 添加任务，回车保存">' : ''}</div>`; };
   const openBugs = p.bugs.filter(b => !b.fixed), fixedBugs = p.bugs.filter(b => b.fixed);
   const sevOrder = {high: 0, mid: 1, low: 2}, SEV = {high: '严重', mid: '一般', low: '轻微'};
@@ -1057,13 +1110,13 @@ function renderProjDetail(){
   box.innerHTML = `<a class="back" href="#projects">← 全部项目</a>
     <section class="box phead">
       <div class="ph"><h1>${esc(p.name)} <span class="pill" style="--c:${s[2]};font-size:14px">${stName(p, s)}</span></h1>
-        <div class="hstack">${svc.length ? '' : '<button class="btn" data-act="svc-add">＋ 服务</button>'}${nts.length ? '' : '<button class="btn" data-act="note-add">＋ 笔记</button>'}<button class="btn" data-act="p-edit">编辑</button><button class="btn" data-act="p-del">删除</button></div></div>
-      <div class="links">${p.repo ? `<a class="btn" href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}
-        ${safeUrl(p.site) ? `<a class="btn" href="${esc(p.site)}" target="_blank" rel="noopener">打开网站 ↗</a><span class="sub" style="align-self:center">${siteLabel(p.site)}</span>` : ''}
-        ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接 ↗</a>` : ''}</div>
+        <div class="hstack">${svc.length ? '' : `<button class="btn" data-act="svc-add">${ICON.plus}服务</button>`}${nts.length ? '' : `<button class="btn" data-act="note-add">${ICON.plus}笔记</button>`}<button class="btn" data-act="p-edit">编辑</button><button class="btn" data-act="p-del">删除</button></div></div>
+      <div class="links">${p.repo ? `<a class="btn" href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">GitHub${ICON.ext}</a>` : ''}
+        ${safeUrl(p.site) ? `<a class="btn" href="${esc(p.site)}" target="_blank" rel="noopener">打开网站${ICON.ext}</a><span class="sub" style="align-self:center">${siteLabel(p.site)}</span>` : ''}
+        ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接${ICON.ext}</a>` : ''}</div>
       <div><div class="prow"><span>${t.length ? `任务完成 ${t.filter(x => x.status === 'done').length}/${t.length}` : '还没有任务，进度按手动填写'}${p.start ? ' · ' + esc(p.start) + ' 开始' : ''}</span><span class="num" style="color:var(--ink);font-weight:600">${prog}%</span></div>
         <div class="bar" style="height:6px"><i style="width:${prog}%"></i></div></div>
-      <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? '<button type="button" class="btn" data-act="next-done">✓ 做完了</button>' : ''}</form>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
     </section>
     <div class="dash">
       <section class="box panel s8"><div class="hd"><h2>任务看板</h2><span class="sub">用 ← → 移动任务</span></div><div class="kanban">${col('todo', '待做')}${col('doing', '进行中')}${col('done', '完成')}</div></section>
@@ -1084,10 +1137,10 @@ function renderProjDetail(){
         ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></div>${v.notes ? `<p>${esc(v.notes)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有发布记录</div>'}
       </section>
       `}
-      ${svc.length ? `<section class="box panel s4"><div class="hd"><h2>用到的服务</h2><button class="btn" data-act="svc-add">＋ 添加</button></div>
+      ${svc.length ? `<section class="box panel s4"><div class="hd"><h2>用到的服务</h2><button class="btn" data-act="svc-add">${ICON.plus}添加</button></div>
         ${svc.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t">${esc(x.name)}</div><div class="meta"><span>${esc(x.cat || '')}</span>${x.renew ? `<span>${esc(x.renew)} 续费</span>` : ''}</div></div><span class="num">${svcCost(x)}</span></div>`).join('') }
       </section>` : ''}
-      ${nts.length ? `<section class="box panel s4"><div class="hd"><h2>相关笔记</h2><button class="btn" data-act="note-add">＋ 新笔记</button></div>
+      ${nts.length ? `<section class="box panel s4"><div class="hd"><h2>相关笔记</h2><button class="btn" data-act="note-add">${ICON.plus}新笔记</button></div>
         ${nts.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:pointer" data-act="note-open" data-nid="${esc(x.id)}"><div class="t">${esc(x.title)}</div><span class="sub">${ago(x.upd || x.at)}</span></div>`).join('') }
       </section>` : ''}
     </div>`;
@@ -1117,12 +1170,12 @@ function renderServices(){
   $('svcSeg').innerHTML = cats.map(c => `<button data-c="${c}" class="${ui.svc === c ? 'on' : ''}">${c === 'all' ? '全部' : c}</button>`).join('');
   const list = services().filter(x => ui.svc === 'all' || x.cat === ui.svc).sort((a, b) => (a.renew || '9999').localeCompare(b.renew || '9999'));
   $('svcList').innerHTML = list.length ? list.map(x => { const p = findProj(x.project);
-    return `<tr data-sid="${esc(x.id)}"><td><div class="t">${esc(x.name)}</div><div class="meta">${x.account ? `<span>${esc(x.account)}</span>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">控制台 ↗</a>` : ''}</div></td>
+    return `<tr data-sid="${esc(x.id)}"><td><div class="t">${esc(x.name)}</div><div class="meta">${x.account ? `<span>${esc(x.account)}</span>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">控制台${ICON.ext}</a>` : ''}</div></td>
       <td class="hide-s">${esc(x.cat || '')}</td><td class="r num">${svcCost(x)}<div class="sub">${CYCLE[x.cycle] || ''}</div></td>
       <td>${x.renew ? `<div class="num" style="font-size:14px">${esc(x.renew)}</div>${daysChip(x.renew)}` : '<span class="sub">—</span>'}</td>
       <td class="hide-s">${p ? `<a href="#proj-${esc(p.id)}" class="more">${esc(p.name)}</a>` : '<span class="sub">—</span>'}</td>
-      <td><div class="acts" style="opacity:1">${x.renew && (x.cycle === 'month' || x.cycle === 'year') ? `<button data-act="s-renew" aria-label="已续费，日期往后推" title="已续费">↻</button>` : ''}<button data-act="s-edit" aria-label="编辑">${ICON.edit}</button><button data-act="s-del" aria-label="删除">${ICON.del}</button></div></td></tr>`; }).join('')
-    : '<tr><td colspan="6" class="empty">还没有服务。比如 Supabase、域名、GitHub Pages、云服务器、各种订阅</td></tr>';
+      <td><div class="acts" style="opacity:1">${x.renew && (x.cycle === 'month' || x.cycle === 'year') ? `<button data-act="s-renew" aria-label="已续费，日期往后推" title="已续费">${ICON.renew}</button>` : ''}<button data-act="s-edit" aria-label="编辑">${ICON.edit}</button><button data-act="s-del" aria-label="删除">${ICON.del}</button></div></td></tr>`; }).join('')
+    : `<tr><td colspan="6" class="empty">还没有服务。比如 Supabase、域名、GitHub Pages、云服务器、各种订阅<div class="empty-act"><button class="btn primary" data-new="svc">${ICON.plus}添加服务</button></div></td></tr>`;
 }
 function openSvc(x, projectId){
   openForm(x ? '编辑服务' : '添加服务', [
@@ -1167,7 +1220,7 @@ function renderNotes(){
       <div class="meta" style="margin-top:4px">${(n.tags || []).map(t => `<span class="tagc">${esc(t)}</span>`).join('')}${p ? `<a href="#proj-${esc(p.id)}">${esc(p.name)}</a>` : ''}</div>
       <div class="nbody">${noteBody(n.body)}</div>
       <div style="display:flex;gap:8px"><button class="btn" data-act="n-edit">编辑</button><button class="btn" data-act="n-del">删除</button></div></details>`; }).join('')
-    : `<div class="empty">${notes().length ? '没有找到相关笔记' : '还没有笔记。比如常用的 git 命令、部署步骤、踩过的坑'}</div>`;
+    : `<div class="empty">${notes().length ? '没有找到相关笔记' : `还没有笔记。比如常用的 git 命令、部署步骤、踩过的坑<div class="empty-act"><button class="btn primary" data-new="note">${ICON.plus}新笔记</button></div>`}</div>`;
 }
 function openNote(n, projectId){
   openForm(n ? '编辑笔记' : '新笔记', [
@@ -1196,7 +1249,7 @@ function renderIdeas(){
       <div class="iacts"><button class="istat ${i.status}" data-act="i-cycle" title="点击切换状态">${ISTAT[i.status]}</button>
         ${i.status !== 'done' ? '<button class="btn" data-act="i-proj">转成项目</button>' : ''}
         <button class="btn" data-act="i-edit">编辑</button><button class="btn" data-act="i-del" aria-label="删除">${ICON.del}</button></div></div>`; }).join('')
-    : `<div class="empty">${all.length ? '这个状态下没有想法' : '还没有灵感。有什么 App 点子、功能想法，先记在这里'}</div>`;
+    : `<div class="empty">${all.length ? '这个状态下没有想法' : '还没有灵感。有什么 App 点子、功能想法，用上面那一栏记下来'}</div>`;
 }
 function addIdea(text){
   text = text.trim(); if(!text) return false;
@@ -1229,11 +1282,11 @@ function renderGoals(){
           ${(s.steps || []).map(st => stepRow({g, s, st}, {full: true})).join('')}
           <div class="addstep"><input data-add="${esc(s.id)}" placeholder="＋ 添加小步骤，回车保存"></div></div>`;
       }).join('')}
-      <div><button class="btn" data-act="s-add">${ICON.plus} 添加阶段</button></div></section>`;
+      <div><button class="btn" data-act="s-add">${ICON.plus}添加阶段</button></div></section>`;
   }).join('') : `<section class="box"><div class="empty" style="padding:48px 20px">
       <p style="margin:0 0 6px;color:var(--ink);font-size:17px">还没有目标</p>
       <p style="margin:0 0 16px">例如“两年内做出一款有 1000 个用户的 App”。先写下大目标，再拆成几个阶段，每个阶段列出能一步完成的小事。</p>
-      <button class="btn primary" data-new="goal">＋ 新目标</button></div></section>`;
+      <button class="btn primary" data-new="goal">${ICON.plus}新目标</button></div></section>`;
 }
 
 /* ---------- 渲染：回顾 ---------- */
@@ -1271,7 +1324,7 @@ function renderReview(){
 function renderSide(){
   const n = numbers();
   $('c-goals').textContent = goals().length || '';
-  $('c-review').textContent = reviews()[wkOf(0)] ? '✓' : '';
+  $('c-review').innerHTML = reviews()[wkOf(0)] ? `<span class="done-mark" title="本周回顾已写">${ICON.tick}</span>` : '';
   $('c-todos').textContent = loggedIn ? n.open : '';
   $('c-projects').textContent = n.allProj || '';
   $('c-services').textContent = svcTotals().soon.length ? '!' + svcTotals().soon.length : '';
@@ -1477,15 +1530,15 @@ function renderVideos(){
     return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
       ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
         ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
-        <div class="mv">${k !== 'idea' ? '<button data-act="v-left" aria-label="移到左边一栏">←</button>' : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到右边一栏'}">→</button>
-        <button data-act="v-edit" aria-label="编辑">✎</button><button data-act="v-del" aria-label="删除">✕</button></div></div>`).join('')}
+        <div class="mv">${k !== 'idea' ? `<button data-act="v-left" aria-label="移到左边一栏">${ICON.left}</button>` : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到右边一栏'}">→</button>
+        <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
       ${k === 'idea' ? '<input class="kadd" data-addvid placeholder="＋ 记个选题，回车保存">' : ''}</div>`; }).join('');
   $('vidList').innerHTML = posted.length ? posted.slice().sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || '')).map(v => `<tr data-vid="${esc(v.id)}">
-      <td><div class="t">${esc(v.title)}</div><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开 ↗</a>` : ''}</div></td>
+      <td><div class="t">${esc(v.title)}</div><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}</div></td>
       <td class="num" style="font-size:14px;white-space:nowrap">${v.postedAt ? md(v.postedAt) : ''}</td>
       ${VNUM.map((k, j) => `<td class="r${j ? ' hide-s' : ''}"><input class="vn" data-vk="${k}" type="number" min="0" inputmode="numeric" value="${v[k] ?? ''}" placeholder="—" aria-label="${['播放', '点赞', '评论', '涨粉'][j]}"></td>`).join('')}
       <td class="r num hide-s">${vRate(v) == null ? '<span class="sub">—</span>' : (vRate(v) * 100).toFixed(1) + '%'}</td>
-      <td><div class="acts" style="opacity:1"><button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-left" aria-label="撤回到待发布" title="撤回到待发布">↩</button></div></td></tr>`).join('')
+      <td><div class="acts" style="opacity:1"><button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-left" aria-label="撤回到待发布" title="撤回到待发布">${ICON.renew}</button></div></td></tr>`).join('')
     : '<tr><td colspan="8" class="empty">还没有发布的视频。待发布栏里点 → 就会移到这里</td></tr>';
   const todo = posted.filter(needsData).length;
   $('vidHint').textContent = todo ? `${todo} 条发布两天以上还没填播放` : '数字直接在表格里改，自动保存';
