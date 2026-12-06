@@ -604,11 +604,12 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- Skill -->
     <section class="page" id="p-skills">
-      <div class="ph"><div><h1>Skill</h1><p>Claude 装好的 skill。手动的要自己打 /名字；自动的 Claude 看情况自己用，也可以手动 /。</p></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
+      <div class="ph"><div><h1>Skill</h1><p>Claude 和 Antigravity 装好的 skill（在「全部」里，没标工具的是 Claude 的）。手动的要自己打 /名字；自动的会看情况自己用，也可以手动 /。</p></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
+      <div class="seg" id="skTools" style="margin-bottom:12px"></div>
       <section class="box panel"><div class="hd"><input class="search" id="skSearch" type="search" placeholder="搜索名字、说明、备注" aria-label="搜索 skill" autocomplete="off" spellcheck="false"><div class="seg" id="skCats"></div></div></section>
       <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2><p class="cap">点每行的星标加进来或移出去</p></div></div><div id="skPin"></div></section>
-      <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">Claude 不会自己用，要打 /名字。点名字就能复制。</p></div></div><div id="skManual"></div></section>
-      <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">Claude 会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">不会自己用，要打 /名字。点名字就能复制。</p></div></div><div id="skManual"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
     </section>
 
     <!-- 灵感 -->
@@ -1313,16 +1314,49 @@ const SKILLS = {
     ['其他', [['obsidian-vault', '搜索、新建、整理 Obsidian 笔记'], ['continuous-learning', '从会话中提炼套路存成 skill'], ['strategic-compact', '在合适的时机建议压缩上下文']]]
   ]
 };
-const skills = () => data['station-skills'] ??= Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode}))));
+const skills = () => data['station-skills'] ??= Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode, tools: ['claude']}))));
+const TOOLS = [['claude', 'Claude'], ['antigravity', 'Antigravity']];
+const skTools = s => s.tools?.length ? s.tools : ['claude']; // 旧数据没有 tools，都是 Claude 的
+// Antigravity 自带的（~/.gemini/antigravity/builtin/skills）。标了「不能 /」的是 disable-slash-command
+const AG_BUILTIN = [
+  ['agy-customizations', '定制 / 配置', 'auto', 'Antigravity 定制系统总指南：skill、规则、插件、钩子、MCP 怎么写、怎么加载'],
+  ['antigravity-guide', '定制 / 配置', 'auto', 'Antigravity 使用手册：CLI、IDE、斜杠命令、快捷键、定制'],
+  ['automation', '自动化', 'auto', '设计并创建定时后台任务，比如每天早上总结邮件'],
+  ['conversations', '自动化', 'auto', '管理本地对话：新建、列出、改名、置顶、归档、删除（不能 /）'],
+  ['generative_ui', 'UI / 设计', 'auto', '在对话里渲染交互式 HTML 小部件、图表、图解'],
+  ['mcp-app-development', '定制 / 配置', 'auto', '开发、打包、调试带界面的 MCP App'],
+  ['migrate-agent-settings', '定制 / 配置', 'auto', '把 Claude Code、Codex、Cursor 等的设置迁移成一个 Antigravity 插件'],
+  ['migrate-workflows', '定制 / 配置', 'auto', '把旧的 workflow 文件迁移成 skill'],
+  ['plugin', '定制 / 配置', 'auto', '安装、启用、停用、创建插件'],
+  ['ui-plugin-navigation', '定制 / 配置', 'auto', '在对话里给相关的插件面板放一个一键打开的按钮（不能 /）'],
+  ['permissioned-github', 'Git / 工程', 'auto', '操作 GitHub，权限不够时向你申请'],
+  ['run-workflow', '多代理', 'auto', '写 Python 工作流脚本，编排很多个代理并行或分阶段干活'],
+  ['swarm', '多代理', 'manual', '多个代理并行做一件事，通过共享留言板协作（预览版，很耗额度）'],
+  ['swarm_monitor', '多代理', 'auto', 'swarm 里的监工：整群卡住时叫醒能解围的那个（不能 /，内部用）'],
+  ['swarm_narrator', '多代理', 'auto', 'swarm 里的旁白：盯着留言板更新总览（不能 /，内部用）'],
+  ['swarm_pane', '多代理', 'auto', 'swarm 协调者写总览面板用的（不能 /，内部用）']
+];
+// 等云端同步完再补，免得本机先改了、把别的设备更新的云端清单盖掉
+function seedAgSkills(){
+  if(settings().agSeeded) return;
+  const have = new Set(skills().map(s => s.name.toLowerCase()));
+  AG_BUILTIN.filter(([n]) => !have.has(n.toLowerCase())).forEach(([name, cat, mode, desc]) => skills().push({id: uid(), name, desc, cat, mode, tools: ['antigravity']}));
+  settings().agSeeded = true;
+  persist('station-settings'); persist('station-skills');
+}
 const STAR = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>';
 function skRow(s, showMode){
+  const t = skTools(s); // 大部分是 Claude 的，「全部」里只标不是纯 Claude 的
+  const toolTags = (ui.sktool || 'all') === 'all' && !(t.length === 1 && t[0] === 'claude') ? `<span class="tagc">${t.length > 1 ? '两边都有' : 'Antigravity'}</span>` : '';
   return `<div class="sk" data-sid="${esc(s.id)}"><button class="skn" data-act="sk-copy" title="复制 /${esc(s.name)}"><code>/${esc(s.name)}</code></button>
-    <span>${showMode ? `<span class="tagc">${s.mode === 'manual' ? '手动' : '自动'}</span>` : ''}${esc(s.desc)}</span>
+    <span>${toolTags}${showMode ? `<span class="tagc">${s.mode === 'manual' ? '手动' : '自动'}</span>` : ''}${esc(s.desc)}</span>
     <div class="acts"><button class="star ${s.star ? 'on' : ''}" data-act="sk-star" aria-pressed="${!!s.star}" aria-label="${s.star ? '移出常用' : '标为常用'}">${STAR}</button><button data-act="sk-edit" aria-label="编辑 ${esc(s.name)}">${ICON.edit}</button><button data-act="sk-del" aria-label="删除 ${esc(s.name)}">${ICON.del}</button></div>
     ${s.remark ? `<details class="skr"><summary>备注</summary><div class="nbody">${noteBody(s.remark)}</div></details>` : ''}</div>`;
 }
 function renderSkills(){
-  const all = skills(), cat = ui.skcat || 'all', q = (ui.skq || '').toLowerCase();
+  const tool = ui.sktool || 'all', everything = skills();
+  $('skTools').innerHTML = [['all', '全部']].concat(TOOLS).map(([k, l]) => `<button data-t="${k}" class="${tool === k ? 'on' : ''}">${l} ${k === 'all' ? everything.length : everything.filter(s => skTools(s).includes(k)).length}</button>`).join('');
+  const all = tool === 'all' ? everything : everything.filter(s => skTools(s).includes(tool)), cat = ui.skcat || 'all', q = (ui.skq || '').toLowerCase();
   const allCats = [...new Set(all.map(s => s.cat || '其他'))];
   if(cat !== 'all' && !allCats.includes(cat)) ui.skcat = 'all';
   $('skCats').innerHTML = ['all'].concat(allCats).map(c => `<button data-c="${esc(c)}" class="${(ui.skcat || 'all') === c ? 'on' : ''}">${c === 'all' ? '全部' : esc(c)}</button>`).join('');
@@ -1344,19 +1378,23 @@ function openSkill(s){
   openForm(s ? '编辑 skill' : '添加 skill', [
     {k: 'name', label: '名字', value: s?.name, req: true, ph: 'grill-me'},
     {k: 'desc', label: '说明', value: s?.desc, ph: '一句话说它干什么'},
-    {k: 'mode', label: '怎么用', type: 'select', value: s?.mode ?? 'auto', opts: [['auto', '自动：Claude 自己会用'], ['manual', '手动：要自己打 /名字']]},
+    {k: 'tools', label: '装在哪', type: 'select', value: s ? skTools(s).join(',') : (ui.sktool && ui.sktool !== 'all' ? ui.sktool : 'claude'), opts: [['claude', 'Claude'], ['antigravity', 'Antigravity'], ['claude,antigravity', '两边都有']]},
+    {k: 'mode', label: '怎么用', type: 'select', value: s?.mode ?? 'auto', opts: [['auto', '自动：会自己用'], ['manual', '手动：要自己打 /名字']]},
     {k: 'cat', label: '类别', value: s?.cat, ph: '选已有的或写新的', list: [...new Set(skills().map(x => x.cat))]},
     {k: 'remark', label: '备注（提示词怎么写、什么时候用；提示词用 ``` 包起来会带复制按钮）', type: 'textarea', tall: true, value: s?.remark, ph: '比如：\n先说清楚目标，再让它追问\n```\n/grill-me 我想做一个……\n```'}
   ], v => {
     const name = v.name.replace(/^\/+/, '').trim();
     if(!name) return false;
-    if(skills().some(x => x !== s && x.name.toLowerCase() === name.toLowerCase())){ toast('已经有 /' + name + ' 了'); return false; }
-    const rec = {name, desc: v.desc, mode: v.mode, cat: v.cat || '其他', remark: v.remark};
+    const tools = v.tools.split(',');
+    const dup = skills().find(x => x !== s && x.name.toLowerCase() === name.toLowerCase() && skTools(x).some(t => tools.includes(t)));
+    if(dup){ toast(`${TOOLS.filter(([k]) => skTools(dup).includes(k)).map(([, l]) => l).join('、')} 里已经有 /${name} 了`); return false; }
+    const rec = {name, desc: v.desc, mode: v.mode, cat: v.cat || '其他', remark: v.remark, tools};
     if(s) Object.assign(s, rec); else skills().push({id: uid(), ...rec});
     persist('station-skills');
   });
 }
 seg('skCats', 'c', v => { ui.skcat = v; renderSkills(); });
+seg('skTools', 't', v => { ui.sktool = v; renderSkills(); });
 $('skSearch').addEventListener('input', e => { ui.skq = e.target.value.trim(); renderSkills(); });
 $('p-skills').addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]');
@@ -1839,7 +1877,7 @@ $('rvForm').addEventListener('submit', e => {
 $('acctOut').hidden = !!session; $('acctIn').hidden = !session;
 route();
 renderAll();
-sync();
+sync().finally(seedAgSkills);
 ghRefreshAll(false); checkAllSites();
 setInterval(() => { if(document.visibilityState === 'visible') ghRefreshAll(false); }, 10 * 60e3);
 setInterval(() => { if(document.visibilityState === 'visible' && loggedIn) sync(); }, 60000);
