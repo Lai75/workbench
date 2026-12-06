@@ -1241,12 +1241,13 @@ function renderNotes(){
   const tags = [...new Set(notes().flatMap(n => n.tags || []))];
   $('noteTags').innerHTML = tags.length ? ['all'].concat(tags).map(t => `<button data-t="${esc(t)}" class="${ui.ntag === t ? 'on' : ''}">${t === 'all' ? '全部' : esc(t)}</button>`).join('') : '';
   const q = (ui.nq || '').toLowerCase();
-  const list = notes().filter(n => (ui.ntag === 'all' || (n.tags || []).includes(ui.ntag)) && (!q || (n.title + ' ' + n.body + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)))
+  const list = notes().filter(n => (ui.ntag === 'all' || (n.tags || []).includes(ui.ntag)) && (!q || (n.title + ' ' + n.body + ' ' + (n.remark || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)))
     .sort((a, b) => (b.upd || b.at) - (a.upd || a.at));
   $('noteList').innerHTML = list.length ? list.map(n => { const p = findProj(n.project);
     return `<details class="note-card" data-nid="${esc(n.id)}" ${ui.nopen === n.id ? 'open' : ''}><summary><b>${esc(n.title)}</b><span class="sub" style="white-space:nowrap">${ago(n.upd || n.at)}</span></summary>
       <div class="meta" style="margin-top:4px">${(n.tags || []).map(t => `<span class="tagc">${esc(t)}</span>`).join('')}${p ? `<a href="#proj-${esc(p.id)}">${esc(p.name)}</a>` : ''}</div>
       <div class="nbody">${noteBody(n.body)}</div>
+      ${n.remark ? `<div class="note" style="margin-bottom:8px">备注：${esc(n.remark)}</div>` : ''}
       <div style="display:flex;gap:8px"><button class="btn" data-act="n-edit">编辑</button><button class="btn" data-act="n-del">删除</button></div></details>`; }).join('')
     : `<div class="empty">${notes().length ? '没有找到相关笔记' : `还没有笔记。比如常用的 git 命令、部署步骤、踩过的坑<div class="empty-act"><button class="btn primary" data-new="note">${ICON.plus}新笔记</button></div>`}</div>`;
 }
@@ -1255,9 +1256,10 @@ function openNote(n, projectId){
     {k: 'title', label: '标题', value: n?.title, req: true, ph: 'GitHub Pages 部署步骤'},
     {k: 'tags', label: '标签（用逗号分隔）', value: (n?.tags || []).join('，'), ph: 'git，部署'},
     {k: 'project', label: '关联项目', type: 'select', value: n?.project ?? projectId ?? '', opts: [['', '不关联']].concat(projects().map(p => [p.id, p.name]))},
-    {k: 'body', label: '内容（代码用 ``` 包起来）', type: 'textarea', tall: true, value: n?.body}
+    {k: 'body', label: '内容（代码用 ``` 包起来）', type: 'textarea', tall: true, value: n?.body},
+    {k: 'remark', label: '备注', type: 'textarea', value: n?.remark, ph: '为什么记这个、什么时候用、还要补什么'}
   ], v => {
-    const rec = {title: v.title, body: v.body, project: v.project, tags: v.tags.split(/[,，]/).map(s => s.trim()).filter(Boolean), upd: Date.now()};
+    const rec = {title: v.title, body: v.body, remark: v.remark, project: v.project, tags: v.tags.split(/[,，]/).map(s => s.trim()).filter(Boolean), upd: Date.now()};
     if(n) Object.assign(n, rec); else { const id = uid(); notes().unshift({id, at: Date.now(), ...rec}); ui.nopen = id; log(`写了笔记「${v.title}」`, 'var(--blue)'); }
     persist('station-notes');
   });
