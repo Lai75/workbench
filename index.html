@@ -359,9 +359,16 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .sk-cat h3{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .sk{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:1px 0;font-size:14px}
 .sk code{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
-.sk span{color:var(--muted);overflow-wrap:anywhere}
-@media(hover:hover){.sk .acts{opacity:0;transition:opacity .15s}.sk:hover .acts,.sk:focus-within .acts{opacity:1}}
-@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk span{grid-column:1}.sk .acts{grid-row:1/3;grid-column:2}}
+.sk>span{color:var(--muted);overflow-wrap:anywhere}
+.skn{justify-self:start;text-align:left;border-radius:var(--r-xs);padding:2px 4px;margin-left:-4px;color:var(--ink)}
+.skn:hover{background:var(--soft)}
+.sk .star.on{color:var(--warn,#d99a00)}
+.sk .star.on svg{fill:currentColor}
+.skr{grid-column:1/-1;margin:0 0 6px;font-size:13px}
+.skr summary{cursor:pointer;color:var(--muted);width:max-content}
+.skr .nbody{margin-top:4px;font-size:14px}
+@media(hover:hover){.sk .acts button{opacity:0;transition:opacity .15s}.sk:hover .acts button,.sk:focus-within .acts button,.sk .acts .star.on{opacity:1}}
+@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk>span{grid-column:1}.sk .acts{grid-row:1/3;grid-column:2}}
 .nbody code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 5px;font-size:13px}
 .code{position:relative;margin:0 0 10px}
 .code pre{background:#1d1d1f;color:#f2f2ef;border-radius:var(--r);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0;font-family:ui-monospace,Consolas,monospace}
@@ -498,7 +505,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <div class="gt2">收集</div>
     <a href="#ideas" data-p="ideas" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>灵感<span class="cnt" id="c-ideas"></span></a>
     <a href="#notes" data-p="notes" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>笔记<span class="cnt" id="c-notes"></span></a>
-    <a href="#skills" data-p="skills" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Skill</a>
+    <a href="#skills" data-p="skills" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Skill<span class="cnt" id="c-skills"></span></a>
     <div class="gt2">管理</div>
     <a href="#videos" data-p="videos" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>短视频<span class="cnt" id="c-videos"></span></a>
     <a href="#services" data-p="services" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>服务与费用<span class="cnt" id="c-services"></span></a>
@@ -598,8 +605,10 @@ details.rv b{font-weight:500;color:var(--muted)}
     <!-- Skill -->
     <section class="page" id="p-skills">
       <div class="ph"><div><h1>Skill</h1><p>Claude 装好的 skill。手动的要自己打 /名字；自动的 Claude 看情况自己用，也可以手动 /。</p></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
-      <section class="box panel"><div class="hd"><div><h2>手动</h2><p class="cap">Claude 不会自己用，要打 /名字</p></div></div><div id="skManual"></div></section>
-      <section class="box panel"><div class="hd"><div><h2>自动</h2><p class="cap">Claude 会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
+      <section class="box panel"><div class="hd"><input class="search" id="skSearch" type="search" placeholder="搜索名字、说明、备注" aria-label="搜索 skill" autocomplete="off" spellcheck="false"><div class="seg" id="skCats"></div></div></section>
+      <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2><p class="cap">点每行的星标加进来或移出去</p></div></div><div id="skPin"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">Claude 不会自己用，要打 /名字。点名字就能复制。</p></div></div><div id="skManual"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">Claude 会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
     </section>
 
     <!-- 灵感 -->
@@ -1305,12 +1314,30 @@ const SKILLS = {
   ]
 };
 const skills = () => data['station-skills'] ??= Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode}))));
+const STAR = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>';
+function skRow(s, showMode){
+  return `<div class="sk" data-sid="${esc(s.id)}"><button class="skn" data-act="sk-copy" title="复制 /${esc(s.name)}"><code>/${esc(s.name)}</code></button>
+    <span>${showMode ? `<span class="tagc">${s.mode === 'manual' ? '手动' : '自动'}</span>` : ''}${esc(s.desc)}</span>
+    <div class="acts"><button class="star ${s.star ? 'on' : ''}" data-act="sk-star" aria-pressed="${!!s.star}" aria-label="${s.star ? '移出常用' : '标为常用'}">${STAR}</button><button data-act="sk-edit" aria-label="编辑 ${esc(s.name)}">${ICON.edit}</button><button data-act="sk-del" aria-label="删除 ${esc(s.name)}">${ICON.del}</button></div>
+    ${s.remark ? `<details class="skr"><summary>备注</summary><div class="nbody">${noteBody(s.remark)}</div></details>` : ''}</div>`;
+}
 function renderSkills(){
+  const all = skills(), cat = ui.skcat || 'all', q = (ui.skq || '').toLowerCase();
+  const allCats = [...new Set(all.map(s => s.cat || '其他'))];
+  if(cat !== 'all' && !allCats.includes(cat)) ui.skcat = 'all';
+  $('skCats').innerHTML = ['all'].concat(allCats).map(c => `<button data-c="${esc(c)}" class="${(ui.skcat || 'all') === c ? 'on' : ''}">${c === 'all' ? '全部' : esc(c)}</button>`).join('');
+  const shown = all.filter(s => (ui.skcat === 'all' || !ui.skcat || (s.cat || '其他') === ui.skcat) && (!q || [s.name, s.desc, s.remark, s.cat].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const none = `<div class="empty" style="padding:18px 22px">${all.length ? '没有匹配的 skill' : '这里还没有 skill'}</div>`;
+  const pins = shown.filter(s => s.star);
+  $('skPinBox').hidden = !pins.length;
+  $('skPin').innerHTML = `<div class="sk-cat">${pins.map(s => skRow(s, true)).join('')}</div>`;
+  $('skPinN').textContent = pins.length;
   for(const [mode, box] of [['manual', 'skManual'], ['auto', 'skAuto']]){
-    const list = skills().filter(s => s.mode === mode), cats = [...new Set(list.map(s => s.cat || '其他'))];
-    $(box).innerHTML = cats.map(cat => `<div class="sk-cat"><h3>${esc(cat)}</h3>${list.filter(s => (s.cat || '其他') === cat).map(s => `<div class="sk" data-sid="${esc(s.id)}"><code>/${esc(s.name)}</code><span>${esc(s.desc)}</span>
-      <div class="acts"><button data-act="sk-edit" aria-label="编辑 ${esc(s.name)}">${ICON.edit}</button><button data-act="sk-del" aria-label="删除 ${esc(s.name)}">${ICON.del}</button></div></div>`).join('')}</div>`).join('')
-      || '<div class="empty" style="padding:18px 22px">这里还没有 skill</div>';
+    const list = shown.filter(s => s.mode === mode);
+    $(box + 'N').textContent = list.length;
+    $(box).closest('section').hidden = !list.length && shown.length > 0; // 筛选后另一边有结果，这边空着就不占位
+    $(box).innerHTML = allCats.filter(c => list.some(s => (s.cat || '其他') === c)).map(c => `<div class="sk-cat"><h3>${esc(c)}</h3>${list.filter(s => (s.cat || '其他') === c).map(s => skRow(s)).join('')}</div>`).join('') || none;
   }
 }
 function openSkill(s){
@@ -1318,16 +1345,26 @@ function openSkill(s){
     {k: 'name', label: '名字', value: s?.name, req: true, ph: 'grill-me'},
     {k: 'desc', label: '说明', value: s?.desc, ph: '一句话说它干什么'},
     {k: 'mode', label: '怎么用', type: 'select', value: s?.mode ?? 'auto', opts: [['auto', '自动：Claude 自己会用'], ['manual', '手动：要自己打 /名字']]},
-    {k: 'cat', label: '类别', value: s?.cat, ph: '选已有的或写新的', list: [...new Set(skills().map(x => x.cat))]}
+    {k: 'cat', label: '类别', value: s?.cat, ph: '选已有的或写新的', list: [...new Set(skills().map(x => x.cat))]},
+    {k: 'remark', label: '备注（提示词怎么写、什么时候用；提示词用 ``` 包起来会带复制按钮）', type: 'textarea', tall: true, value: s?.remark, ph: '比如：\n先说清楚目标，再让它追问\n```\n/grill-me 我想做一个……\n```'}
   ], v => {
-    const rec = {name: v.name.replace(/^\//, ''), desc: v.desc, mode: v.mode, cat: v.cat || '其他'};
+    const name = v.name.replace(/^\/+/, '').trim();
+    if(!name) return false;
+    if(skills().some(x => x !== s && x.name.toLowerCase() === name.toLowerCase())){ toast('已经有 /' + name + ' 了'); return false; }
+    const rec = {name, desc: v.desc, mode: v.mode, cat: v.cat || '其他', remark: v.remark};
     if(s) Object.assign(s, rec); else skills().push({id: uid(), ...rec});
     persist('station-skills');
   });
 }
-$('p-skills').addEventListener('click', e => {
+seg('skCats', 'c', v => { ui.skcat = v; renderSkills(); });
+$('skSearch').addEventListener('input', e => { ui.skq = e.target.value.trim(); renderSkills(); });
+$('p-skills').addEventListener('click', async e => {
+  const cp = e.target.closest('[data-copy]');
+  if(cp){ try{ await navigator.clipboard.writeText(cp.nextElementSibling.textContent); toast('已复制'); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } return; }
   const b = e.target.closest('[data-act]'); if(!b) return;
   const s = skills().find(x => x.id === b.closest('[data-sid]')?.dataset.sid); if(!s) return;
+  if(b.dataset.act === 'sk-copy'){ try{ await navigator.clipboard.writeText('/' + s.name); toast('已复制 /' + s.name); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } }
+  if(b.dataset.act === 'sk-star'){ s.star = !s.star; persist('station-skills'); }
   if(b.dataset.act === 'sk-edit') openSkill(s);
   if(b.dataset.act === 'sk-del'){ const i = skills().indexOf(s); skills().splice(i, 1); persist('station-skills'); toast('已删除 /' + s.name, () => { skills().splice(i, 0, s); persist('station-skills'); }); }
 });
@@ -1426,6 +1463,7 @@ function renderSide(){
   $('c-projects').textContent = n.allProj || '';
   $('c-services').textContent = svcTotals().soon.length ? '!' + svcTotals().soon.length : '';
   $('c-notes').textContent = notes().length || '';
+  $('c-skills').textContent = skills().length || '';
   $('c-videos').textContent = videos().filter(v => v.stage !== 'posted').length || '';
   $('c-ideas').textContent = ideas().filter(i => i.status === 'new' || i.status === 'think').length || '';
 }
