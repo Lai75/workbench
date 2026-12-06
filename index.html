@@ -357,10 +357,11 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 /* Skill */
 .sk-cat{padding:2px 22px 12px;border-top:1px solid var(--line)}
 .sk-cat h3{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
-.sk{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:2px 16px;padding:5px 0;font-size:14px}
+.sk{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:1px 0;font-size:14px}
 .sk code{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
-.sk span{color:var(--muted)}
-@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr)}}
+.sk span{color:var(--muted);overflow-wrap:anywhere}
+@media(hover:hover){.sk .acts{opacity:0;transition:opacity .15s}.sk:hover .acts,.sk:focus-within .acts{opacity:1}}
+@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk span{grid-column:1}.sk .acts{grid-row:1/3;grid-column:2}}
 .nbody code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 5px;font-size:13px}
 .code{position:relative;margin:0 0 10px}
 .code pre{background:#1d1d1f;color:#f2f2ef;border-radius:var(--r);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0;font-family:ui-monospace,Consolas,monospace}
@@ -596,7 +597,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- Skill -->
     <section class="page" id="p-skills">
-      <div class="ph"><div><h1>Skill</h1><p>Claude 装好的 skill。手动的要自己打 /名字；自动的 Claude 看情况自己用，也可以手动 /。</p></div></div>
+      <div class="ph"><div><h1>Skill</h1><p>Claude 装好的 skill。手动的要自己打 /名字；自动的 Claude 看情况自己用，也可以手动 /。</p></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
       <section class="box panel"><div class="hd"><div><h2>手动</h2><p class="cap">Claude 不会自己用，要打 /名字</p></div></div><div id="skManual"></div></section>
       <section class="box panel"><div class="hd"><div><h2>自动</h2><p class="cap">Claude 会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
     </section>
@@ -780,13 +781,14 @@ const PRI = {high:['高','#d64545'], medium:['中','#c98a12'], low:['低','#8e9a
 const STATUS = [['dev','开发中','#2a78d6'], ['test','测试中','#eb6834'], ['idea','构思中','#1baf7a'], ['pause','暂停','#eda100'], ['live','已上线','#e87ba4'], ['hw','作业','#6250d6']];
 const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => p.kind === 'work' && s[0] === 'dev' ? '进行中' : s[1];
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {})};
 const projects = () => data['station-projects'], settings = () => data['station-settings'];
 const goals = () => data['station-goals'], reviews = () => data['station-reviews'];
 ['station-services', 'station-notes', 'station-ideas', 'station-videos'].forEach(k => data[k] = store.get(k, []));
 const videos = () => data['station-videos'];
+data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
 const services = () => data['station-services'], notes = () => data['station-notes'], ideas = () => data['station-ideas'];
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
@@ -1281,7 +1283,7 @@ function openNote(n, projectId){
 }
 
 /* ---------- Skill ---------- */
-// ponytail: 写死在这里，装了新 skill 就改这张表；要在页面上增删再改成存 localStorage
+// 第一次打开时的初始清单；之后都存在 station-skills 里，在页面上增删
 const SKILLS = {
   manual: [
     ['问路 / 交接', [['ask-matt', '问该用哪个 skill'], ['handoff', '把对话压缩成交接文档'], ['claude-handoff', '把当前对话交给一个后台新会话接着做']]],
@@ -1302,9 +1304,33 @@ const SKILLS = {
     ['其他', [['obsidian-vault', '搜索、新建、整理 Obsidian 笔记'], ['continuous-learning', '从会话中提炼套路存成 skill'], ['strategic-compact', '在合适的时机建议压缩上下文']]]
   ]
 };
-const skHTML = cats => cats.map(([cat, list]) => `<div class="sk-cat"><h3>${esc(cat)}</h3>${list.map(([n, d]) => `<div class="sk"><code>/${esc(n)}</code><span>${esc(d)}</span></div>`).join('')}</div>`).join('');
-$('skManual').innerHTML = skHTML(SKILLS.manual);
-$('skAuto').innerHTML = skHTML(SKILLS.auto);
+const skills = () => data['station-skills'] ??= Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode}))));
+function renderSkills(){
+  for(const [mode, box] of [['manual', 'skManual'], ['auto', 'skAuto']]){
+    const list = skills().filter(s => s.mode === mode), cats = [...new Set(list.map(s => s.cat || '其他'))];
+    $(box).innerHTML = cats.map(cat => `<div class="sk-cat"><h3>${esc(cat)}</h3>${list.filter(s => (s.cat || '其他') === cat).map(s => `<div class="sk" data-sid="${esc(s.id)}"><code>/${esc(s.name)}</code><span>${esc(s.desc)}</span>
+      <div class="acts"><button data-act="sk-edit" aria-label="编辑 ${esc(s.name)}">${ICON.edit}</button><button data-act="sk-del" aria-label="删除 ${esc(s.name)}">${ICON.del}</button></div></div>`).join('')}</div>`).join('')
+      || '<div class="empty" style="padding:18px 22px">这里还没有 skill</div>';
+  }
+}
+function openSkill(s){
+  openForm(s ? '编辑 skill' : '添加 skill', [
+    {k: 'name', label: '名字', value: s?.name, req: true, ph: 'grill-me'},
+    {k: 'desc', label: '说明', value: s?.desc, ph: '一句话说它干什么'},
+    {k: 'mode', label: '怎么用', type: 'select', value: s?.mode ?? 'auto', opts: [['auto', '自动：Claude 自己会用'], ['manual', '手动：要自己打 /名字']]},
+    {k: 'cat', label: '类别', value: s?.cat, ph: '选已有的或写新的', list: [...new Set(skills().map(x => x.cat))]}
+  ], v => {
+    const rec = {name: v.name.replace(/^\//, ''), desc: v.desc, mode: v.mode, cat: v.cat || '其他'};
+    if(s) Object.assign(s, rec); else skills().push({id: uid(), ...rec});
+    persist('station-skills');
+  });
+}
+$('p-skills').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const s = skills().find(x => x.id === b.closest('[data-sid]')?.dataset.sid); if(!s) return;
+  if(b.dataset.act === 'sk-edit') openSkill(s);
+  if(b.dataset.act === 'sk-del'){ const i = skills().indexOf(s); skills().splice(i, 1); persist('station-skills'); toast('已删除 /' + s.name, () => { skills().splice(i, 0, s); persist('station-skills'); }); }
+});
 
 /* ---------- 灵感 ---------- */
 const ISTAT = {new: '新想法', think: '考虑中', done: '已转项目', drop: '放弃'};
@@ -1406,7 +1432,7 @@ function renderSide(){
 function renderAll(){
   projects().forEach(p => { if(p.repo && p.repo !== normRepo(p.repo)) p.repo = normRepo(p.repo); }); // 旧数据或云端数据里可能是完整网址
   renderSide(); renderOverview(); renderGoals(); renderTodos(); renderProjects(); renderReview();
-  renderServices(); renderNotes(); renderIdeas(); renderVideos();
+  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos();
   if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask]')) renderProjDetail();
 }
 
@@ -1457,7 +1483,7 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 $('p-prog').oninput = () => $('p-progv').textContent = $('p-prog').value + '%';
@@ -1679,7 +1705,7 @@ function openForm(title, fields, onSave){
   $('genFields').innerHTML = fields.map(f => `<label>${f.label}${f.type === 'textarea'
     ? `<textarea data-k="${f.k}" class="${f.tall ? 'tall' : ''}" placeholder="${esc(f.ph || '')}">${esc(f.value || '')}</textarea>`
     : f.type === 'select' ? `<select data-k="${f.k}">${f.opts.map(([v, l]) => `<option value="${esc(v)}" ${String(f.value ?? '') === String(v) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`
-    : `<input data-k="${f.k}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}" ${f.type === 'number' ? 'min="0" step="0.01" inputmode="decimal"' : ''} ${f.req ? 'required' : ''}>`}</label>`).join('');
+    : `<input data-k="${f.k}" type="${f.type || 'text'}" value="${esc(f.value ?? '')}" placeholder="${esc(f.ph || '')}" ${f.type === 'number' ? 'min="0" step="0.01" inputmode="decimal"' : ''} ${f.req ? 'required' : ''} ${f.list ? `list="dl-${f.k}"` : ''}>${f.list ? `<datalist id="dl-${f.k}">${f.list.map(o => `<option value="${esc(o)}">`).join('')}</datalist>` : ''}`}</label>`).join('');
   formSave = onSave; open('formSheet');
 }
 $('genForm').addEventListener('submit', e => {
