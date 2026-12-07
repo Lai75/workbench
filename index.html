@@ -333,6 +333,26 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 #vidList td:first-child{min-width:160px}
 #vidList td.r{padding-left:4px;padding-right:4px}
 .kadd{min-height:36px!important;font-size:14px!important;border-style:dashed!important;background:transparent!important}
+.tform{align-items:flex-start;flex-wrap:nowrap}
+.tadd{flex:1;min-height:40px;max-height:180px;font-size:15px;line-height:1.45;padding:8px 12px;resize:none;field-sizing:content;overflow-y:auto}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 14px 7px 20px;border-top:1px solid var(--line)}
+.trow .chk{margin-top:6px}
+.tinp{width:100%;min-height:32px;padding:4px 8px;margin:0 -4px;border:1px solid transparent;border-radius:var(--r-xs);background:transparent;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:none;overflow:hidden;field-sizing:content}
+.tinp:hover{background:var(--soft)}
+.tinp:focus{background:var(--card);border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.trow.done .tinp{color:var(--faint);text-decoration:line-through}
+.tacts{display:flex;align-items:center;gap:4px;margin-top:2px}
+.tsplit{font-size:12px;font-weight:600;color:var(--acc);background:var(--tint-acc);border:1px solid color-mix(in srgb,var(--acc) 30%,transparent);border-radius:var(--r-xs);padding:3px 8px;white-space:nowrap}
+.tsplit:hover{background:color-mix(in srgb,var(--acc) 18%,var(--tint-acc))}
+.tnext{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:3px 8px;color:var(--faint);white-space:nowrap}
+.tnext:hover{color:var(--ink);border-color:var(--ink)}
+.tnext.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
+@media(hover:hover){.trow .tnext:not(.on),.trow .acts{opacity:0;transition:opacity .15s}.trow:hover .tnext,.trow:focus-within .tnext,.trow:hover .acts,.trow:focus-within .acts{opacity:1}}
+.tdone{border-top:1px solid var(--line)}
+.tdone>summary{cursor:pointer;border:0;list-style:none;display:flex;align-items:center;gap:6px}
+.tdone>summary::-webkit-details-marker{display:none}
+.tdone>summary::before{content:"▸";font-size:12px;transition:transform .15s}
+.tdone[open]>summary::before{transform:rotate(90deg);color:var(--acc)}
 .inl{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap}
 .inl input,.inl select{min-height:38px;font-size:15px;flex:1;min-width:120px}
 .inl select{flex:0 0 auto;width:auto}
@@ -1223,17 +1243,41 @@ function renderProjects(){
 
 /* ---------- 渲染：项目详情 ---------- */
 const findProj = id => projects().find(p => p.id === id);
+// 把粘贴的多行文本或「1. xxx 2. yyy」拆成独立任务（识别开头的 [x] 勾选标记）
+function splitTasks(raw){
+  const lines = String(raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const pieces = lines.flatMap(line => {
+    if(/^\s*1[.、)）]/.test(line) && /\s+2[.、)）]/.test(line)){
+      const parts = line.split(/(?:^|\s+)(?=\d{1,2}[.、)）]\s*(?!\d))/).map(s => s.trim()).filter(Boolean);
+      if(parts.length > 1) return parts;
+    }
+    return [line];
+  });
+  return pieces.map(s => {
+    const done = /^(?:[-*•·]\s*)?\[[xX]\]\s*/.test(s);
+    const title = s.replace(/^(?:[-*•·]\s*)?\[[xX ]?\]\s*/, '').replace(/^(?:\d{1,3}[.、)）]|[-*•·])\s*/, '').trim();
+    return title ? {title, done} : null;
+  }).filter(Boolean);
+}
+function fitTextareas(root){
+  root?.querySelectorAll('textarea.tinp').forEach(el => { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; });
+}
 function renderProjDetail(){
   const p = findProj(ui.pid), box = $('projDetail');
   if(!p){ box.innerHTML = '<a class="back" href="#projects">← 全部项目</a><div class="box empty">这个项目不存在或已删除</div>'; return; }
   p.tasks = p.tasks || []; p.bugs = p.bugs || []; p.versions = p.versions || [];
   const s = ST[p.status] || ST.dev, prog = projProg(p), t = p.tasks, gh = p.repo && GH[p.repo];
-  const col = (k, name) => { const list = t.filter(x => x.status === k);
-    return `<div class="kcol" data-col="${k}"><h3><span>${name}</span><span>${list.length}</span></h3>
-      ${list.map(x => `<div class="kc" data-tid="${esc(x.id)}"><button class="t tedit" data-act="t-edit" title="点击修改">${esc(x.title)}</button><div class="mv">
-        ${k !== 'todo' ? `<button data-act="t-left" aria-label="移到左边一栏">${ICON.left}</button>` : ''}${k !== 'done' ? `<button data-act="t-right" aria-label="移到右边一栏">→</button>` : ''}
-        <button data-act="t-edit" aria-label="修改任务">${ICON.edit}</button><button data-act="t-del" aria-label="删除任务">${ICON.close}</button></div></div>`).join('')}
-      ${k === 'todo' ? '<input class="kadd" data-addtask placeholder="＋ 添加任务，回车保存">' : ''}</div>`; };
+  const openTasks = t.filter(x => x.status !== 'done').sort((a, b) => (a.status === 'doing' ? -1 : 0) - (b.status === 'doing' ? -1 : 0));
+  const doneTasks = t.filter(x => x.status === 'done');
+  const taskRow = x => {
+    const isDone = x.status === 'done', sp = !isDone ? splitTasks(x.title) : [], isNext = !isDone && p.next && p.next === x.title;
+    return `<div class="trow ${isDone ? 'done' : ''}" data-tid="${esc(x.id)}">
+      <button type="button" class="chk ${isDone ? 'on' : ''}" data-act="t-toggle" aria-label="${isDone ? '标为未完成' : '标为完成'}">${isDone ? ICON.tick : ''}</button>
+      <textarea class="tinp" data-tinp rows="1" aria-label="任务内容">${esc(x.title)}</textarea>
+      <div class="tacts">${sp.length > 1 ? `<button type="button" class="tsplit" data-act="t-split" title="把这段编号拆成 ${sp.length} 条独立任务">拆成 ${sp.length} 条</button>` : ''}
+        ${!isDone ? `<button type="button" class="tnext ${isNext ? 'on' : ''}" data-act="t-next" title="${isNext ? '当前下一步' : '设为下一步'}">${isNext ? '下一步' : '设为下一步'}</button>` : ''}
+        <div class="acts"><button type="button" data-act="t-del" aria-label="删除任务">${ICON.close}</button></div></div></div>`;
+  };
   const openBugs = p.bugs.filter(b => !b.fixed), fixedBugs = p.bugs.filter(b => b.fixed);
   const sevOrder = {high: 0, mid: 1, low: 2}, SEV = {high: '严重', mid: '一般', low: '轻微'};
   const bugRow = b => `<div class="row ${b.fixed ? 'done' : ''}" data-bid="${esc(b.id)}" style="grid-template-columns:auto minmax(0,1fr) auto">
@@ -1254,7 +1298,11 @@ function renderProjDetail(){
       <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<button type="button" class="note tedit" data-act="p-edit" title="点击修改备注">${esc(p.note)}</button>` : ''}
     </section>
     <div class="dash">
-      <section class="box panel s8"><div class="hd"><h2>任务看板</h2><span class="sub">用 ← → 移动任务</span></div><div class="kanban">${col('todo', '待做')}${col('doing', '进行中')}${col('done', '完成')}</div></section>
+      <section class="box panel s8"><div class="hd"><h2>任务清单 <span class="tag">${openTasks.length ? openTasks.length + ' 项待做' : t.length ? '全部完成' : ''}</span></h2><span class="sub">点文字直接改 · 支持多行粘贴自动拆条</span></div>
+        <form class="inl tform" data-form="task"><textarea name="title" class="tadd" data-addtask rows="1" placeholder="添加任务，回车保存（粘贴多行或 1. 2. 3. 自动拆条）" aria-label="添加任务"></textarea><button class="btn primary" type="submit">添加</button></form>
+        ${openTasks.length ? openTasks.map(taskRow).join('') : `<div class="empty" style="padding:18px">${t.length ? '待做的都完成了' : '还没有任务，在上面输入或粘贴清单'}</div>`}
+        ${doneTasks.length ? `<details class="tdone" ${ui.tdone === p.id ? 'open' : ''}><summary class="grp">已完成 ${doneTasks.length} 项</summary>${doneTasks.map(taskRow).join('')}</details>` : ''}
+      </section>
       ${p.kind === 'work' || !p.repo ? logPanel(p) : `<section class="box panel s4"><div class="hd"><h2>GitHub</h2>${p.repo ? '<button class="btn" data-act="gh-refresh">刷新</button>' : ''}</div>
         ${!gh ? '<div class="empty">读取中…</div>'
           : `${gh.err ? `<div class="notice" style="color:var(--red)">${esc(gh.err)}</div>` : ''}
@@ -1279,6 +1327,7 @@ function renderProjDetail(){
         ${nts.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><button type="button" class="t tedit" data-act="note-open" data-nid="${esc(x.id)}" title="打开查看">${esc(x.title)}</button><span class="hstack" style="align-items:center"><span class="sub">${ago(x.upd || x.at)}</span><button type="button" class="sub" data-act="note-edit" data-nid="${esc(x.id)}">修改</button></span></div>`).join('') }
       </section>` : ''}
     </div>`;
+  fitTextareas(box);
   if(p.repo && !gh) ghLoad(p.repo).then(renderProjDetail);
 }
 
@@ -1595,7 +1644,7 @@ function renderAll(){
   projects().forEach(p => { if(p.repo && p.repo !== normRepo(p.repo)) p.repo = normRepo(p.repo); }); // 旧数据或云端数据里可能是完整网址
   renderSide(); renderOverview(); renderGoals(); renderTodos(); renderProjects(); renderReview();
   renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos();
-  if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask]')) renderProjDetail();
+  if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask], #projDetail [data-tinp]')) renderProjDetail();
 }
 
 /* ---------- 路由 ---------- */
@@ -1684,25 +1733,34 @@ function projAct(e){
   const act = b.dataset.act;
   const tid = b.closest('[data-tid]')?.dataset.tid, task = tid && p.tasks.find(x => x.id === tid);
   const bid = b.closest('[data-bid]')?.dataset.bid, bug = bid && p.bugs.find(x => x.id === bid);
-  const cols = ['todo', 'doing', 'done'];
   if(act === 'p-edit') openProj(p);
   if(act === 'next-done'){ const old = p.next; p.next = '';
+    const match = old && p.tasks.find(x => x.status !== 'done' && x.title === old);
+    if(match){ match.status = 'done'; match.doneAt = todayStr(); }
     if(p.kind === 'work' || !p.repo) (p.logs = p.logs || []).unshift({id: uid(), date: todayStr(), text: '完成：' + old, next: ''});
     log(`项目「${p.name}」完成：${old}`, 'var(--green)'); persist('station-projects'); renderProjDetail();
     document.querySelector('#projDetail [data-form="next"] input')?.focus(); toast('做完了，写下一步吧'); }
   if(act === 'p-del'){ const i = projects().indexOf(p); projects().splice(i, 1); persist('station-projects'); location.hash = 'projects';
     toast('已删除“' + p.name + '”', () => { projects().splice(i, 0, p); persist('station-projects'); }); }
-  if(task && (act === 't-left' || act === 't-right')){
-    task.status = cols[Math.max(0, Math.min(2, cols.indexOf(task.status) + (act === 't-right' ? 1 : -1)))];
-    task.doneAt = task.status === 'done' ? todayStr() : undefined;
-    if(task.status === 'done') log(`完成任务「${task.title}」· ${p.name}`, 'var(--acc)');
+  if(task && act === 't-toggle'){
+    const done = task.status !== 'done';
+    task.status = done ? 'done' : 'todo'; task.doneAt = done ? todayStr() : undefined;
+    if(done){ if(p.next === task.title) p.next = ''; log(`完成任务「${task.title}」· ${p.name}`, 'var(--acc)'); }
     persist('station-projects'); renderProjDetail();
   }
-  if(task && act === 't-edit') openForm('修改任务', [{k: 'title', label: '任务', value: task.title, req: true},
-    {k: 'status', label: '在哪一栏', type: 'select', value: task.status, opts: [['todo', '待做'], ['doing', '进行中'], ['done', '完成']]}], v => {
-    if(!v.title) return false;
-    if(v.status !== task.status) task.doneAt = v.status === 'done' ? todayStr() : undefined;
-    Object.assign(task, v); persist('station-projects'); renderProjDetail(); });
+  if(task && act === 't-next'){
+    const on = p.next === task.title;
+    p.next = on ? '' : task.title; task.status = on ? 'todo' : 'doing';
+    persist('station-projects'); renderProjDetail(); toast(on ? '已取消下一步' : '已设为下一步');
+  }
+  if(task && act === 't-split'){
+    const sp = splitTasks(task.title); if(sp.length < 2) return;
+    const idx = p.tasks.indexOf(task), prev = task;
+    const created = sp.map(it => ({id: uid(), title: it.title, status: it.done ? 'done' : 'todo', at: task.at || todayStr(), doneAt: it.done ? todayStr() : undefined}));
+    p.tasks.splice(idx, 1, ...created);
+    persist('station-projects'); renderProjDetail();
+    toast(`已拆成 ${created.length} 条任务`, () => { p.tasks.splice(idx, created.length, prev); persist('station-projects'); renderProjDetail(); });
+  }
   if(bug && act === 'b-edit') openForm('修改 bug', [{k: 'title', label: '问题', value: bug.title, req: true},
     {k: 'sev', label: '严重程度', type: 'select', value: bug.sev || 'mid', opts: [['high', '严重'], ['mid', '一般'], ['low', '轻微']]},
     {k: 'at', label: '发现日期', type: 'date', value: bug.at}], v => {
@@ -1713,7 +1771,8 @@ function projAct(e){
   if(act === 'v-edit'){ const ver = p.versions.find(x => x.id === b.closest('[data-vid]').dataset.vid); if(ver) openForm('修改版本记录', [
     {k: 'ver', label: '版本号', value: ver.ver, req: true}, {k: 'date', label: '发布日期', type: 'date', value: ver.date}, {k: 'notes', label: '改了什么', type: 'textarea', value: ver.notes}], v => {
     if(!v.ver) return false; Object.assign(ver, v); persist('station-projects'); renderProjDetail(); }); }
-  if(task && act === 't-del'){ p.tasks.splice(p.tasks.indexOf(task), 1); persist('station-projects'); renderProjDetail(); }
+  if(task && act === 't-del'){ const idx = p.tasks.indexOf(task); p.tasks.splice(idx, 1); persist('station-projects'); renderProjDetail();
+    toast('已删除任务', () => { p.tasks.splice(idx, 0, task); persist('station-projects'); renderProjDetail(); }); }
   if(bug && act === 'b-fix'){ bug.fixed = !bug.fixed; bug.fixedAt = bug.fixed ? todayStr() : undefined; if(bug.fixed) log(`修好 bug「${bug.title}」· ${p.name}`, 'var(--acc)'); persist('station-projects'); renderProjDetail(); }
   if(bug && act === 'b-del'){ p.bugs.splice(p.bugs.indexOf(bug), 1); persist('station-projects'); renderProjDetail(); }
   if(act === 'l-del'){ const lid = b.closest('[data-lid]').dataset.lid; p.logs = (p.logs || []).filter(l => l.id !== lid); persist('station-projects'); renderProjDetail(); }
@@ -1726,19 +1785,52 @@ function projAct(e){
   if(act === 'note-open'){ ui.nopen = b.dataset.nid; location.hash = 'notes'; }
 }
 $('projDetail').addEventListener('click', projAct);
-$('projDetail').addEventListener('focusout', e => { const f = e.target.closest('form[data-form="next"]'); if(f && !f.contains(e.relatedTarget)) f.requestSubmit(); });
+$('projDetail').addEventListener('toggle', e => { const d = e.target.closest?.('details.tdone'); if(d) ui.tdone = d.open ? ui.pid : null; }, true);
+$('projDetail').addEventListener('input', e => {
+  const el = e.target.closest('textarea.tinp, textarea.tadd');
+  if(el){ el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; }
+});
+$('projDetail').addEventListener('focusout', e => {
+  const f = e.target.closest('form[data-form="next"]'); if(f && !f.contains(e.relatedTarget)) f.requestSubmit();
+  const tinp = e.target.closest('[data-tinp]'); if(!tinp) return;
+  const p = findProj(ui.pid), tid = tinp.closest('[data-tid]')?.dataset.tid, task = p?.tasks.find(x => x.id === tid); if(!task) return;
+  const val = tinp.value.trim();
+  if(!val){ tinp.value = task.title; fitTextareas(tinp.parentElement); return; }
+  if(val === task.title) return;
+  const nextTid = e.relatedTarget?.closest?.('[data-tid]')?.dataset.tid;
+  const sp = splitTasks(val);
+  if(sp.length > 1 && task.status !== 'done'){
+    const idx = p.tasks.indexOf(task);
+    p.tasks.splice(idx, 1, ...sp.map(it => ({id: uid(), title: it.title, status: it.done ? 'done' : 'todo', at: task.at || todayStr(), doneAt: it.done ? todayStr() : undefined})));
+    persist('station-projects'); renderProjDetail(); toast(`已拆成 ${sp.length} 条任务`);
+  }else{
+    if(p.next === task.title) p.next = val;
+    task.title = val; persist('station-projects');
+    if(!e.relatedTarget?.closest?.('#projDetail button, #projDetail summary')) renderProjDetail();
+  }
+  if(nextTid) document.querySelector(`#projDetail [data-tid="${CSS.escape(nextTid)}"] [data-tinp]`)?.focus();
+});
 $('projDetail').addEventListener('keydown', e => {
-  const inp = e.target.closest('[data-addtask]'); if(!inp || e.key !== 'Enter' || e.isComposing) return;
-  e.preventDefault();
-  const p = findProj(ui.pid), title = inp.value.trim(); if(!p || !title) return;
-  p.tasks.push({id: uid(), title, status: 'todo', at: todayStr()}); persist('station-projects'); renderProjDetail();
-  document.querySelector('#projDetail [data-addtask]')?.focus();
+  if(e.isComposing) return;
+  const add = e.target.closest('[data-addtask]');
+  if(add && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); add.form.requestSubmit(); return; }
+  const tinp = e.target.closest('[data-tinp]');
+  if(tinp && e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); tinp.blur(); }
+  if(tinp && e.key === 'Escape'){ const p = findProj(ui.pid), task = p?.tasks.find(x => x.id === tinp.closest('[data-tid]')?.dataset.tid); if(task) tinp.value = task.title; tinp.blur(); }
 });
 $('projDetail').addEventListener('submit', e => {
   const f = e.target.closest('form[data-form]'); if(!f) return;
   e.preventDefault();
   const p = findProj(ui.pid); if(!p) return;
   const v = Object.fromEntries(new FormData(f).entries());
+  if(f.dataset.form === 'task'){
+    const items = splitTasks(v.title); if(!items.length) return;
+    items.forEach(it => p.tasks.push({id: uid(), title: it.title, status: it.done ? 'done' : 'todo', at: todayStr(), doneAt: it.done ? todayStr() : undefined}));
+    persist('station-projects'); renderProjDetail();
+    document.querySelector('#projDetail [data-addtask]')?.focus();
+    if(items.length > 1) toast(`已自动拆成 ${items.length} 条任务`);
+    return;
+  }
   if(f.dataset.form === 'bug'){ if(!v.title.trim()) return; p.bugs.unshift({id: uid(), title: v.title.trim(), sev: v.sev, fixed: false, at: todayStr()}); log(`记录 bug「${v.title.trim()}」· ${p.name}`, 'var(--red)'); }
   if(f.dataset.form === 'next'){ const n = v.next.trim(); if(n === (p.next || '')) return; p.next = n; toast(n ? '下一步已更新' : '已清空下一步'); }
   if(f.dataset.form === 'log'){ const text = v.text.trim(), next = v.next.trim(); if(!text) return;
