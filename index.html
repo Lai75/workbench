@@ -101,9 +101,9 @@ input,textarea{caret-color:var(--acc)}
 .side a svg{width:18px;height:18px;flex:none}
 .side a:hover{background:var(--rail-hover);color:var(--rail-ink-on)}
 .side a.on{background:var(--rail-on);color:var(--rail-ink-on);font-weight:700;box-shadow:none}
-.side .cnt{margin-left:auto;font-size:12px;color:var(--rail-dim);font-weight:400;display:flex;align-items:center}
+.side .cnt{margin-left:auto;font-size:12px;color:var(--rail-dim);font-weight:400;display:flex;align-items:center;flex:none;white-space:nowrap}
 .side .done-mark svg{width:13px;height:13px;color:var(--rail-dim)}
-.side .foot2{margin-top:auto;padding:12px;font-size:12px;color:var(--rail-dim);line-height:1.5}
+.side .foot2{margin-top:auto;padding:10px 12px;min-height:0;font-size:12px;color:var(--rail-dim);line-height:1.5;border-radius:var(--r)}
 .morebtn{display:none}
 .morepanel{display:none}
 main{padding:clamp(24px,3.5vw,48px) clamp(20px,4vw,56px) 72px;max-width:1360px;width:100%}
@@ -149,9 +149,14 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 
 /* 列表行 */
 .row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 22px;border-top:1px solid var(--line)}
+.row.todo{grid-template-columns:auto minmax(0,1fr) auto}
+.row.todo .chk{margin-top:2px}
 .row .dot{width:7px;height:7px;border-radius:50%;margin-top:9px}
 .row.done .t{color:var(--faint);text-decoration:line-through}
 .t{overflow-wrap:anywhere}
+.tedit{text-align:left;padding:0;border-radius:4px;cursor:pointer;display:inline;font:inherit;color:inherit;overflow-wrap:anywhere}
+.tedit:hover{color:var(--acc);text-decoration:underline;text-underline-offset:3px}
+.kc .tedit,.row .tedit,.idea .tedit{display:block;width:100%}
 .meta{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;color:var(--muted)}
 .meta a{color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:3px}.meta a:hover{text-decoration:underline}
 .meta svg{width:12px;height:12px}
@@ -177,10 +182,10 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 .next{font-size:14px;overflow-wrap:anywhere}.next b{color:var(--muted);font-weight:500}
 .nextf{display:flex;align-items:center;gap:8px}
 .nextf b{flex:none}
-.nextf input{flex:1;min-width:0;font:inherit;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 8px}
-.nextf input:hover{border-color:var(--line)}
+.nextf input{flex:1;min-width:0;font:inherit;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:var(--r-sm);padding:7px 10px;min-height:36px}
+.nextf input:hover{border-color:var(--line2)}
 .nextf input:focus{border-color:var(--acc);outline:none;background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
-.nextf .btn{flex:none;min-height:32px;padding:0 10px;font-size:13px}
+.nextf .btn{flex:none;min-height:36px;padding:0 12px;font-size:13px}
 .note{font-size:13px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
 .acts{display:flex;flex:none}
 .acts button{width:32px;height:32px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--faint)}
@@ -191,6 +196,7 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 /* 筛选 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 14px}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:4px}
+.seg-l{font-size:12px;color:var(--faint);padding:0 8px 0 6px;align-self:center;user-select:none}
 .seg button{min-height:34px;padding:0 12px;font-size:13px;color:var(--muted);border-radius:var(--r-xs)}
 .seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--sh-1)}
 .search{max-width:220px;min-height:36px!important;padding:6px 10px!important;font-size:15px!important}
@@ -226,7 +232,7 @@ input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:va
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
 textarea{min-height:80px;resize:vertical}
 input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box-shadow:none}
-.btns{display:flex;justify-content:flex-end;gap:8px}
+.btns{display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:-22px;margin:0 -22px -22px;padding:12px 22px;background:var(--card);border-top:1px solid var(--line);z-index:2}
 .err{color:var(--bad);font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,130px);background:var(--ink);color:var(--card);border-radius:var(--r);box-shadow:var(--sh-3);padding:10px 16px;display:flex;gap:14px;align-items:center;font-size:14px;transition:transform .25s;z-index:50;white-space:nowrap}
 #toast.show{transform:translate(-50%,0)}
@@ -280,7 +286,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 /* 首页 */
 .action-lead{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:26px clamp(24px,3vw,32px);background:var(--slab);color:var(--slab-ink);border:0;border-radius:var(--r-lg)}
 .action-copy{max-width:62ch}
-.action-copy h2{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.02em;color:var(--slab-ink)}
+.action-copy h2{margin:0;font-size:23px;line-height:1.3;letter-spacing:-.02em;color:var(--slab-ink);text-wrap:balance}
 .action-copy p{margin:8px 0 0;color:var(--slab-sub);font-size:14px;line-height:1.6}
 .action-buttons{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex:none}
 .action-buttons .btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
@@ -348,10 +354,17 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 
 /* 笔记 */
 .note-card{border-top:1px solid var(--line);padding:12px 20px}
-.note-card summary{cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:baseline;list-style:none;min-width:0}
+.note-card summary{cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 8px;align-items:baseline;list-style:none;min-width:0}
 .note-card summary::-webkit-details-marker{display:none}
-.note-card summary b{font-weight:500;overflow-wrap:anywhere;min-width:0}
+.note-card summary .chev{font-size:12px;color:var(--faint);transition:transform .15s;display:inline-block}
+.note-card[open] summary .chev{transform:rotate(90deg);color:var(--acc)}
+.note-card summary b{font-weight:600;overflow-wrap:anywhere;min-width:0}
 .note-card summary .sub{flex:none}
+.note-card .nprev{grid-column:2/-1;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin-top:2px;min-width:0}
+.note-card .nprev .pv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;color:var(--faint)}
+.note-card[open] .nprev{display:none}
+.more-commits summary{cursor:pointer;list-style:none;color:var(--acc)}
+.more-commits summary::-webkit-details-marker{display:none}
 .nbody{margin-top:10px;font-size:15px;overflow-wrap:anywhere}
 .nbody p{margin:0 0 8px}
 /* Skill */
@@ -359,7 +372,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .sk-cat h3{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .sk{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:1px 0;font-size:14px}
 .sk code{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
-.sk>span{color:var(--muted);overflow-wrap:anywhere}
+.sk>span,.sk .skd{color:var(--muted);overflow-wrap:anywhere;text-align:left}
 .skn{justify-self:start;text-align:left;border-radius:var(--r-xs);padding:2px 4px;margin-left:-4px;color:var(--ink)}
 .skn:hover{background:var(--soft)}
 .sk .star.on{color:var(--warn,#d99a00)}
@@ -367,8 +380,8 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .skr{grid-column:1/-1;margin:0 0 6px;font-size:13px}
 .skr summary{cursor:pointer;color:var(--muted);width:max-content}
 .skr .nbody{margin-top:4px;font-size:14px}
-@media(hover:hover){.sk .acts button{opacity:0;transition:opacity .15s}.sk:hover .acts button,.sk:focus-within .acts button,.sk .acts .star.on{opacity:1}}
-@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk>span{grid-column:1}.sk .acts{grid-row:1/3;grid-column:2}}
+@media(hover:hover){.sk .acts button{opacity:.45;transition:opacity .15s}.sk:hover .acts button,.sk:focus-within .acts button,.sk .acts .star.on{opacity:1}}
+@media(max-width:600px){.sk{grid-template-columns:minmax(0,1fr) auto}.sk>span,.sk .skd{grid-column:1}.sk .acts{grid-row:1/3;grid-column:2}}
 .nbody code{font-family:ui-monospace,Consolas,monospace;background:var(--soft);border-radius:4px;padding:1px 5px;font-size:13px}
 .code{position:relative;margin:0 0 10px}
 .code pre{background:#1d1d1f;color:#f2f2ef;border-radius:var(--r);padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.55;margin:0;font-family:ui-monospace,Consolas,monospace}
@@ -412,7 +425,7 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .wk:hover{color:var(--ink)}.wk.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
 .addstep{padding:6px 14px 10px;border-top:1px solid var(--line)}
 .addstep input{min-height:36px;border-style:dashed;font-size:15px}
-@media(hover:hover){.step .acts,.sh .acts,.goal .gt .acts{opacity:0;transition:opacity .15s}.step:hover .acts,.step:focus-within .acts,.sh:hover .acts,.sh:focus-within .acts,.gt:hover .acts,.gt:focus-within .acts{opacity:1}}
+@media(hover:hover){.step .acts,.sh .acts,.goal .gt .acts{opacity:.5;transition:opacity .15s}.step:hover .acts,.step:focus-within .acts,.sh:hover .acts,.sh:focus-within .acts,.gt:hover .acts,.gt:focus-within .acts{opacity:1}}
 .banner{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--tint-acc);color:var(--acc);border-radius:var(--r);padding:12px 18px;font-size:15px}
 .banner a{font-weight:600;color:var(--acc)}
 
@@ -456,7 +469,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   .brand,.side .foot2,.side .cnt,.gt2,.side a.mx{display:none}
   .side a,.morebtn{flex:1;flex-direction:column;gap:2px;justify-content:center;padding:0;min-height:54px;font-size:11px;min-width:0}
   .morebtn{display:flex;align-items:center;color:var(--rail-ink)}.morebtn svg{width:18px;height:18px}
-  .morebtn.on{color:var(--rail-ink-on)}
+  .morebtn.on{background:var(--rail-on);color:var(--rail-ink-on);font-weight:700;border-radius:var(--r)}
   .morepanel:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:31;background:var(--rail-panel);border:1px solid var(--rail-panel-line);border-radius:var(--r-lg);padding:10px;box-shadow:var(--sh-3)}
   .morepanel a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:var(--r);text-decoration:none;color:var(--rail-ink-on);font-size:13px}
   .morepanel a svg{width:20px;height:20px}
@@ -500,18 +513,18 @@ details.rv b{font-weight:500;color:var(--muted)}
     <a href="#todos" data-p="todos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
     <div class="gt2">推进</div>
     <a href="#projects" data-p="projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
-    <a href="#goals" data-p="goals"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
+    <a href="#goals" data-p="goals" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
     <a href="#review" data-p="review" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg>每周回顾<span class="cnt" id="c-review"></span></a>
     <div class="gt2">收集</div>
     <a href="#ideas" data-p="ideas" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0012 3z"/></svg>灵感<span class="cnt" id="c-ideas"></span></a>
-    <a href="#notes" data-p="notes" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>笔记<span class="cnt" id="c-notes"></span></a>
+    <a href="#notes" data-p="notes"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6M9 18h4"/></svg>笔记<span class="cnt" id="c-notes"></span></a>
     <a href="#skills" data-p="skills" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Skill<span class="cnt" id="c-skills"></span></a>
     <div class="gt2">管理</div>
     <a href="#videos" data-p="videos" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>短视频<span class="cnt" id="c-videos"></span></a>
     <a href="#services" data-p="services" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/></svg>服务与费用<span class="cnt" id="c-services"></span></a>
     <a href="#prefs" data-p="prefs" class="mx" style="margin-top:12px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>设置</a>
         <button type="button" class="morebtn" id="moreBtn" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>更多</button>
-        <div class="foot2" id="sideSync"></div>
+        <a class="foot2" id="sideSync" href="#prefs"></a>
   </nav>
   <div class="morepanel" id="morePanel" hidden></div>
 
@@ -526,8 +539,9 @@ details.rv b{font-weight:500;color:var(--muted)}
           <p id="ovActionCopy">挑出本周的一步，或继续推进一个项目。</p>
         </div>
         <div class="action-buttons">
+          <button class="btn primary" id="ovDoneBtn" type="button" hidden>做完了</button>
           <a class="btn primary" id="ovActionBtn" href="#goals">开始计划</a>
-          <a class="action-secondary" href="#ideas">先记下一个想法</a>
+          <a class="action-secondary" id="ovActionSec" href="#ideas">先记下一个想法</a>
         </div>
       </section>
       <div class="dash home-grid">
@@ -556,14 +570,17 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 待办 -->
     <section class="page" id="p-todos">
-      <div class="ph"><div><h1>待办</h1><p>来自黎记，这里只能查看；修改请到黎记里操作</p></div>
-        <a class="btn" href="https://lai75.github.io/liji-app/" target="_blank" rel="noopener">在黎记里编辑<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="14" height="14" aria-hidden="true"><path d="M6.5 3.5H3.5v9h9v-3M9.5 3.5h3v3M12.5 3.5L7 9"/></svg></a></div>
+      <div class="ph"><div><h1>待办</h1><p>和黎记是同一份：在这里勾选、修改、新增，都会同步回黎记。点待办的名字就能改</p></div>
+        <button class="btn primary" data-new="todo" id="todoNew"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新待办</button></div>
       <section class="box panel">
+        <div id="todoTools">
         <div class="hd" style="padding-bottom:14px">
           <div class="seg" id="todoSeg"><button data-f="active" class="on">进行中</button><button data-f="today">今天及逾期</button><button data-f="done">已完成</button></div>
           <input class="search" id="todoSearch" type="search" placeholder="搜索待办" aria-label="搜索待办" autocomplete="off" spellcheck="false">
         </div>
         <div class="tools" id="listChips"></div>
+        <form class="quick" id="todoQuick"><input id="todoQuickIn" placeholder="加一件待办，回车保存（加到当前清单）" autocomplete="off" aria-label="加一件待办"><input id="todoQuickDue" type="date" aria-label="日期（可空）" style="flex:0 0 auto;width:auto"><button class="btn primary" type="submit">加上</button></form>
+        </div>
         <div id="todoList"></div>
       </section>
     </section>
@@ -587,7 +604,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd"><div class="seg" id="svcSeg"></div></div>
         <div class="xscroll"><table>
-          <th scope="col"ead><tr><th scope="col">服务</th><th scope="col" class="hide-s">类别</th><th scope="col" class="r">费用</th><th scope="col">续费</th><th scope="col" class="hide-s">项目</th><th scope="col" style="width:110px"></th></tr></thead>
+          <thead><tr><th scope="col">服务</th><th scope="col" class="hide-s">类别</th><th scope="col" class="r">费用</th><th scope="col">续费</th><th scope="col" class="hide-s">项目</th><th scope="col" style="width:110px"></th></tr></thead>
           <tbody id="svcList"></tbody>
         </table></div>
       </section>
@@ -633,7 +650,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd"><h2>已发布</h2><span class="sub" id="vidHint">数字直接在表格里改，自动保存</span></div>
         <div class="xscroll"><table>
-          <th scope="col"ead><tr><th scope="col">视频</th><th scope="col">发布</th><th scope="col" class="r">播放</th><th scope="col" class="r hide-s">点赞</th><th scope="col" class="r hide-s">评论</th><th scope="col" class="r hide-s">涨粉</th><th scope="col" class="r hide-s">互动率</th><th scope="col" style="width:80px"></th></tr></thead>
+          <thead><tr><th scope="col">视频</th><th scope="col">发布</th><th scope="col" class="r">播放</th><th scope="col" class="r hide-s">点赞</th><th scope="col" class="r hide-s">评论</th><th scope="col" class="r hide-s">涨粉</th><th scope="col" class="r hide-s">互动率</th><th scope="col" style="width:80px"></th></tr></thead>
           <tbody id="vidList"></tbody>
         </table></div>
       </section>
@@ -788,9 +805,11 @@ async function sbRest(path, opts = {}){
 const LISTS = {inbox:['收件箱','#9a7b2f'], work:['工作','#3a6ea5'], life:['生活','#c0613a'], study:['学习','#2f6f5e']};
 const PRI = {high:['高','#d64545'], medium:['中','#c98a12'], low:['低','#8e9aaf'], none:['','#d1d1d6']};
 // 项目状态用分类色板的前六个槽位，按固定顺序分配（图表和标签同色）
-const STATUS = [['dev','开发中','#2a78d6'], ['test','测试中','#eb6834'], ['idea','构思中','#1baf7a'], ['pause','暂停','#eda100'], ['live','已上线','#e87ba4'], ['hw','作业','#6250d6']];
+const STATUS = [['dev','进行中','#2a78d6'], ['test','测试中','#eb6834'], ['idea','构思中','#1baf7a'], ['pause','暂停','#eda100'], ['live','已上线','#e87ba4'], ['hw','作业','#6250d6']];
 const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
-const stName = (p, s) => p.kind === 'work' && s[0] === 'dev' ? '进行中' : s[1];
+const stName = (p, s) => s[1];
+// 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
+const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
 const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {})};
@@ -826,6 +845,7 @@ async function sync(){
     const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${KEYS.join(',')})`);
     const cloud = Object.fromEntries(rows.map(r => [r.key, r]));
     tasks = (cloud['shiji-tasks']?.value || []).filter(t => t && !t.del && t.title);
+    for(const t of tasks) if(!Array.isArray(t.subtasks)) t.subtasks = [];
     for(const key of KEYS){
       const c = cloud[key], cloudAt = c ? Date.parse(c.updated_at) : 0, localAt = meta[key] || 0;
       if(c && cloudAt > localAt){ data[key] = c.value; store.set(key, c.value); meta[key] = cloudAt; }
@@ -838,6 +858,24 @@ async function sync(){
     if(e.message === '未登录') setLogin(false);
   }
   renderAll();
+}
+/* 改黎记的待办：黎记按每条记录的 u（更新时间）逐条合并，大的赢。
+   所以这里先拉云端最新的整张表，只改这一条并盖上新的 u，再整张推回去，不会冲掉别的设备改的其他条目。 */
+let taskQueue = Promise.resolve();
+function saveTask(id, change){
+  const now = Date.now(), local = tasks.find(t => t.id === id);
+  if(local) Object.assign(local, change, {u: now}); else tasks.unshift({...change, id, u: now});
+  renderAll();
+  taskQueue = taskQueue.then(async () => {
+    const rows = await sbRest('kv?select=value&key=eq.shiji-tasks');
+    const arr = Array.isArray(rows?.[0]?.value) ? rows[0].value : [];
+    const i = arr.findIndex(t => t && t.id === id);
+    if(i >= 0){ if(arr[i].del) return; arr[i] = {...arr[i], ...change, u: now}; }
+    else arr.unshift({...change, id, u: now});
+    await sbRest('kv?on_conflict=user_id,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'},
+      body: JSON.stringify([{key: 'shiji-tasks', value: arr, updated_at: new Date(now).toISOString()}])});
+  }).catch(e => { toast('没能同步到黎记：' + e.message); sync(); });
+  return taskQueue;
 }
 function setLogin(on){
   loggedIn = on; if(!on) tasks = [];
@@ -860,7 +898,7 @@ function numbers(){
   const open = tasks.filter(t => !t.completed);
   return {open: open.length, due: open.filter(t => t.dueDate && daysFromToday(t.dueDate) <= 0).length,
     week: open.filter(t => t.dueDate && daysFromToday(t.dueDate) <= 7).length,
-    active: projects().filter(p => p.status === 'dev' || p.status === 'test').length, allProj: projects().length,
+    active: projects().filter(isActive).length, allProj: projects().length,
     avg: projects().length ? Math.round(projects().reduce((s, p) => s + projProg(p), 0) / projects().length) : 0};
 }
 
@@ -900,16 +938,48 @@ function dual(g, gs){
 function todoRow(t){
   const l = LISTS[t.listId] || LISTS.inbox, p = PRI[t.priority] || PRI.none, due = dueLabel(t.dueDate);
   const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
-  return `<div class="row ${t.completed ? 'done' : ''}"><span class="dot" style="background:${p[1]}" title="${p[0] ? '优先级 ' + p[0] : '无优先级'}"></span>
-    <div><div class="t">${esc(t.title)}</div><div class="meta"><span style="color:${l[1]}">${l[0]}</span>
-    ${subs.length ? `<span>${subs.filter(s => s.done).length}/${subs.length} 子任务</span>` : ''}</div></div>
+  return `<div class="row todo ${t.completed ? 'done' : ''}" data-tdid="${esc(t.id)}">
+    <button class="chk ${t.completed ? 'on' : ''}" data-act="td-toggle" aria-label="${t.completed ? '标为未完成' : '标为完成'}：${esc(t.title)}">${t.completed ? ICON.tick : ''}</button>
+    <div><button class="t tedit" data-act="td-edit" title="点击修改">${esc(t.title)}</button><div class="meta"><span style="color:${l[1]}">${l[0]}</span>
+    ${p[0] ? `<span style="color:${p[1]}">优先级${p[0]}</span>` : ''}${subs.length ? `<span>${subs.filter(s => s.done).length}/${subs.length} 子任务</span>` : ''}</div></div>
     <span style="font-size:13px;white-space:nowrap;color:${due ? due[1] : 'var(--faint)'}">${due ? due[0] : ''}</span></div>`;
 }
+// 子任务用文本框编辑：一行一个，开头写 [x] 表示做完了；同名的保留原来的 id
+const subsToText = subs => subs.map(s => (s.done ? '[x] ' : '') + s.title).join('\n');
+function textToSubs(text, old){
+  const pool = old.slice();
+  return text.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const done = /^\[x\]\s*/i.test(l), title = l.replace(/^\[[x ]?\]\s*/i, '');
+    const k = pool.findIndex(s => s.title === title), prev = k >= 0 ? pool.splice(k, 1)[0] : null;
+    return {id: prev?.id || uid(), title, done};
+  });
+}
+function openTodo(t){
+  openForm(t ? '修改待办' : '新待办', [
+    {k: 'title', label: '待办', value: t?.title, req: true},
+    {k: 'listId', label: '清单', type: 'select', value: t?.listId || (ui.list !== 'all' ? ui.list : 'inbox'), opts: Object.entries(LISTS).map(([k, v]) => [k, v[0]])},
+    {k: 'priority', label: '优先级', type: 'select', value: t?.priority || 'none', opts: [['none', '无'], ['low', '低'], ['medium', '中'], ['high', '高']]},
+    {k: 'dueDate', label: '日期（可空）', type: 'date', value: t?.dueDate},
+    {k: 'subs', label: '子任务（一行一个，做完的在前面写 [x]）', type: 'textarea', value: subsToText(t?.subtasks || []), ph: '[x] 买菜\n做饭'}
+  ], v => {
+    if(!v.title) return false;
+    const change = {title: v.title, listId: v.listId, priority: v.priority, dueDate: v.dueDate, subtasks: textToSubs(v.subs, t?.subtasks || [])};
+    if(t) saveTask(t.id, change);
+    else saveTask(uid(), {...change, completed: false, createdAt: Date.now()});
+    toast(t ? '已修改，同步回黎记' : '已添加到黎记');
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act^="td-"]'); if(!b) return;
+  const t = tasks.find(x => x.id === b.closest('[data-tdid]')?.dataset.tdid); if(!t) return;
+  if(b.dataset.act === 'td-toggle'){ saveTask(t.id, {completed: !t.completed}); if(t.completed) toast('完成了 · 已同步到黎记', () => saveTask(t.id, {completed: false})); }
+  if(b.dataset.act === 'td-edit') openTodo(t);
+});
 function stepRow({g, s, st}, opts = {}){
   const wk = wkOf(0);
   return `<div class="step ${st.done ? 'done' : ''}" data-g="${esc(g.id)}" data-s="${esc(s.id)}" data-st="${esc(st.id)}">
     <button class="chk ${st.done ? 'on' : ''}" data-act="st-toggle" aria-label="${st.done ? '标为未完成' : '标为完成'}">${st.done ? ICON.tick : ''}</button>
-    <span class="t">${esc(st.title)}${opts.full ? '' : `<span class="meta" style="display:inline;margin-left:8px">${esc(g.title)} · ${esc(s.title)}</span>`}</span>
+    <span class="t"><button type="button" class="tedit" data-act="st-edit" title="点击修改">${esc(st.title)}</button>${opts.full ? '' : `<span class="meta" style="display:inline;margin-left:8px">${esc(g.title)} · ${esc(s.title)}</span>`}</span>
     ${opts.full ? `<button class="wk ${st.week === wk ? 'on' : ''}" data-act="st-week" title="标为本周要推进">本周</button>
       <div class="acts"><button data-act="st-edit" aria-label="编辑">${ICON.edit}</button><button data-act="st-del" aria-label="删除">${ICON.del}</button></div>` : ''}</div>`;
 }
@@ -943,19 +1013,23 @@ function renderOverview(){
   const nextStep = focus.find(x => !x.st.done);
   let nextAction;
   if(nextStep){
-    nextAction = {title: '继续本周计划', copy: `下一步是「${nextStep.st.title}」。完成后回来更新状态。`, href: '#goals', label: '打开本周计划'};
+    nextAction = {title: `下一步：${nextStep.st.title}`, copy: `本周计划 ${fd}/${focus.length} · ${nextStep.g.title} · ${nextStep.s.title}`, href: '#goals', label: '打开本周计划'};
   }else if(focus.length && fd === focus.length){
     nextAction = {title: '本周重点都完成了', copy: '花几分钟回顾一下进展，再决定下周要推进什么。', href: '#review', label: '写本周回顾'};
   }else if(goals().length){
     nextAction = {title: '为本周选几步', copy: '从长期目标里挑出这周能完成的小步骤。', href: '#goals', label: '去安排本周计划'};
   }else{
-    const activeProject = projects().find(p => ['dev', 'test', 'idea'].includes(p.status));
+    const activeProject = projects().find(isActive);
     nextAction = activeProject
       ? {title: `继续推进「${activeProject.name}」`, copy: activeProject.next ? `下一步：${activeProject.next}` : '打开项目，补上清楚的下一步。', href: `#proj-${activeProject.id}`, label: '打开项目'}
       : {title: '先定一件想推进的事', copy: '有明确结果就设成目标；还没想清楚的念头，可以先放进灵感箱。', href: '#goals', label: '设定一个目标'};
   }
   $('ovActionTitle').textContent = nextAction.title;
   $('ovActionCopy').textContent = nextAction.copy;
+  // 有下一步时：主按钮直接勾掉它，打开计划退成文字链接
+  $('ovDoneBtn').hidden = !nextStep; $('ovActionBtn').hidden = !!nextStep;
+  if(nextStep){ $('ovDoneBtn').dataset.ref = [nextStep.g.id, nextStep.s.id, nextStep.st.id].join('|'); $('ovActionSec').href = '#goals'; $('ovActionSec').textContent = '打开本周计划'; }
+  else { $('ovActionSec').href = '#ideas'; $('ovActionSec').textContent = '先记下一个想法'; }
   $('ovActionBtn').href = nextAction.href;
   $('ovActionBtn').textContent = nextAction.label;
   $('ovBanner').innerHTML = !reviews()[wk] && (dow === 0 || dow >= 5) ? `<div class="banner"><span>这周快结束了，花几分钟写个回顾吧</span><a href="#review">写本周回顾 →</a></div>`
@@ -983,12 +1057,12 @@ function renderOverview(){
       <span class="x">${w.off === 0 ? '本周' : w.no}</span></div>`).join('')}</div>
     ${total12 ? '' : '<div class="emptymsg">完成目标里的小步骤后，这里会显示每周推进了多少</div>'}`;
 
-  // 今天要做：本周小步骤 + 黎记待办
-  const openSteps = focus.filter(x => !x.st.done);
+  // 今天要做：本周小步骤 + 黎记待办（横幅里那一步不再重复列）
+  const openSteps = focus.filter(x => !x.st.done && x !== nextStep);
   const todo = tasks.filter(t => !t.completed && t.dueDate && daysFromToday(t.dueDate) <= 1).sort(byDue).slice(0, 5);
   $('ovNow').innerHTML =
     `<div class="grp">本周小步骤 · ${fd}/${focus.length}</div>` +
-    (openSteps.length ? openSteps.map(stepRow).join('') : `<div class="notice" style="padding-top:2px">${focus.length ? '本周计划都完成了' : '到目标页点“本周”，挑几步来推进'}</div>`) +
+    (openSteps.length ? openSteps.map(stepRow).join('') : `<div class="notice" style="padding-top:2px">${nextStep ? '剩下的只有上面那一步' : focus.length ? '本周计划都完成了' : '到目标页点“本周”，挑几步来推进'}</div>`) +
     `<div class="grp">黎记待办 · 今天和明天</div>` +
     (!loggedIn ? '<div class="notice" style="padding-top:2px"><span>登录后显示</span><a class="btn" href="#prefs">去登录</a></div>'
       : todo.length ? todo.map(todoRow).join('') : '<div class="notice" style="padding-top:2px">今天和明天没有到期的待办</div>');
@@ -1000,12 +1074,13 @@ function renderOverview(){
       <div class="nums"><span>完成 <b class="num" style="color:var(--ink)">${gs.pct}%</b></span><span>时间已过 ${gs.time ?? '–'}%</span>${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}</div></div>`; }).join('')
     : `<div class="notice"><span>写下一个两年后想达成的大目标，再拆成小步骤</span><button class="btn" data-new="goal">${ICON.plus}新目标</button></div>`;
 
-  // 进行中的项目
-  const order = {dev: 0, test: 1, idea: 2};
-  const act = projects().filter(p => p.status in order).sort((a, b) => order[a.status] - order[b.status]).slice(0, 5);
-  $('ovProj').innerHTML = act.length ? act.map(p => { const s = ST[p.status], prog = projProg(p), gh = p.repo && GH[p.repo], bugs = (p.bugs || []).filter(b => !b.fixed).length, t = p.tasks || [];
+  // 正在推进的项目（和项目页「正在推进」用同一个定义）
+  const order = {dev: 0, hw: 0, test: 1, idea: 2, live: 3};
+  const act = projects().filter(isActive).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9)).slice(0, 5);
+  $('ovProj').innerHTML = act.length ? act.map(p => { const s = ST[p.status] || ST.dev, prog = projProg(p), gh = p.repo && GH[p.repo], bugs = (p.bugs || []).filter(b => !b.fixed).length, t = p.tasks || [];
     return `<a class="orow" href="#proj-${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><span class="num">${prog}%</span></div>
       <div class="bar"><i style="width:${prog}%"></i></div>
+      <div class="next">${p.next ? `<b>下一步 </b>${esc(p.next)}` : '<span style="color:var(--faint)">还没写下一步</span>'}</div>
       <div class="meta"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span>${t.length ? `<span>任务 ${t.filter(x => x.status === 'done').length}/${t.length}</span>` : ''}${bugs ? `<span style="color:var(--bad)">${bugs} 个 bug</span>` : ''}${gh?.info ? `<span>${agoIso(gh.info.pushed)}提交</span>` : ''}</div></a>`; }).join('')
     : `<div class="notice"><span>还没有进行中的项目</span><button class="btn" data-new="proj">${ICON.plus}新项目</button></div>`;
 }
@@ -1043,7 +1118,8 @@ function ago(t){
 function renderTodos(){
   $('listChips').innerHTML = `<div class="seg" id="listSeg">${[['all', '全部']].concat(Object.entries(LISTS).map(([k, v]) => [k, v[0]]))
     .map(([k, v]) => `<button data-l="${k}" class="${ui.list === k ? 'on' : ''}">${v}</button>`).join('')}</div>`;
-  if(!loggedIn){ $('todoList').innerHTML = loginNotice; return; }
+  if(!loggedIn){ $('todoTools').hidden = true; $('todoNew').hidden = true; $('todoList').innerHTML = loginNotice; return; }
+  $('todoTools').hidden = false; $('todoNew').hidden = false;
   let list = tasks.slice();
   if(ui.list !== 'all') list = list.filter(t => (t.listId || 'inbox') === ui.list);
   if(ui.q) list = list.filter(t => t.title.toLowerCase().includes(ui.q.toLowerCase()));
@@ -1114,7 +1190,7 @@ function logPanel(p){
       <textarea name="text" placeholder="做了什么" style="min-height:70px" required></textarea>
       <input name="next" placeholder="下一步要做什么" value="">
       <div><button class="btn primary" type="submit">记录进度</button></div></form>
-    ${logs.map(l => `<div class="ver" data-lid="${esc(l.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.date ? md(l.date) : '')}</b><button class="sub" data-act="l-del" style="color:var(--faint)">删除</button></div><p>${esc(l.text)}</p>${l.next ? `<p style="color:var(--faint)">→ 下一步：${esc(l.next)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有进度记录</div>'}
+    ${logs.map(l => `<div class="ver" data-lid="${esc(l.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.date ? md(l.date) : '')}</b><span><button class="sub" data-act="l-edit">修改</button><button class="sub" data-act="l-del" style="color:var(--faint)">删除</button></span></div><p><button type="button" class="tedit" data-act="l-edit" title="点击修改">${esc(l.text)}</button></p>${l.next ? `<p style="color:var(--faint)">→ 下一步：${esc(l.next)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有进度记录</div>'}
   </section>`;
 }
 function projSummary(p){
@@ -1127,9 +1203,12 @@ function renderProjects(){
   const every = projects(), order = Object.fromEntries(STATUS.map((s, i) => [s[0], i]));
   const all = every.filter(p => ui.pkind === 'all' || (p.kind || 'dev') === ui.pkind);
   const n = numbers();
-  $('projKind').innerHTML = [['all', '全部'], ['dev', '开发'], ['work', '工作']].map(([k, l]) => `<button data-k="${k}" class="${ui.pkind === k ? 'on' : ''}">${l} ${k === 'all' ? every.length : every.filter(p => (p.kind || 'dev') === k).length}</button>`).join('');
-  $('projSub').textContent = all.length ? `${all.length} 个项目，${n.active} 个正在推进。每个项目记录任务、进度和下一步` : '记录正在做的开发和工作，并写清每个项目的下一步';
-  $('projSeg').innerHTML = [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
+  $('projKind').hidden = !every.some(p => p.kind === 'work');
+  $('projKind').innerHTML = '<span class="seg-l">类型</span>' + [['all', '全部'], ['dev', '开发'], ['work', '工作']].map(([k, l]) => `<button data-k="${k}" class="${ui.pkind === k ? 'on' : ''}">${l} ${k === 'all' ? every.length : every.filter(p => (p.kind || 'dev') === k).length}</button>`).join('');
+  $('projSub').textContent = all.length ? `${all.length} 个项目，${all.filter(isActive).length} 个正在推进。每个项目记录任务、进度和下一步` : '记录正在做的开发和工作，并写清每个项目的下一步';
+  // 状态筛选：只显示有项目的状态（当前选中的除外）
+  $('projSeg').innerHTML = '<span class="seg-l">状态</span>' + [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
+    .filter(([k, , c]) => k === 'all' || c || ui.proj === k)
     .map(([k, v, c]) => `<button data-s="${k}" class="${ui.proj === k ? 'on' : ''}">${v} ${c}</button>`).join('');
   const list = all.filter(p => ui.proj === 'all' || p.status === ui.proj).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   $('projList').innerHTML = list.length ? list.map(p => {
@@ -1151,17 +1230,18 @@ function renderProjDetail(){
   const s = ST[p.status] || ST.dev, prog = projProg(p), t = p.tasks, gh = p.repo && GH[p.repo];
   const col = (k, name) => { const list = t.filter(x => x.status === k);
     return `<div class="kcol" data-col="${k}"><h3><span>${name}</span><span>${list.length}</span></h3>
-      ${list.map(x => `<div class="kc" data-tid="${esc(x.id)}"><span class="t">${esc(x.title)}</span><div class="mv">
+      ${list.map(x => `<div class="kc" data-tid="${esc(x.id)}"><button class="t tedit" data-act="t-edit" title="点击修改">${esc(x.title)}</button><div class="mv">
         ${k !== 'todo' ? `<button data-act="t-left" aria-label="移到左边一栏">${ICON.left}</button>` : ''}${k !== 'done' ? `<button data-act="t-right" aria-label="移到右边一栏">→</button>` : ''}
-        <button data-act="t-del" aria-label="删除任务">${ICON.close}</button></div></div>`).join('')}
+        <button data-act="t-edit" aria-label="修改任务">${ICON.edit}</button><button data-act="t-del" aria-label="删除任务">${ICON.close}</button></div></div>`).join('')}
       ${k === 'todo' ? '<input class="kadd" data-addtask placeholder="＋ 添加任务，回车保存">' : ''}</div>`; };
   const openBugs = p.bugs.filter(b => !b.fixed), fixedBugs = p.bugs.filter(b => b.fixed);
   const sevOrder = {high: 0, mid: 1, low: 2}, SEV = {high: '严重', mid: '一般', low: '轻微'};
   const bugRow = b => `<div class="row ${b.fixed ? 'done' : ''}" data-bid="${esc(b.id)}" style="grid-template-columns:auto minmax(0,1fr) auto">
     <button class="chk ${b.fixed ? 'on' : ''}" data-act="b-fix" aria-label="${b.fixed ? '标为未修' : '标为已修'}">${b.fixed ? ICON.tick : ''}</button>
-    <div><div class="t">${esc(b.title)}</div><div class="meta"><span class="sev ${b.sev}">${SEV[b.sev] || '一般'}</span><span>${b.fixed ? (b.fixedAt || '') + ' 修好' : (b.at || '') + ' 发现'}</span></div></div>
-    <div class="acts" style="opacity:1"><button data-act="b-del" aria-label="删除">${ICON.del}</button></div></div>`;
+    <div><button class="t tedit" data-act="b-edit" title="点击修改">${esc(b.title)}</button><div class="meta"><span class="sev ${b.sev}">${SEV[b.sev] || '一般'}</span><span>${b.fixed ? (b.fixedAt || '') + ' 修好' : (b.at || '') + ' 发现'}</span></div></div>
+    <div class="acts" style="opacity:1"><button data-act="b-edit" aria-label="修改">${ICON.edit}</button><button data-act="b-del" aria-label="删除">${ICON.del}</button></div></div>`;
   const svc = services().filter(x => x.project === p.id), nts = notes().filter(x => x.project === p.id);
+  const commitRow = c => `<a class="commit" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="m">${esc(c.msg)}</span><span class="sub">${agoIso(c.at)}</span><small>${esc(c.sha)} · ${esc(c.author)}</small></a>`;
   box.innerHTML = `<a class="back" href="#projects">← 全部项目</a>
     <section class="box phead">
       <div class="ph"><h1>${esc(p.name)} <span class="pill" style="--c:${s[2]};font-size:14px">${stName(p, s)}</span></h1>
@@ -1171,7 +1251,7 @@ function renderProjDetail(){
         ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接${ICON.ext}</a>` : ''}</div>
       <div><div class="prow"><span>${t.length ? `任务完成 ${t.filter(x => x.status === 'done').length}/${t.length}` : '还没有任务，进度按手动填写'}${p.start ? ' · ' + esc(p.start) + ' 开始' : ''}</span><span class="num" style="color:var(--ink);font-weight:600">${prog}%</span></div>
         <div class="bar" style="height:6px"><i style="width:${prog}%"></i></div></div>
-      <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<button type="button" class="note tedit" data-act="p-edit" title="点击修改备注">${esc(p.note)}</button>` : ''}
     </section>
     <div class="dash">
       <section class="box panel s8"><div class="hd"><h2>任务看板</h2><span class="sub">用 ← → 移动任务</span></div><div class="kanban">${col('todo', '待做')}${col('doing', '进行中')}${col('done', '完成')}</div></section>
@@ -1179,24 +1259,24 @@ function renderProjDetail(){
         ${!gh ? '<div class="empty">读取中…</div>'
           : `${gh.err ? `<div class="notice" style="color:var(--red)">${esc(gh.err)}</div>` : ''}
             ${gh.info ? `<div class="chips" style="padding:0 20px 10px"><span>最后提交 <b>${agoIso(gh.info.pushed)}</b></span><span>未关闭 issue <b>${gh.info.issues}</b></span><span>分支 ${esc(gh.info.branch)}</span></div>` : ''}
-            ${(gh.commits || []).map(c => `<a class="commit" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="m">${esc(c.msg)}</span><span class="sub">${agoIso(c.at)}</span><small>${esc(c.sha)} · ${esc(c.author)}</small></a>`).join('')}`}
+            ${(gh.commits || []).slice(0, 3).map(commitRow).join('')}${(gh.commits || []).length > 3 ? `<details class="more-commits"><summary class="grp">再看 ${gh.commits.length - 3} 条提交</summary>${gh.commits.slice(3).map(commitRow).join('')}</details>` : ''}`}
       </section>`}
       ${p.kind === 'work' ? '' : `<section class="box panel s4"><div class="hd"><h2>Bug <span class="tag">${openBugs.length} 个未修</span></h2></div>
-        <form class="inl" data-form="bug"><input name="title" placeholder="描述一个问题，回车保存" required><select name="sev"><option value="high">严重</option><option value="mid" selected>一般</option><option value="low">轻微</option></select></form>
+        <form class="inl" data-form="bug"><input name="title" placeholder="描述问题，回车保存" required aria-label="新 bug"><select name="sev"><option value="high">严重</option><option value="mid" selected>一般</option><option value="low">轻微</option></select></form>
         ${openBugs.sort((a, b) => (sevOrder[a.sev] ?? 1) - (sevOrder[b.sev] ?? 1)).map(bugRow).join('') || '<div class="empty" style="padding:14px">没有未修的 bug</div>'}
         ${fixedBugs.length ? `<details style="border-top:1px solid var(--line)"><summary class="grp" style="cursor:pointer;border:0">已修好 ${fixedBugs.length} 个</summary>${fixedBugs.map(bugRow).join('')}</details>` : ''}
       </section>
       <section class="box panel s4"><div class="hd"><h2>版本记录</h2></div>
-        <form class="inl" data-form="ver" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)"><input name="ver" placeholder="版本号，如 1.2.0" required aria-label="版本号"><input name="date" type="date" value="${todayStr()}" aria-label="发布日期">
+        <form class="inl" data-form="ver" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)"><input name="ver" placeholder="版本号" required aria-label="版本号" style="min-width:0"><input name="date" type="date" value="${todayStr()}" aria-label="发布日期" style="min-width:0">
           <textarea name="notes" placeholder="这个版本改了什么" style="grid-column:1/-1;min-height:60px"></textarea><div style="grid-column:1/-1"><button class="btn primary" type="submit">记录版本</button></div></form>
-        ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></div>${v.notes ? `<p>${esc(v.notes)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有发布记录</div>'}
+        ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><span><button class="sub" data-act="v-edit">修改</button><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></span></div>${v.notes ? `<p><button type="button" class="tedit" data-act="v-edit" title="点击修改">${esc(v.notes)}</button></p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有发布记录</div>'}
       </section>
       `}
       ${svc.length ? `<section class="box panel s4"><div class="hd"><h2>用到的服务</h2><button class="btn" data-act="svc-add">${ICON.plus}添加</button></div>
-        ${svc.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><div class="t">${esc(x.name)}</div><div class="meta"><span>${esc(x.cat || '')}</span>${x.renew ? `<span>${esc(x.renew)} 续费</span>` : ''}</div></div><span class="num">${svcCost(x)}</span></div>`).join('') }
+        ${svc.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><button type="button" class="t tedit" data-act="svc-edit" data-sid="${esc(x.id)}" title="点击修改">${esc(x.name)}</button><div class="meta"><span>${esc(x.cat || '')}</span>${x.renew ? `<span>${esc(x.renew)} 续费</span>` : ''}</div></div><span class="num">${svcCost(x)}</span></div>`).join('') }
       </section>` : ''}
       ${nts.length ? `<section class="box panel s4"><div class="hd"><h2>相关笔记</h2><button class="btn" data-act="note-add">${ICON.plus}新笔记</button></div>
-        ${nts.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;cursor:pointer" data-act="note-open" data-nid="${esc(x.id)}"><div class="t">${esc(x.title)}</div><span class="sub">${ago(x.upd || x.at)}</span></div>`).join('') }
+        ${nts.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><button type="button" class="t tedit" data-act="note-open" data-nid="${esc(x.id)}" title="打开查看">${esc(x.title)}</button><span class="hstack" style="align-items:center"><span class="sub">${ago(x.upd || x.at)}</span><button type="button" class="sub" data-act="note-edit" data-nid="${esc(x.id)}">修改</button></span></div>`).join('') }
       </section>` : ''}
     </div>`;
   if(p.repo && !gh) ghLoad(p.repo).then(renderProjDetail);
@@ -1225,7 +1305,7 @@ function renderServices(){
   $('svcSeg').innerHTML = cats.map(c => `<button data-c="${c}" class="${ui.svc === c ? 'on' : ''}">${c === 'all' ? '全部' : c}</button>`).join('');
   const list = services().filter(x => ui.svc === 'all' || x.cat === ui.svc).sort((a, b) => (a.renew || '9999').localeCompare(b.renew || '9999'));
   $('svcList').innerHTML = list.length ? list.map(x => { const p = findProj(x.project);
-    return `<tr data-sid="${esc(x.id)}"><td><div class="t">${esc(x.name)}</div><div class="meta">${x.account ? `<span>${esc(x.account)}</span>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">控制台${ICON.ext}</a>` : ''}</div></td>
+    return `<tr data-sid="${esc(x.id)}"><td><button type="button" class="t tedit" data-act="s-edit" title="点击修改">${esc(x.name)}</button><div class="meta">${x.account ? `<span>${esc(x.account)}</span>` : ''}${safeUrl(x.url) ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">控制台${ICON.ext}</a>` : ''}</div>${x.note ? `<button type="button" class="note tedit" data-act="s-edit" style="margin-top:2px" title="点击修改备注">${esc(x.note)}</button>` : ''}</td>
       <td class="hide-s">${esc(x.cat || '')}</td><td class="r num">${svcCost(x)}<div class="sub">${CYCLE[x.cycle] || ''}</div></td>
       <td>${x.renew ? `<div class="num" style="font-size:14px">${esc(x.renew)}</div>${daysChip(x.renew)}` : '<span class="sub">—</span>'}</td>
       <td class="hide-s">${p ? `<a href="#proj-${esc(p.id)}" class="more">${esc(p.name)}</a>` : '<span class="sub">—</span>'}</td>
@@ -1264,27 +1344,32 @@ function noteBody(text){
     ? `<div class="code"><button type="button" class="cp" data-copy>复制</button><pre>${esc(part.replace(/^[\w+-]*\n/, ''))}</pre></div>`
     : part.trim() ? `<p>${esc(part.trim()).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\n/g, '<br>')}</p>` : '').join('');
 }
+function notePreview(n){
+  const raw = String(n.body || n.remark || '').replace(/```[\w+-]*\n?/g, ' ').replace(/`/g, '').replace(/\s+/g, ' ').trim();
+  return raw.length > 72 ? raw.slice(0, 72) + '…' : raw;
+}
 function renderNotes(){
   const tags = [...new Set(notes().flatMap(n => n.tags || []))];
   $('noteTags').innerHTML = tags.length ? ['all'].concat(tags).map(t => `<button data-t="${esc(t)}" class="${ui.ntag === t ? 'on' : ''}">${t === 'all' ? '全部' : esc(t)}</button>`).join('') : '';
   const q = (ui.nq || '').toLowerCase();
   const list = notes().filter(n => (ui.ntag === 'all' || (n.tags || []).includes(ui.ntag)) && (!q || (n.title + ' ' + n.body + ' ' + (n.remark || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)))
     .sort((a, b) => (b.upd || b.at) - (a.upd || a.at));
-  $('noteList').innerHTML = list.length ? list.map(n => { const p = findProj(n.project);
-    return `<details class="note-card" data-nid="${esc(n.id)}" ${ui.nopen === n.id ? 'open' : ''}><summary><b>${esc(n.title)}</b><span class="sub" style="white-space:nowrap">${ago(n.upd || n.at)}</span></summary>
-      <div class="meta" style="margin-top:4px">${(n.tags || []).map(t => `<span class="tagc">${esc(t)}</span>`).join('')}${p ? `<a href="#proj-${esc(p.id)}">${esc(p.name)}</a>` : ''}</div>
-      <div class="nbody">${noteBody(n.body)}</div>
-      ${n.remark ? `<div class="note" style="margin-bottom:8px">备注：${esc(n.remark)}</div>` : ''}
-      <div style="display:flex;gap:8px"><button class="btn" data-act="n-edit">编辑</button><button class="btn" data-act="n-del">删除</button></div></details>`; }).join('')
+  $('noteList').innerHTML = list.length ? list.map(n => { const p = findProj(n.project), pv = notePreview(n);
+    return `<details class="note-card" data-nid="${esc(n.id)}" ${ui.nopen === n.id ? 'open' : ''}><summary><span class="chev" aria-hidden="true">▸</span><b>${esc(n.title)}</b><span class="sub" style="white-space:nowrap">${ago(n.upd || n.at)}</span>
+      ${(n.tags?.length || p || pv) ? `<span class="nprev">${(n.tags || []).map(t => `<span class="tagc">${esc(t)}</span>`).join('')}${p ? `<span class="tagc">${esc(p.name)}</span>` : ''}${pv ? `<span class="pv">${esc(pv)}</span>` : ''}</span>` : ''}</summary>
+      <div class="meta" style="margin-top:6px;padding-left:22px">${(n.tags || []).map(t => `<span class="tagc">${esc(t)}</span>`).join('')}${p ? `<a href="#proj-${esc(p.id)}">${esc(p.name)}</a>` : ''}</div>
+      <div class="nbody" style="padding-left:22px">${noteBody(n.body)}</div>
+      ${n.remark ? `<div style="padding-left:22px;margin-bottom:8px"><button type="button" class="note tedit" data-act="n-edit" title="点击修改补充说明">补充说明：${esc(n.remark)}</button></div>` : ''}
+      <div style="display:flex;gap:8px;padding-left:22px"><button class="btn" data-act="n-edit">编辑</button><button class="btn" data-act="n-del">删除</button></div></details>`; }).join('')
     : `<div class="empty">${notes().length ? '没有找到相关笔记' : `还没有笔记。比如常用的 git 命令、部署步骤、踩过的坑<div class="empty-act"><button class="btn primary" data-new="note">${ICON.plus}新笔记</button></div>`}</div>`;
 }
 function openNote(n, projectId){
   openForm(n ? '编辑笔记' : '新笔记', [
     {k: 'title', label: '标题', value: n?.title, req: true, ph: 'GitHub Pages 部署步骤'},
-    {k: 'tags', label: '标签（用逗号分隔）', value: (n?.tags || []).join('，'), ph: 'git，部署'},
+    {k: 'tags', label: '标签（用逗号分隔）', value: (n?.tags || []).join('，'), ph: 'git, 部署'},
     {k: 'project', label: '关联项目', type: 'select', value: n?.project ?? projectId ?? '', opts: [['', '不关联']].concat(projects().map(p => [p.id, p.name]))},
     {k: 'body', label: '内容（代码用 ``` 包起来）', type: 'textarea', tall: true, value: n?.body},
-    {k: 'remark', label: '备注', type: 'textarea', value: n?.remark, ph: '为什么记这个、什么时候用、还要补什么'}
+    {k: 'remark', label: '补充说明（可选，比如什么时候用、踩坑原因）', type: 'textarea', value: n?.remark, ph: '为什么记这个、什么时候用、还要补什么'}
   ], v => {
     const rec = {title: v.title, body: v.body, remark: v.remark, project: v.project, tags: v.tags.split(/[,，]/).map(s => s.trim()).filter(Boolean), upd: Date.now()};
     if(n) Object.assign(n, rec); else { const id = uid(); notes().unshift({id, at: Date.now(), ...rec}); ui.nopen = id; log(`写了笔记「${v.title}」`, 'var(--blue)'); }
@@ -1349,7 +1434,7 @@ function skRow(s, showMode){
   const t = skTools(s); // 大部分是 Claude 的，「全部」里只标不是纯 Claude 的
   const toolTags = (ui.sktool || 'all') === 'all' && !(t.length === 1 && t[0] === 'claude') ? `<span class="tagc">${t.length > 1 ? '两边都有' : 'Antigravity'}</span>` : '';
   return `<div class="sk" data-sid="${esc(s.id)}"><button class="skn" data-act="sk-copy" title="复制 /${esc(s.name)}"><code>/${esc(s.name)}</code></button>
-    <span>${toolTags}${showMode ? `<span class="tagc">${s.mode === 'manual' ? '手动' : '自动'}</span>` : ''}${esc(s.desc)}</span>
+    <span>${toolTags}${showMode ? `<span class="tagc">${s.mode === 'manual' ? '手动' : '自动'}</span>` : ''}<button type="button" class="skd tedit" data-act="sk-edit" title="点击修改说明">${esc(s.desc || '添加说明…')}</button></span>
     <div class="acts"><button class="star ${s.star ? 'on' : ''}" data-act="sk-star" aria-pressed="${!!s.star}" aria-label="${s.star ? '移出常用' : '标为常用'}">${STAR}</button><button data-act="sk-edit" aria-label="编辑 ${esc(s.name)}">${ICON.edit}</button><button data-act="sk-del" aria-label="删除 ${esc(s.name)}">${ICON.del}</button></div>
     ${s.remark ? `<details class="skr"><summary>备注</summary><div class="nbody">${noteBody(s.remark)}</div></details>` : ''}</div>`;
 }
@@ -1416,7 +1501,7 @@ function renderIdeas(){
   const order = {new: 0, think: 1, done: 2, drop: 3};
   const list = all.filter(i => ui.idea === 'all' || i.status === ui.idea).sort((a, b) => (order[a.status] - order[b.status]) || b.at - a.at);
   $('ideaList').innerHTML = list.length ? list.map(i => { const p = i.projectId && findProj(i.projectId);
-    return `<div class="idea ${i.status}" data-iid="${esc(i.id)}"><div><div class="t">${esc(i.text)}</div>${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}
+    return `<div class="idea ${i.status}" data-iid="${esc(i.id)}"><div><button type="button" class="t tedit" data-act="i-edit" title="点击修改">${esc(i.text)}</button>${i.note ? `<button type="button" class="note tedit" data-act="i-edit" title="点击修改补充说明">${esc(i.note)}</button>` : ''}
       <div class="meta"><span>${ago(i.at)}</span>${p ? `<a href="#proj-${esc(p.id)}">已转成项目「${esc(p.name)}」→</a>` : ''}</div></div>
       <div class="iacts"><button class="istat ${i.status}" data-act="i-cycle" title="点击切换状态">${ISTAT[i.status]}</button>
         ${i.status !== 'done' ? '<button class="btn" data-act="i-proj">转成项目</button>' : ''}
@@ -1442,13 +1527,13 @@ function renderGoals(){
   $('goalList').innerHTML = goals().length ? goals().map(g => {
     const gs = goalStats(g);
     return `<section class="box goal" data-g="${esc(g.id)}">
-      <div class="gt"><div><h2>${esc(g.title)}</h2>${g.why ? `<div class="why">${esc(g.why)}</div>` : ''}
+      <div class="gt"><div><h2><button type="button" class="tedit" data-act="g-edit" title="点击修改目标">${esc(g.title)}</button></h2>${g.why ? `<button type="button" class="why tedit" data-act="g-edit" title="点击修改">${esc(g.why)}</button>` : ''}
         <div class="meta" style="margin-top:4px">${g.start ? `<span>${esc(g.start)} 开始</span>` : ''}${g.deadline ? `<span>${esc(g.deadline)} 截止</span>` : ''}${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}${gs.state[0] ? `<span class="state ${gs.state[1]}">${gs.state[0]}</span>` : ''}</div></div>
         <div class="acts"><button data-act="g-edit" aria-label="编辑目标">${ICON.edit}</button><button data-act="g-del" aria-label="删除目标">${ICON.del}</button></div></div>
       ${dual(g, gs)}
       ${(g.stages || []).map((s, i) => {
         const sp = stepsDone(s.steps || []);
-        return `<div class="stage" data-s="${esc(s.id)}"><div class="sh"><span class="ttl"><small>阶段 ${i + 1}</small>${esc(s.title)}</span>
+        return `<div class="stage" data-s="${esc(s.id)}"><div class="sh"><span class="ttl"><small>阶段 ${i + 1}</small><button type="button" class="tedit" data-act="s-edit" title="点击修改阶段">${esc(s.title)}</button></span>
           ${s.due ? `<span class="due">${esc(s.due)}</span>` : ''}<span class="pc num">${sp.pct}%</span>
           <div class="acts"><button data-act="s-edit" aria-label="编辑阶段">${ICON.edit}</button><button data-act="s-del" aria-label="删除阶段">${ICON.del}</button></div></div>
           ${(s.steps || []).map(st => stepRow({g, s, st}, {full: true})).join('')}
@@ -1489,7 +1574,8 @@ function renderReview(){
     return `<div title="${k}${s ? ' · ' + s + ' 分' : ' · 未打分'}"><i class="${s ? '' : 'zero'}" style="height:${s * 20}%"></i>${+k.split('-W')[1]}</div>`; }).join('');
   const hist = Object.entries(reviews()).sort((a, b) => b[0].localeCompare(a[0]));
   $('rvHist').innerHTML = hist.length ? hist.map(([k, r]) => `<details class="rv"><summary><span>第 ${+k.split('-W')[1]} 周 <span class="meta" style="display:inline">${k.slice(0, 4)} 年</span></span><span class="num">${r.score ? r.score + ' 分' : ''}</span></summary>
-      ${r.good ? `<p><b>做得好的：</b>${esc(r.good)}</p>` : ''}${r.problem ? `<p><b>遇到的问题：</b>${esc(r.problem)}</p>` : ''}${r.next?.length ? `<p><b>下周重点：</b>${r.next.map(esc).join('、')}</p>` : ''}</details>`).join('')
+      ${r.good ? `<p><b>做得好的：</b>${esc(r.good)}</p>` : ''}${r.problem ? `<p><b>遇到的问题：</b>${esc(r.problem)}</p>` : ''}${r.next?.length ? `<p><b>下周重点：</b>${r.next.map(esc).join('、')}</p>` : ''}
+      <div style="margin-top:8px"><button type="button" class="btn" data-rw-edit="${esc(k)}">修改这周回顾</button></div></details>`).join('')
     : '<div class="empty">写下第一篇回顾后，这里会列出历史记录</div>';
 }
 
@@ -1499,7 +1585,7 @@ function renderSide(){
   $('c-review').innerHTML = reviews()[wkOf(0)] ? `<span class="done-mark" title="本周回顾已写">${ICON.tick}</span>` : '';
   $('c-todos').textContent = loggedIn ? n.open : '';
   $('c-projects').textContent = n.allProj || '';
-  $('c-services').textContent = svcTotals().soon.length ? '!' + svcTotals().soon.length : '';
+  $('c-services').textContent = svcTotals().soon.length ? svcTotals().soon.length + ' 待续' : '';
   $('c-notes').textContent = notes().length || '';
   $('c-skills').textContent = skills().length || '';
   $('c-videos').textContent = videos().filter(v => v.stage !== 'posted').length || '';
@@ -1523,7 +1609,7 @@ function route(){
   const navP = p === 'proj' ? 'projects' : p;
   document.querySelectorAll('#side a, #morePanel a').forEach(a => { const on = a.dataset.p === navP; a.classList.toggle('on', on); if(on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('moreBtn').classList.toggle('on', !!document.querySelector('#side a.mx.on'));
-  $('morePanel').hidden = true;
+  $('morePanel').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false');
   if(p === 'review'){ delete $('rvForm').dataset.key; renderReview(); }
   if(p === 'notes') renderNotes();
   window.scrollTo(0, 0);
@@ -1537,6 +1623,12 @@ seg('listChips', 'l', v => { ui.list = v; renderTodos(); });
 seg('projSeg', 's', v => { ui.proj = v; renderProjects(); });
 seg('projKind', 'k', v => { ui.pkind = v; renderProjects(); });
 $('todoSearch').addEventListener('input', e => { ui.q = e.target.value.trim(); renderTodos(); });
+$('todoQuick').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('todoQuickIn').value.trim(); if(!title || !loggedIn) return;
+  saveTask(uid(), {title, listId: ui.list !== 'all' ? ui.list : 'inbox', priority: 'none', dueDate: $('todoQuickDue').value, completed: false, subtasks: [], createdAt: Date.now()});
+  $('todoQuickIn').value = ''; $('todoQuickIn').focus(); toast('已加到黎记');
+});
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('loginErr').textContent = '';
@@ -1559,7 +1651,7 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 $('p-prog').oninput = () => $('p-progv').textContent = $('p-prog').value + '%';
@@ -1606,6 +1698,21 @@ function projAct(e){
     if(task.status === 'done') log(`完成任务「${task.title}」· ${p.name}`, 'var(--acc)');
     persist('station-projects'); renderProjDetail();
   }
+  if(task && act === 't-edit') openForm('修改任务', [{k: 'title', label: '任务', value: task.title, req: true},
+    {k: 'status', label: '在哪一栏', type: 'select', value: task.status, opts: [['todo', '待做'], ['doing', '进行中'], ['done', '完成']]}], v => {
+    if(!v.title) return false;
+    if(v.status !== task.status) task.doneAt = v.status === 'done' ? todayStr() : undefined;
+    Object.assign(task, v); persist('station-projects'); renderProjDetail(); });
+  if(bug && act === 'b-edit') openForm('修改 bug', [{k: 'title', label: '问题', value: bug.title, req: true},
+    {k: 'sev', label: '严重程度', type: 'select', value: bug.sev || 'mid', opts: [['high', '严重'], ['mid', '一般'], ['low', '轻微']]},
+    {k: 'at', label: '发现日期', type: 'date', value: bug.at}], v => {
+    if(!v.title) return false; Object.assign(bug, v); persist('station-projects'); renderProjDetail(); });
+  if(act === 'l-edit'){ const l = (p.logs || []).find(x => x.id === b.closest('[data-lid]').dataset.lid); if(l) openForm('修改进度记录', [
+    {k: 'date', label: '日期', type: 'date', value: l.date}, {k: 'text', label: '做了什么', type: 'textarea', value: l.text}, {k: 'next', label: '下一步', value: l.next}], v => {
+    if(!v.text) return false; Object.assign(l, v); p.logs.sort((a, c) => (c.date || '').localeCompare(a.date || '')); persist('station-projects'); renderProjDetail(); }); }
+  if(act === 'v-edit'){ const ver = p.versions.find(x => x.id === b.closest('[data-vid]').dataset.vid); if(ver) openForm('修改版本记录', [
+    {k: 'ver', label: '版本号', value: ver.ver, req: true}, {k: 'date', label: '发布日期', type: 'date', value: ver.date}, {k: 'notes', label: '改了什么', type: 'textarea', value: ver.notes}], v => {
+    if(!v.ver) return false; Object.assign(ver, v); persist('station-projects'); renderProjDetail(); }); }
   if(task && act === 't-del'){ p.tasks.splice(p.tasks.indexOf(task), 1); persist('station-projects'); renderProjDetail(); }
   if(bug && act === 'b-fix'){ bug.fixed = !bug.fixed; bug.fixedAt = bug.fixed ? todayStr() : undefined; if(bug.fixed) log(`修好 bug「${bug.title}」· ${p.name}`, 'var(--acc)'); persist('station-projects'); renderProjDetail(); }
   if(bug && act === 'b-del'){ p.bugs.splice(p.bugs.indexOf(bug), 1); persist('station-projects'); renderProjDetail(); }
@@ -1613,7 +1720,9 @@ function projAct(e){
   if(act === 'v-del'){ const vid = b.closest('[data-vid]').dataset.vid; p.versions = p.versions.filter(v => v.id !== vid); persist('station-projects'); renderProjDetail(); }
   if(act === 'gh-refresh'){ toast('正在读取 GitHub…'); ghLoad(p.repo, true).then(() => { renderAll(); renderProjDetail(); }); }
   if(act === 'svc-add') openSvc(null, p.id);
+  if(act === 'svc-edit'){ const sx = services().find(x => x.id === b.dataset.sid); if(sx) openSvc(sx); }
   if(act === 'note-add') openNote(null, p.id);
+  if(act === 'note-edit'){ const nx = notes().find(x => x.id === b.dataset.nid); if(nx) openNote(nx); }
   if(act === 'note-open'){ ui.nopen = b.dataset.nid; location.hash = 'notes'; }
 }
 $('projDetail').addEventListener('click', projAct);
@@ -1682,7 +1791,7 @@ $('ideaList').addEventListener('click', e => {
 /* 手机“更多”菜单 */
 $('morePanel').innerHTML = [...document.querySelectorAll('#side a.mx')].map(a => a.outerHTML.replace(/<span class="cnt"[^>]*>.*?<\/span>/, '').replace(/ style="[^"]*"/, '')).join('');
 $('moreBtn').addEventListener('click', () => { const p = $('morePanel'); p.hidden = !p.hidden; $('moreBtn').setAttribute('aria-expanded', String(!p.hidden)); });
-document.addEventListener('click', e => { if(!e.target.closest('#morePanel, #moreBtn')) $('morePanel').hidden = true; });
+document.addEventListener('click', e => { if(!e.target.closest('#morePanel, #moreBtn')){ $('morePanel').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false'); } });
 
 
 /* ---------- 短视频 ---------- */
@@ -1710,7 +1819,7 @@ function renderVideos(){
         <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
       ${k === 'idea' ? '<input class="kadd" data-addvid placeholder="＋ 记个选题，回车保存">' : ''}</div>`; }).join('');
   $('vidList').innerHTML = posted.length ? posted.slice().sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || '')).map(v => `<tr data-vid="${esc(v.id)}">
-      <td><div class="t">${esc(v.title)}</div><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}</div></td>
+      <td><button type="button" class="t tedit" data-act="v-edit" title="点击修改">${esc(v.title)}</button><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}</div></td>
       <td class="num" style="font-size:14px;white-space:nowrap">${v.postedAt ? md(v.postedAt) : ''}</td>
       ${VNUM.map((k, j) => `<td class="r${j ? ' hide-s' : ''}"><input class="vn" data-vk="${k}" type="number" min="0" inputmode="numeric" value="${v[k] ?? ''}" placeholder="—" aria-label="${['播放', '点赞', '评论', '涨粉'][j]}"></td>`).join('')}
       <td class="r num hide-s">${vRate(v) == null ? '<span class="sub">—</span>' : (vRate(v) * 100).toFixed(1) + '%'}</td>
@@ -1847,15 +1956,31 @@ document.addEventListener('click', e => {
     persist('station-goals'); if(st.done) toast('又近了一步 · ' + goalStats(g).pct + '%');
   }
   if(act === 'st-week'){ const wk = wkOf(0); st.week = st.week === wk ? undefined : wk; persist('station-goals'); toast(st.week ? '已加入本周要推进' : '已移出本周'); }
-  if(act === 'st-edit') openForm('编辑小步骤', [{k: 'title', label: '小步骤', value: st.title, req: true}], v => { st.title = v.title; persist('station-goals'); });
+  if(act === 'st-edit'){ const wk = wkOf(0); openForm('编辑小步骤', [
+    {k: 'title', label: '小步骤', value: st.title, req: true},
+    {k: 'week', label: '本周计划', type: 'select', value: st.week === wk ? 'yes' : 'no', opts: [['no', '不在本周'], ['yes', '加入本周要推进']]}], v => {
+    if(!v.title) return false; st.title = v.title; st.week = v.week === 'yes' ? wk : (st.week === wk ? undefined : st.week); persist('station-goals'); }); }
   if(act === 'st-del'){ const i = s.steps.indexOf(st); s.steps.splice(i, 1); persist('station-goals');
     toast('已删除小步骤', () => { s.steps.splice(i, 0, st); persist('station-goals'); }); }
 });
 
 /* ---------- 回顾 ---------- */
+$('ovDoneBtn').onclick = () => {
+  const [gid, sid, stid] = ($('ovDoneBtn').dataset.ref || '').split('|');
+  const g = findGoal(gid), st = g?.stages.find(x => x.id === sid)?.steps.find(x => x.id === stid); if(!st) return;
+  st.done = true; st.doneAt = todayStr(); log(`完成了「${st.title}」· ${g.title}`, 'var(--acc)');
+  persist('station-goals');
+  toast('又近了一步 · ' + goalStats(g).pct + '%', () => { st.done = false; st.doneAt = undefined; persist('station-goals'); });
+};
 $('rvPrev').onclick = () => { ui.rw--; renderReview(); };
 $('rvNext').onclick = () => { if(ui.rw < 0){ ui.rw++; renderReview(); } };
-document.addEventListener('click', e => { const a = e.target.closest('a[data-rw]'); if(a) ui.rw = +a.dataset.rw; });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-rw]'); if(a) ui.rw = +a.dataset.rw;
+  const eb = e.target.closest('button[data-rw-edit]'); if(eb){
+    const targetKey = eb.dataset.rwEdit;
+    for(let o = 0; o >= -520; o--){ if(wkOf(o) === targetKey){ ui.rw = o; delete $('rvForm').dataset.key; renderReview(); $('rvGood').focus(); break; } }
+  }
+});
 $('rvScore').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if(!b) return; ui.score = ui.score === +b.dataset.n ? 0 : +b.dataset.n; renderReview(); });
 $('rvForm').addEventListener('submit', e => {
   e.preventDefault();
