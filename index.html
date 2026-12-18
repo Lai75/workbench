@@ -119,14 +119,14 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 .stat:hover{border-color:var(--line2)}
 .stat .k{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
 .stat .k svg{width:18px;height:18px;color:var(--c)}
-.stat .v{font-size:27px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
+.stat .v{font-size:30px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
 .stat .v small{font-size:.5em;font-weight:500;color:var(--muted);margin-right:4px}
 .stat .s{font-size:13px;color:var(--faint);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .c-red{--c:var(--red)}.c-yellow{--c:var(--yellow)}.c-blue{--c:var(--blue)}.c-green{--c:var(--green)}
 
 /* 面板 */
-.panel .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:20px 22px 15px}
-.panel h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-wrap:balance}
+.panel .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:19px 22px 14px}
+.panel h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-wrap:balance}
 .panel h2 .tag{font-size:13px;font-weight:400;color:var(--faint)}
 .more{font-size:14px;color:var(--acc);text-decoration:none}.more:hover{text-decoration:underline}
 .btn{border:1px solid var(--line2);border-radius:var(--r-sm);min-height:40px;padding:0 15px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background-color .16s ease,border-color .16s ease,transform .16s ease}
@@ -171,7 +171,7 @@ h1{font-size:28px;line-height:1.25;font-weight:700;margin:0;text-wrap:balance;le
 .proj .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
 .proj .top>div:first-child{min-width:0}
 .proj .top>.num{flex:none}
-.proj .name{font-size:16px;font-weight:600;overflow-wrap:anywhere;line-height:1.4;margin-top:4px}
+.proj .name{font-size:16px;font-weight:650;overflow-wrap:anywhere;line-height:1.4;margin-top:4px}
 .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}
 .pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
 .bar{height:4px;border-radius:2px;background:var(--soft);overflow:hidden;margin-top:6px}
@@ -298,12 +298,18 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .home-grid .hd{align-items:flex-start}
 .home-metrics{display:grid;gap:10px}
 .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.section-heading h2{margin:0;font-size:16px}
+.section-heading h2{margin:0;font-size:17px}
 .section-heading p{margin:0;color:var(--faint);font-size:13px}
 
 /* 项目中心 */
 .pcard{cursor:pointer;text-decoration:none;color:inherit}
 .pcard:hover{border-color:var(--line2)}
+.ghnew:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 20px 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ghnew .sub{flex:none;margin-right:2px}
+.ghchip{font:inherit;font-size:13px;line-height:1.35;text-align:left;max-width:100%;overflow-wrap:anywhere;border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:14px;padding:6px 12px;cursor:pointer;transition:border-color .16s ease,color .16s ease,transform .16s ease}
+.ghchip:hover{border-style:solid;border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
+.ghchip:active{transform:translateY(0)}
+.ghchip.all{border-style:solid;border-color:var(--line2);color:var(--ink);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
 .chips b{font-weight:600;color:var(--ink)}
 .back{font-size:14px;color:var(--acc);text-decoration:none}
@@ -566,11 +572,11 @@ details.rv b{font-weight:500;color:var(--muted)}
       </section>
       <div class="dash home-grid">
         <section class="box panel home-today">
-          <div class="hd"><div><h2>近期要做</h2><p class="cap">本周计划，以及今天和明天到期的待办</p></div><a class="more" href="#todos">查看待办 →</a></div>
+          <div class="hd"><div><h2>近期要做</h2></div><a class="more" href="#todos">查看待办 →</a></div>
           <div id="ovNow"></div>
         </section>
         <section class="box panel home-projects">
-          <div class="hd"><div><h2>正在推进</h2><p class="cap">每个项目的进度和下一步</p></div><a class="more" href="#projects">查看项目 →</a></div>
+          <div class="hd"><div><h2>正在推进</h2></div><a class="more" href="#projects">查看项目 →</a></div>
           <div id="ovProj"></div>
         </section>
         <section class="box panel home-progress">
@@ -578,19 +584,19 @@ details.rv b{font-weight:500;color:var(--muted)}
           <div class="vchart" id="cWeeks"></div>
         </section>
         <section class="box panel home-goals">
-          <div class="hd"><div><h2>目标进度</h2><p class="cap">完成情况和预期时间</p></div><a class="more" href="#goals">查看目标 →</a></div>
+          <div class="hd"><div><h2>目标进度</h2></div><a class="more" href="#goals">查看目标 →</a></div>
           <div id="cGoals"></div>
         </section>
       </div>
       <section class="home-metrics">
-        <div class="section-heading"><h2>工作概况</h2><p>用来回看整体进展；要开始行动，先看上面的下一步。</p></div>
+        <div class="section-heading"><h2>工作概况</h2></div>
         <section class="box kpis" id="kpis"></section>
       </section>
     </section>
 
     <!-- 待办 -->
     <section class="page" id="p-todos">
-      <div class="ph"><div><h1>待办</h1><p>和黎记是同一份：在这里勾选、修改、新增，都会同步回黎记。点待办的名字就能改</p></div>
+      <div class="ph"><div><h1>待办</h1><p>和黎记同一份，改动会同步回去</p></div>
         <button class="btn primary" data-new="todo" id="todoNew"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新待办</button></div>
       <section class="box panel">
         <div id="todoTools">
@@ -610,6 +616,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><button class="btn primary" data-new="proj"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新项目</button></div>
       <section class="box panel">
         <div class="hd"><div class="hstack"><div class="seg" id="projKind"></div><div class="seg" id="projSeg"></div></div><button class="btn" id="ghRefresh">刷新 GitHub</button></div>
+        <div id="ghNew"></div>
         <div class="grid" id="projList"></div>
       </section>
     </section>
@@ -619,7 +626,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 服务 -->
     <section class="page" id="p-services">
-      <div class="ph"><div><h1>服务与费用</h1><p>记录用到的服务、续费日期和花费。这里不保存密码和密钥。</p></div><button class="btn primary" data-new="svc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加服务</button></div>
+      <div class="ph"><div><h1>服务与费用</h1><p>不保存密码和密钥</p></div><button class="btn primary" data-new="svc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加服务</button></div>
       <div class="stats" id="svcStats"></div>
       <section class="box panel">
         <div class="hd"><div class="seg" id="svcSeg"></div></div>
@@ -632,7 +639,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 笔记 -->
     <section class="page" id="p-notes">
-      <div class="ph"><div><h1>笔记</h1><p>学到的东西、代码片段、常用命令。用 ``` 包住的内容会显示成代码块，并带复制按钮。</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
+      <div class="ph"><div><h1>笔记</h1><p>``` 包住的内容会显示成代码块</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
       <section class="box panel">
         <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off" spellcheck="false"><div class="seg" id="noteTags"></div></div>
         <div id="noteList"></div>
@@ -641,17 +648,17 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- Skill -->
     <section class="page" id="p-skills">
-      <div class="ph"><div><h1>Skill</h1><p>Claude 和 Antigravity 装好的 skill（在「全部」里，没标工具的是 Claude 的）。手动的要自己打 /名字；自动的会看情况自己用，也可以手动 /。</p></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
+      <div class="ph"><div><h1>Skill</h1></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
       <div class="seg" id="skTools" style="margin-bottom:12px"></div>
       <section class="box panel"><div class="hd"><input class="search" id="skSearch" type="search" placeholder="搜索名字、说明、备注" aria-label="搜索 skill" autocomplete="off" spellcheck="false"><div class="seg" id="skCats"></div></div></section>
-      <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2><p class="cap">点每行的星标加进来或移出去</p></div></div><div id="skPin"></div></section>
-      <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">不会自己用，要打 /名字。点名字就能复制。</p></div></div><div id="skManual"></div></section>
+      <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2></div></div><div id="skPin"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">要自己打 /名字，点名字可复制</p></div></div><div id="skManual"></div></section>
       <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
     </section>
 
     <!-- 灵感 -->
     <section class="page" id="p-ideas">
-      <div class="ph"><div><h1>灵感箱</h1><p>想到就先记下来，觉得可行再转成项目</p></div></div>
+      <div class="ph"><div><h1>灵感箱</h1></div></div>
       <section class="box panel">
         <form class="quick" id="ideaForm"><input id="ideaIn" placeholder="记下一个想法，回车保存" autocomplete="off" aria-label="记下一个想法"><button class="btn primary" type="submit">记下</button></form>
         <div class="tools"><div class="seg" id="ideaSeg"></div></div>
@@ -661,10 +668,10 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 短视频 -->
     <section class="page" id="p-videos">
-      <div class="ph"><div><h1>短视频</h1><p>每条视频从选题到发布按看板推进，发布后记下播放和互动数据</p></div><button class="btn primary" data-new="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新视频</button></div>
+      <div class="ph"><div><h1>短视频</h1></div><button class="btn primary" data-new="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新视频</button></div>
       <div class="stats" id="vidStats"></div>
       <section class="box panel">
-        <div class="hd"><div><h2>制作进度</h2><p class="cap">用 ← → 移动，点标题看脚本；待发布再点 → 就算发布了</p></div></div>
+        <div class="hd"><div><h2>制作进度</h2><p class="cap">← → 移动卡片，点标题看脚本</p></div></div>
         <div class="kanban vk" id="vidBoard"></div>
       </section>
       <section class="box panel">
@@ -678,13 +685,13 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 目标 -->
     <section class="page" id="p-goals">
-      <div class="ph"><div><h1>目标</h1><p>把长期的大目标拆成阶段和小步骤，每周挑几步来推进</p></div><button class="btn primary" id="addGoal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新目标</button></div>
+      <div class="ph"><div><h1>目标</h1></div><button class="btn primary" id="addGoal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新目标</button></div>
       <div id="goalList" class="vstack"></div>
     </section>
 
     <!-- 回顾 -->
     <section class="page" id="p-review">
-      <div class="ph"><div><h1>每周回顾</h1><p>每周花几分钟，看看离大目标又近了多少</p></div></div>
+      <div class="ph"><div><h1>每周回顾</h1></div></div>
       <section class="box panel">
         <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M10 3L5 8l5 5"/></svg></button><button id="rvNext" aria-label="下一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
         <div class="sum3" id="rvSum"></div>
@@ -709,7 +716,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel">
         <div class="hd"><h2>黎记账号</h2></div>
         <div class="set" id="acctOut">
-          <p>用黎记的同步账号登录后，待办会显示在工作台里，项目、目标等也会同步到云端，换设备也能看到。</p>
+          <p>登录后待办会显示在这里，项目、目标等同步到云端。</p>
           <form id="loginForm" style="display:grid;gap:10px">
             <label>邮箱<input type="email" id="email" autocomplete="username" required></label>
             <label>密码<input type="password" id="pass" autocomplete="current-password" required></label>
@@ -724,9 +731,17 @@ details.rv b{font-weight:500;color:var(--muted)}
         </div>
       </section>
       <section class="box panel">
+        <div class="hd"><h2>GitHub</h2></div>
+        <div class="set">
+          <p>填上用户名，项目页会列出这个账号下还没加进来的仓库。只读公开仓库，不需要令牌。</p>
+          <label>用户名<input id="ghUserIn" placeholder="Lai75" autocomplete="off" spellcheck="false"></label>
+          <div class="hstack"><button class="btn" id="ghUserSave">保存并刷新</button><span class="sub" id="ghUserMsg" style="align-self:center"></span></div>
+        </div>
+      </section>
+      <section class="box panel">
         <div class="hd"><h2>数据</h2></div>
         <div class="set">
-          <p>复制项目、目标、回顾等数据的备份（JSON 文本），可以粘贴保存到任何地方。</p>
+          <p>备份是一段 JSON 文本，复制后可以存到任何地方。</p>
           <div class="hstack"><button class="btn" id="copyBackup">复制备份</button><button class="btn" id="clearFeed">清空最近动态</button></div>
         </div>
       </section>
@@ -1189,6 +1204,31 @@ async function ghRefreshAll(force){
   ghBusy = false; renderAll();
   if(ghPending){ ghPending = false; ghRefreshAll(true); }
 }
+// 账号下的仓库：用来发现还没加进来的项目
+let ghRepos = store.get('station-gh-repos', {user: '', at: 0, list: [], err: ''});
+const ghUser = () => (settings().ghUser || '').trim() || (normRepo(projects().find(p => p.repo)?.repo || '').split('/')[0] || '');
+async function ghLoadRepos(force){
+  const u = ghUser(); if(!u) return;
+  if(!force && ghRepos.user === u && Date.now() - ghRepos.at < 10 * 60e3) return;
+  try{
+    const rows = await ghJSON(`https://api.github.com/users/${encodeURIComponent(u)}/repos?sort=pushed&per_page=100&type=owner`);
+    ghRepos = {user: u, at: Date.now(), err: '', list: rows.filter(r => !r.fork && !r.archived)
+      .map(r => ({full: r.full_name, name: r.name, desc: r.description || '', site: r.homepage || '', pushed: r.pushed_at}))};
+  }catch(e){ ghRepos = {...ghRepos, user: u, at: Date.now(), err: e.message}; }
+  store.set('station-gh-repos', ghRepos);
+  renderProjects();
+}
+// 把一个仓库变成项目；已经有了就跳过
+function addRepoProject(full){
+  const r = (ghRepos.list || []).find(x => x.full === full); if(!r) return false;
+  if(projects().some(p => normRepo(p.repo) === full)) return false;
+  projects().unshift({id: uid(), tasks: [], bugs: [], versions: [], name: r.name, status: 'dev', kind: 'dev',
+    progress: 0, repo: full, site: safeUrl(r.site), next: '', link: '', start: todayStr(), note: r.desc});
+  log(`从 GitHub 加入「${r.name}」`, 'var(--yellow)');
+  ghLoad(full, true);
+  return true;
+}
+
 const siteState = {};
 async function checkSite(url){
   if(!safeUrl(url) || siteState[url] === 'checking') return;
@@ -1225,11 +1265,16 @@ function renderProjects(){
   const n = numbers();
   $('projKind').hidden = !every.some(p => p.kind === 'work');
   $('projKind').innerHTML = '<span class="seg-l">类型</span>' + [['all', '全部'], ['dev', '开发'], ['work', '工作']].map(([k, l]) => `<button data-k="${k}" class="${ui.pkind === k ? 'on' : ''}">${l} ${k === 'all' ? every.length : every.filter(p => (p.kind || 'dev') === k).length}</button>`).join('');
-  $('projSub').textContent = all.length ? `${all.length} 个项目，${all.filter(isActive).length} 个正在推进。每个项目记录任务、进度和下一步` : '记录正在做的开发和工作，并写清每个项目的下一步';
+  $('projSub').textContent = all.length ? `${all.length} 个项目 · ${all.filter(isActive).length} 个正在推进` : '';
   // 状态筛选：只显示有项目的状态（当前选中的除外）
   $('projSeg').innerHTML = '<span class="seg-l">状态</span>' + [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
     .filter(([k, , c]) => k === 'all' || c || ui.proj === k)
     .map(([k, v, c]) => `<button data-s="${k}" class="${ui.proj === k ? 'on' : ''}">${v} ${c}</button>`).join('');
+  const have = new Set(every.map(p => normRepo(p.repo)).filter(Boolean));
+  const miss = (ghRepos.list || []).filter(r => !have.has(r.full));
+  $('ghNew').innerHTML = ghRepos.err ? `<span class="sub">GitHub：${esc(ghRepos.err)}</span>`
+    : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个</span>${miss.map(r =>
+        `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>` : '';
   const list = all.filter(p => ui.proj === 'all' || p.status === ui.proj).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   $('projList').innerHTML = list.length ? list.map(p => {
     const s = ST[p.status] || ST.dev, prog = projProg(p);
@@ -1298,7 +1343,7 @@ function renderProjDetail(){
       <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<button type="button" class="note tedit" data-act="p-edit" title="点击修改备注">${esc(p.note)}</button>` : ''}
     </section>
     <div class="dash">
-      <section class="box panel s8"><div class="hd"><h2>任务清单 <span class="tag">${openTasks.length ? openTasks.length + ' 项待做' : t.length ? '全部完成' : ''}</span></h2><span class="sub">点文字直接改 · 支持多行粘贴自动拆条</span></div>
+      <section class="box panel s8"><div class="hd"><h2>任务清单 <span class="tag">${openTasks.length ? openTasks.length + ' 项待做' : t.length ? '全部完成' : ''}</span></h2><span class="sub">点文字直接改</span></div>
         <form class="inl tform" data-form="task"><textarea name="title" class="tadd" data-addtask rows="1" placeholder="添加任务，回车保存（粘贴多行或 1. 2. 3. 自动拆条）" aria-label="添加任务"></textarea><button class="btn primary" type="submit">添加</button></form>
         ${openTasks.length ? openTasks.map(taskRow).join('') : `<div class="empty" style="padding:18px">${t.length ? '待做的都完成了' : '还没有任务，在上面输入或粘贴清单'}</div>`}
         ${doneTasks.length ? `<details class="tdone" ${ui.tdone === p.id ? 'open' : ''}><summary class="grp">已完成 ${doneTasks.length} 项</summary>${doneTasks.map(taskRow).join('')}</details>` : ''}
@@ -1496,7 +1541,7 @@ function renderSkills(){
   $('skCats').innerHTML = ['all'].concat(allCats).map(c => `<button data-c="${esc(c)}" class="${(ui.skcat || 'all') === c ? 'on' : ''}">${c === 'all' ? '全部' : esc(c)}</button>`).join('');
   const shown = all.filter(s => (ui.skcat === 'all' || !ui.skcat || (s.cat || '其他') === ui.skcat) && (!q || [s.name, s.desc, s.remark, s.cat].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const none = `<div class="empty" style="padding:18px 22px">${all.length ? '没有匹配的 skill' : '这里还没有 skill'}</div>`;
+  const none = `<div class="empty" style="padding:18px 22px">${all.length ? '没有匹配的 skill' : `这里还没有 skill<div class="empty-act"><button class="btn primary" data-new="skill">${ICON.plus}添加 skill</button></div>`}</div>`;
   const pins = shown.filter(s => s.star);
   $('skPinBox').hidden = !pins.length;
   $('skPin').innerHTML = `<div class="sk-cat">${pins.map(s => skRow(s, true)).join('')}</div>`;
@@ -1842,7 +1887,22 @@ $('projDetail').addEventListener('submit', e => {
   persist('station-projects'); renderProjDetail();
   if(f.dataset.form === 'bug') document.querySelector('#projDetail form[data-form="bug"] input')?.focus();
 });
-$('ghRefresh').onclick = () => { toast('正在读取 GitHub…'); ghRefreshAll(true); checkAllSites(); };
+$('ghRefresh').onclick = () => { toast('正在读取 GitHub…'); ghRefreshAll(true); ghLoadRepos(true); checkAllSites(); };
+$('ghNew').onclick = e => {
+  const c = e.target.closest('.ghchip');
+  const added = c ? [addRepoProject(c.dataset.repo)].filter(Boolean).length
+    : e.target.closest('[data-ghall]') ? (ghRepos.list || []).filter(r => addRepoProject(r.full)).length : null;
+  if(added === null) return;
+  if(added){ persist('station-projects'); renderAll(); toast(added === 1 ? '已加入项目' : `已加入 ${added} 个项目`); }
+};
+$('ghUserIn').value = settings().ghUser || ghUser();
+$('ghUserSave').onclick = () => {
+  settings().ghUser = $('ghUserIn').value.trim().replace(/^.*github\.com\//i, '').replace(/\/.*$/, '');
+  persist('station-settings');
+  ghRepos = {user: '', at: 0, list: [], err: ''};
+  $('ghUserMsg').textContent = ghUser() ? '正在读取…' : '填上用户名才能读';
+  ghLoadRepos(true).then(() => { $('ghUserMsg').textContent = ghRepos.err || `读到 ${ghRepos.list.length} 个仓库`; });
+};
 
 /* 服务 */
 seg('svcSeg', 'c', v => { ui.svc = v; renderServices(); });
@@ -2095,8 +2155,8 @@ $('acctOut').hidden = !!session; $('acctIn').hidden = !session;
 route();
 renderAll();
 sync().finally(seedAgSkills);
-ghRefreshAll(false); checkAllSites();
-setInterval(() => { if(document.visibilityState === 'visible') ghRefreshAll(false); }, 10 * 60e3);
+ghRefreshAll(false); ghLoadRepos(false); checkAllSites();
+setInterval(() => { if(document.visibilityState === 'visible'){ ghRefreshAll(false); ghLoadRepos(false); } }, 10 * 60e3);
 setInterval(() => { if(document.visibilityState === 'visible' && loggedIn) sync(); }, 60000);
 window.addEventListener('online', sync);
 }
