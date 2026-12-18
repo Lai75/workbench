@@ -735,6 +735,7 @@ details.rv b{font-weight:500;color:var(--muted)}
         <div class="set">
           <p>填上用户名，项目页会列出这个账号下还没加进来的仓库。只读公开仓库，不需要令牌。</p>
           <label>用户名<input id="ghUserIn" placeholder="Lai75" autocomplete="off" spellcheck="false"></label>
+          <label>多久没提交就不列出来（天）<input id="ghDaysIn" type="number" min="0" step="30" inputmode="numeric"><span class="sub">填 0 表示全部列出来</span></label>
           <div class="hstack"><button class="btn" id="ghUserSave">保存并刷新</button><span class="sub" id="ghUserMsg" style="align-self:center"></span></div>
         </div>
       </section>
@@ -1207,6 +1208,7 @@ async function ghRefreshAll(force){
 // 账号下的仓库：用来发现还没加进来的项目
 let ghRepos = store.get('station-gh-repos', {user: '', at: 0, list: [], err: ''});
 const ghUser = () => (settings().ghUser || '').trim() || (normRepo(projects().find(p => p.repo)?.repo || '').split('/')[0] || '');
+const ghDays = () => { const v = settings().ghDays; return v === undefined || v === '' ? 90 : Math.max(0, +v || 0); }; // 0 表示不限
 async function ghLoadRepos(force){
   const u = ghUser(); if(!u) return;
   if(!force && ghRepos.user === u && Date.now() - ghRepos.at < 10 * 60e3) return;
@@ -1271,10 +1273,14 @@ function renderProjects(){
     .filter(([k, , c]) => k === 'all' || c || ui.proj === k)
     .map(([k, v, c]) => `<button data-s="${k}" class="${ui.proj === k ? 'on' : ''}">${v} ${c}</button>`).join('');
   const have = new Set(every.map(p => normRepo(p.repo)).filter(Boolean));
-  const miss = (ghRepos.list || []).filter(r => !have.has(r.full));
+  const all1 = (ghRepos.list || []).filter(r => !have.has(r.full));
+  const cut = ghDays() ? Date.now() - ghDays() * 864e5 : 0;
+  const miss = all1.filter(r => !cut || Date.parse(r.pushed) >= cut), hidden = all1.length - miss.length;
+  const oldNote = hidden ? `，另有 ${hidden} 个超过 ${ghDays()} 天没动的没列出来` : '';
   $('ghNew').innerHTML = ghRepos.err ? `<span class="sub">GitHub：${esc(ghRepos.err)}</span>`
-    : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个</span>${miss.map(r =>
-        `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>` : '';
+    : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个${oldNote}</span>${miss.map(r =>
+        `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>`
+    : hidden ? `<span class="sub">没有新仓库${oldNote}</span>` : '';
   const list = all.filter(p => ui.proj === 'all' || p.status === ui.proj).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   $('projList').innerHTML = list.length ? list.map(p => {
     const s = ST[p.status] || ST.dev, prog = projProg(p);
@@ -1891,13 +1897,15 @@ $('ghRefresh').onclick = () => { toast('正在读取 GitHub…'); ghRefreshAll(t
 $('ghNew').onclick = e => {
   const c = e.target.closest('.ghchip');
   const added = c ? [addRepoProject(c.dataset.repo)].filter(Boolean).length
-    : e.target.closest('[data-ghall]') ? (ghRepos.list || []).filter(r => addRepoProject(r.full)).length : null;
+    : e.target.closest('[data-ghall]') ? [...$('ghNew').querySelectorAll('.ghchip[data-repo]')].filter(b => addRepoProject(b.dataset.repo)).length : null;
   if(added === null) return;
   if(added){ persist('station-projects'); renderAll(); toast(added === 1 ? '已加入项目' : `已加入 ${added} 个项目`); }
 };
 $('ghUserIn').value = settings().ghUser || ghUser();
+$('ghDaysIn').value = ghDays();
 $('ghUserSave').onclick = () => {
   settings().ghUser = $('ghUserIn').value.trim().replace(/^.*github\.com\//i, '').replace(/\/.*$/, '');
+  settings().ghDays = Math.max(0, Math.round(+$('ghDaysIn').value) || 0);
   persist('station-settings');
   ghRepos = {user: '', at: 0, list: [], err: ''};
   $('ghUserMsg').textContent = ghUser() ? '正在读取…' : '填上用户名才能读';
