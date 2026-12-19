@@ -38,6 +38,7 @@
      stages: [
        {id: 's1', title: '学好前端基础', due: m(-1), steps: [
          {id: 'x1', title: '把 CSS Grid 弄懂', done: true, doneAt: d(-40)},
+         {id: 'x0', title: '搞清楚自己到底想做个什么东西', done: true, doneAt: d(-364)},
          {id: 'x2', title: '写一个不用框架的单页应用', done: true, doneAt: d(-20)},
          {id: 'x3', title: '搞清楚 localStorage 和 IndexedDB 的差别', done: true, doneAt: d(-6)}]},
        {id: 's2', title: '上线第一个版本并拿到 100 个用户', due: m(6), steps: [
@@ -56,6 +57,8 @@
   rv[wk(-1)] = {good: '把 Supabase 登录接通了，顺手修了两个 bug', problem: '周三周四都在改样式，没推进论文', score: 4, next: ['x5', 'x9'], at: Date.now() - 864e5 * 7};
   rv[wk(-2)] = {good: '论文实验跑完了', problem: '晚上效率太低', score: 3, next: ['x8'], at: Date.now() - 864e5 * 14};
   rv[wk(-4)] = {good: '学完了 CSS Grid', problem: '', score: 5, next: [], at: Date.now() - 864e5 * 28};
+  // 去年这时候：给「回头看」那一栏喂点东西
+  rv[wk(-52)] = {good: '把第一版原型搭起来了，虽然很丑', problem: '想做的太多，一周换了三个方向', score: 3, next: [], at: Date.now() - 864e5 * 364};
   set('station-reviews', rv);
 
   set('station-services', [

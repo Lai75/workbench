@@ -6,6 +6,11 @@
 <meta name="theme-color" content="#f1f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#131b18" media="(prefers-color-scheme: dark)">
 <title>我的工作台</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="工作台">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -480,6 +485,21 @@ details.rv summary{cursor:pointer;display:flex;justify-content:space-between;gap
 details.rv p{margin:6px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 details.rv b{font-weight:500;color:var(--muted)}
 
+/* 快速捕捉 */
+.cmd{border:0;padding:0;background:none;width:min(520px,calc(100vw - 24px));margin:12vh auto auto;max-height:none}
+.cmd:not([open]){display:none}
+.cmd::backdrop{background:rgba(9,11,10,.42)}
+.cmd input{font-size:16px;min-height:52px;border:1px solid var(--line2);border-bottom:0;border-radius:var(--r-lg) var(--r-lg) 0 0;padding:0 18px;background:var(--card)}
+.cmd input:focus{border-color:var(--line2);box-shadow:none}
+#cmdList{background:var(--card);border:1px solid var(--line2);border-radius:0 0 var(--r-lg) var(--r-lg);box-shadow:var(--sh-3);max-height:min(52vh,420px);overflow:auto;overscroll-behavior:contain}
+.cmd-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 18px;font-size:15px;border-top:1px solid var(--line);min-height:46px}
+.cmd-row:first-child{border-top:0}
+.cmd-row.on{background:var(--soft)}
+.cmd-row .w{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmd-row .h{font-size:12px;color:var(--faint);flex:none}
+.cmd-row b{font-weight:600}
+.cmd .none{padding:16px 18px;font-size:14px;color:var(--muted)}
+
 /* 响应式 */
 @media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.s8{grid-column:span 12}.s4{grid-column:span 6}#p-overview .s4{grid-column:span 12}}
 @media(max-width:900px){
@@ -552,6 +572,10 @@ details.rv b{font-weight:500;color:var(--muted)}
         <a class="foot2" id="sideSync" href="#prefs"></a>
   </nav>
   <div class="morepanel" id="morePanel" hidden></div>
+  <dialog id="cmd" class="cmd" aria-label="快速捕捉">
+    <input id="cmdQ" type="text" autocomplete="off" placeholder="记点什么，或者跳到某一页">
+    <div id="cmdList" role="listbox"></div>
+  </dialog>
 
   <main id="main" tabindex="-1">
     <!-- 总览 -->
@@ -703,9 +727,14 @@ details.rv b{font-weight:500;color:var(--muted)}
         </form>
       </section>
       <section class="box panel">
-        <div class="hd"><h2>最近 12 周</h2></div>
+        <div class="hd"><h2>最近 12 周</h2>
+          <input class="search" id="rvSearch" type="search" placeholder="搜索回顾" aria-label="搜索回顾" autocomplete="off" spellcheck="false"></div>
         <div class="spark" id="rvSpark"></div>
         <div id="rvHist"></div>
+      </section>
+      <section class="box panel" id="rvAgoBox" hidden>
+        <div class="hd"><h2>去年这时候 <span class="tag" id="rvAgoWhen"></span></h2></div>
+        <div id="rvAgo"></div>
       </section>
     </section>
 
@@ -1690,11 +1719,28 @@ function renderReview(){
   const last = Array.from({length: 12}, (_, i) => weekKey(weekStart(i - 11)));
   $('rvSpark').innerHTML = last.map(k => { const s = reviews()[k]?.score || 0;
     return `<div title="${k}${s ? ' · ' + s + ' 分' : ' · 未打分'}"><i class="${s ? '' : 'zero'}" style="height:${s * 20}%"></i>${+k.split('-W')[1]}</div>`; }).join('');
-  const hist = Object.entries(reviews()).sort((a, b) => b[0].localeCompare(a[0]));
+  const rq = (ui.rq || '').toLowerCase();
+  const hitRv = ([k, r]) => !rq || [k, r.good, r.problem, ...(r.next || [])].some(x => String(x ?? '').toLowerCase().includes(rq));
+  const hist = Object.entries(reviews()).sort((a, b) => b[0].localeCompare(a[0])).filter(hitRv);
   $('rvHist').innerHTML = hist.length ? hist.map(([k, r]) => `<details class="rv"><summary><span>第 ${+k.split('-W')[1]} 周 <span class="meta" style="display:inline">${k.slice(0, 4)} 年</span></span><span class="num">${r.score ? r.score + ' 分' : ''}</span></summary>
       ${r.good ? `<p><b>做得好的：</b>${esc(r.good)}</p>` : ''}${r.problem ? `<p><b>遇到的问题：</b>${esc(r.problem)}</p>` : ''}${r.next?.length ? `<p><b>下周重点：</b>${r.next.map(esc).join('、')}</p>` : ''}
       <div style="margin-top:8px"><button type="button" class="btn" data-rw-edit="${esc(k)}">修改这周回顾</button></div></details>`).join('')
-    : '<div class="empty">写下第一篇回顾后，这里会列出历史记录</div>';
+    : `<div class="empty">${rq ? '没有回顾提到这个词' : '写下第一篇回顾后，这里会列出历史记录'}</div>`;
+
+  // 去年这时候：写过的回顾，和那一周做完的小步骤。两样都没有就不占地方
+  const ak = wkOf(-52), ar = reviews()[ak], [a0, a1] = weekRange(-52);
+  const aSteps = allSteps().filter(({st}) => st.done && st.doneAt && st.doneAt >= a0 && st.doneAt <= a1);
+  $('rvAgoBox').hidden = !ar && !aSteps.length;
+  if(!$('rvAgoBox').hidden){
+    $('rvAgoWhen').textContent = `${ak.slice(0, 4)} 年第 ${+ak.split('-W')[1]} 周 · ${a0.slice(5)} 到 ${a1.slice(5)}`;
+    $('rvAgo').innerHTML =
+      (ar ? `<div class="ver">${ar.score ? `<p class="sub">当时打了 ${ar.score} 分</p>` : ''}
+        ${ar.good ? `<p><b>做得好的：</b>${esc(ar.good)}</p>` : ''}
+        ${ar.problem ? `<p><b>遇到的问题：</b>${esc(ar.problem)}</p>` : ''}</div>` : '')
+      + (aSteps.length
+          ? `<div class="ver"><p class="sub">那一周做完了 ${aSteps.length} 步</p>${aSteps.map(x => `<p>${esc(x.st.title)} <span class="sub">${esc(x.g.title)}</span></p>`).join('')}</div>`
+          : `<div class="ver"><p class="sub">那一周没有做完的小步骤</p></div>`);
+  }
 }
 
 function renderSide(){
@@ -1943,6 +1989,7 @@ $('svcList').addEventListener('click', e => {
 /* 笔记 */
 seg('noteTags', 't', v => { ui.ntag = v; renderNotes(); });
 $('noteSearch').addEventListener('input', e => { ui.nq = e.target.value.trim(); renderNotes(); });
+$('rvSearch').addEventListener('input', e => { ui.rq = e.target.value.trim(); renderReview(); });
 $('noteList').addEventListener('toggle', e => { const d = e.target.closest?.('details'); if(d && d.open) ui.nopen = d.dataset.nid; }, true);
 $('noteList').addEventListener('click', async e => {
   const cp = e.target.closest('[data-copy]');
@@ -2185,7 +2232,64 @@ ghRefreshAll(false); ghLoadRepos(false); checkAllSites();
 setInterval(() => { if(document.visibilityState === 'visible'){ ghRefreshAll(false); ghLoadRepos(false); } }, 10 * 60e3);
 setInterval(() => { if(document.visibilityState === 'visible' && loggedIn) sync(); }, 60000);
 window.addEventListener('online', sync);
+
+/* ---------- 快速捕捉：Cmd+K 记一笔，或者跳到某一页 ---------- */
+// 页面清单直接从侧栏读，加了新页面不用再改这里
+const cmdPages = () => [...document.querySelectorAll('#side a[data-p]')].map(a => {
+  const c = a.cloneNode(true); c.querySelector('.cnt')?.remove(); c.querySelector('svg')?.remove();
+  return {p: a.dataset.p, label: c.textContent.trim()};
+});
+let cmdItems = [], cmdAt = 0;
+
+function cmdBuild(q){
+  const t = q.trim(), low = t.toLowerCase(), out = [];
+  // 有输入就先给「记下来」，这是打开它最常见的理由
+  if(t) out.push({w: `记成灵感：<b>${esc(t)}</b>`, h: '回车', run: () => { if(addIdea(t)) location.hash = 'ideas'; }});
+  const hit = x => x.label.toLowerCase().includes(low);
+  cmdPages().filter(x => !t || hit(x)).forEach(x => out.push({w: esc(x.label), h: '页面', run: () => location.hash = x.p}));
+  if(t){
+    projects().filter(x => x.name.toLowerCase().includes(low)).slice(0, 5)
+      .forEach(x => out.push({w: esc(x.name), h: '项目', run: () => location.hash = 'proj-' + x.id}));
+    goals().filter(x => x.title.toLowerCase().includes(low)).slice(0, 5)
+      .forEach(x => out.push({w: esc(x.title), h: '目标', run: () => location.hash = 'goals'}));
+  }
+  return out;
 }
+function cmdRender(){
+  $('cmdList').innerHTML = cmdItems.length
+    ? cmdItems.map((x, i) => `<button type="button" class="cmd-row ${i === cmdAt ? 'on' : ''}" data-i="${i}" role="option" aria-selected="${i === cmdAt}"><span class="w">${x.w}</span><span class="h">${x.h}</span></button>`).join('')
+    : '<div class="none">没有匹配的页面。想记下来的话，这行字就是内容</div>';
+  $('cmdList').querySelector('.cmd-row.on')?.scrollIntoView({block: 'nearest'});
+}
+function cmdSync(){ cmdItems = cmdBuild($('cmdQ').value); cmdAt = 0; cmdRender(); }
+function cmdOpen(){ if($('cmd').open) return; $('cmdQ').value = ''; cmdSync(); $('cmd').showModal(); $('cmdQ').focus(); }
+function cmdRun(i){ const x = cmdItems[i]; if(!x) return; $('cmd').close(); x.run(); }
+
+$('cmdQ').addEventListener('input', cmdSync);
+$('cmdList').addEventListener('click', e => { const b = e.target.closest('.cmd-row'); if(b) cmdRun(+b.dataset.i); });
+$('cmd').addEventListener('keydown', e => {
+  if(e.isComposing) return;                       // 中文还在拼，别抢回车
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    if(cmdItems.length) cmdAt = (cmdAt + (e.key === 'ArrowDown' ? 1 : -1) + cmdItems.length) % cmdItems.length;
+    cmdRender();
+  }
+  if(e.key === 'Enter'){ e.preventDefault(); cmdRun(cmdAt); }
+});
+addEventListener('keydown', e => {
+  if(e.isComposing || $('cmd').open) return;
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable;
+  if((e.key === 'k' || e.key === 'K') && (e.metaKey || e.ctrlKey)){ e.preventDefault(); cmdOpen(); }
+  else if(e.key === '/' && !typing){ e.preventDefault(); cmdOpen(); }
+});
+
+/* ---------- 装到桌面、断网可用 ---------- */
+// file:// 下没有 service worker，本地直接开文件时跳过，不报错
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+}
+
 </script>
 </body>
 </html>
