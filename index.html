@@ -444,6 +444,8 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .step{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 14px;border-top:1px solid var(--line);background:var(--card);font-size:15px;min-height:42px}
 .step .t{flex:1;min-width:0;overflow-wrap:anywhere}
 .step.done .t{color:var(--faint);text-decoration:line-through}
+.stuck{font-size:12px;border-radius:var(--r-xs);padding:1px 7px;white-space:nowrap;background:var(--tint-amber);color:var(--amber-ink);flex:none}
+.banner.warn{background:var(--tint-amber);color:var(--amber-ink)}.banner.warn a{color:var(--amber-ink)}
 .wk{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:4px 8px;min-height:24px;color:var(--faint);white-space:nowrap}
 .wk:hover{color:var(--ink)}.wk.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
 .addstep{padding:6px 14px 10px;border-top:1px solid var(--line)}
@@ -1008,12 +1010,24 @@ document.addEventListener('click', e => {
   if(b.dataset.act === 'td-toggle'){ saveTask(t.id, {completed: !t.completed}); if(t.completed) toast('完成了 · 已同步到黎记', () => saveTask(t.id, {completed: false})); }
   if(b.dataset.act === 'td-edit') openTodo(t);
 });
+// week 只存「当前属于哪一周」，换周就被覆盖，所以挪动次数要单独记。
+// 三处写 week 的地方（本周按钮、编辑弹层、回顾里挑下周重点）都走这里。
+function setWeek(st, w){
+  if(!st.first && st.week) st.first = st.week;   // 本次改动之前的老数据，把当前这周当起点
+  if(w && st.week !== w){ if(st.week || st.first) st.carry = (st.carry || 0) + 1; else st.first = w; }
+  st.week = w;
+}
+// 被挑进本周第几次。没挑过是 0。
+const weekTimes = st => st.first ? (st.carry || 0) + 1 : 0;
+const isStuck = st => !st.done && weekTimes(st) >= 3;
+const stuckTag = st => isStuck(st) ? `<span class="stuck" title="第 ${weekTimes(st)} 次挑进本周还没做完">第 ${weekTimes(st)} 周</span>` : '';
+
 function stepRow({g, s, st}, opts = {}){
   const wk = wkOf(0);
   return `<div class="step ${st.done ? 'done' : ''}" data-g="${esc(g.id)}" data-s="${esc(s.id)}" data-st="${esc(st.id)}">
     <button class="chk ${st.done ? 'on' : ''}" data-act="st-toggle" aria-label="${st.done ? '标为未完成' : '标为完成'}">${st.done ? ICON.tick : ''}</button>
     <span class="t"><button type="button" class="tedit" data-act="st-edit" title="点击修改">${esc(st.title)}</button>${opts.full ? '' : `<span class="meta" style="display:inline;margin-left:8px">${esc(g.title)} · ${esc(s.title)}</span>`}</span>
-    ${opts.full ? `<button class="wk ${st.week === wk ? 'on' : ''}" data-act="st-week" title="标为本周要推进">本周</button>
+    ${opts.full ? `${stuckTag(st)}<button class="wk ${st.week === wk ? 'on' : ''}" data-act="st-week" title="标为本周要推进">本周</button>
       <div class="acts"><button data-act="st-edit" aria-label="编辑">${ICON.edit}</button><button data-act="st-del" aria-label="删除">${ICON.del}</button></div>` : ''}</div>`;
 }
 const loginNotice ='<div class="notice"><span>登录黎记账号后，这里会显示你的待办。</span><a class="btn" href="#prefs">去登录</a></div>';
@@ -1046,7 +1060,10 @@ function renderOverview(){
   const nextStep = focus.find(x => !x.st.done);
   let nextAction;
   if(nextStep){
-    nextAction = {title: `下一步：${nextStep.st.title}`, copy: `本周计划 ${fd}/${focus.length} · ${nextStep.g.title} · ${nextStep.s.title}`, href: '#goals', label: '打开本周计划'};
+    const w = weekTimes(nextStep.st);
+    nextAction = {title: `下一步：${nextStep.st.title}`,
+      copy: isStuck(nextStep.st) ? `挑进本周第 ${w} 次了还没做完 · 要么今天做掉，要么拆小` : `本周计划 ${fd}/${focus.length} · ${nextStep.g.title} · ${nextStep.s.title}`,
+      href: '#goals', label: '打开本周计划'};
   }else if(focus.length && fd === focus.length){
     nextAction = {title: '本周重点都完成了', copy: '花几分钟回顾一下进展，再决定下周要推进什么。', href: '#review', label: '写本周回顾'};
   }else if(goals().length){
@@ -1065,8 +1082,12 @@ function renderOverview(){
   else { $('ovActionSec').href = '#ideas'; $('ovActionSec').textContent = '先记下一个想法'; }
   $('ovActionBtn').href = nextAction.href;
   $('ovActionBtn').textContent = nextAction.label;
+  // 下一步那条上面已经说过了，这里只报别的，免得重复
+  const stuck = focus.filter(x => x !== nextStep && isStuck(x.st)).sort((a, b) => weekTimes(b.st) - weekTimes(a.st))[0];
+  const stuckBanner = stuck
+    ? `<div class="banner warn"><span>「${esc(stuck.st.title)}」挑进本周第 ${weekTimes(stuck.st)} 次了，还是没做完</span><a href="#goals">拆小或者删掉 →</a></div>` : '';
   $('ovBanner').innerHTML = !reviews()[wk] && (dow === 0 || dow >= 5) ? `<div class="banner"><span>这周快结束了，花几分钟写个回顾吧</span><a href="#review">写本周回顾 →</a></div>`
-    : dow === 1 && !reviews()[wkOf(-1)] && goals().length ? `<div class="banner"><span>上周的回顾还没写</span><a href="#review" data-rw="-1">补写上周回顾 →</a></div>` : '';
+    : dow === 1 && !reviews()[wkOf(-1)] && goals().length ? `<div class="banner"><span>上周的回顾还没写</span><a href="#review" data-rw="-1">补写上周回顾 →</a></div>` : stuckBanner;
 
   // 关键数字
   const kpis = [
@@ -1662,7 +1683,7 @@ function renderReview(){
     $('rvGood').value = rv?.good || ''; $('rvProblem').value = rv?.problem || ''; ui.score = rv?.score || 0;
     const open = allSteps().filter(x => !x.st.done);
     $('rvNextLabel').textContent = `下周重点（第 ${+nk.split('-W')[1]} 周）：从目标里挑几个小步骤`;
-    $('rvPick').innerHTML = open.length ? open.map(x => `<label><input type="checkbox" value="${esc(x.st.id)}" ${x.st.week === nk ? 'checked' : ''}>${esc(x.st.title)}<small>${esc(x.g.title)}</small></label>`).join('')
+    $('rvPick').innerHTML = open.length ? open.map(x => `<label><input type="checkbox" value="${esc(x.st.id)}" ${x.st.week === nk ? 'checked' : ''}>${esc(x.st.title)}${stuckTag(x.st)}<small>${esc(x.g.title)}</small></label>`).join('')
       : `<div class="none" style="padding:8px;color:var(--faint);font-size:14px">${goals().length ? '所有小步骤都完成了' : '先到“目标”页设定目标和小步骤'}</div>`;
   }
   $('rvScore').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${ui.score === n ? 'on' : ''}">${n}</button>`).join('');
@@ -2112,11 +2133,11 @@ document.addEventListener('click', e => {
     if(st.done) log(`完成了「${st.title}」· ${g.title}`, 'var(--acc)');
     persist('station-goals'); if(st.done) toast('又近了一步 · ' + goalStats(g).pct + '%');
   }
-  if(act === 'st-week'){ const wk = wkOf(0); st.week = st.week === wk ? undefined : wk; persist('station-goals'); toast(st.week ? '已加入本周要推进' : '已移出本周'); }
+  if(act === 'st-week'){ const wk = wkOf(0); setWeek(st, st.week === wk ? undefined : wk); persist('station-goals'); toast(st.week ? '已加入本周要推进' : '已移出本周'); }
   if(act === 'st-edit'){ const wk = wkOf(0); openForm('编辑小步骤', [
     {k: 'title', label: '小步骤', value: st.title, req: true},
     {k: 'week', label: '本周计划', type: 'select', value: st.week === wk ? 'yes' : 'no', opts: [['no', '不在本周'], ['yes', '加入本周要推进']]}], v => {
-    if(!v.title) return false; st.title = v.title; st.week = v.week === 'yes' ? wk : (st.week === wk ? undefined : st.week); persist('station-goals'); }); }
+    if(!v.title) return false; st.title = v.title; setWeek(st, v.week === 'yes' ? wk : (st.week === wk ? undefined : st.week)); persist('station-goals'); }); }
   if(act === 'st-del'){ const i = s.steps.indexOf(st); s.steps.splice(i, 1); persist('station-goals');
     toast('已删除小步骤', () => { s.steps.splice(i, 0, st); persist('station-goals'); }); }
 });
@@ -2145,8 +2166,8 @@ $('rvForm').addEventListener('submit', e => {
   const picked = new Set([...$('rvPick').querySelectorAll('input:checked')].map(i => i.value));
   const next = [];
   allSteps().forEach(({st}) => {
-    if(picked.has(st.id)){ st.week = nk; next.push(st.title); }
-    else if(st.week === nk) st.week = undefined;
+    if(picked.has(st.id)){ setWeek(st, nk); next.push(st.title); }
+    else if(st.week === nk) setWeek(st, undefined);
   });
   const isNew = !reviews()[key];
   reviews()[key] = {good: $('rvGood').value.trim(), problem: $('rvProblem').value.trim(), score: ui.score, next, at: Date.now()};

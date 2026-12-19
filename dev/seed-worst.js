@@ -64,7 +64,9 @@
          steps: Array.from({length: 32}, (_, i) => ({id:'wx'+i, title: i % 5 === 0
             ? '搞清楚 localStorage、sessionStorage、IndexedDB、Cache Storage 和 Cookie 这五个东西各自适合存什么'
             : '小步骤 ' + (i+1), done: i % 3 === 0, doneAt: i % 3 === 0 ? d(-i) : undefined,
-            week: i % 7 === 0 ? wk(0) : undefined}))},
+            week: i % 7 === 0 ? wk(0) : undefined,
+            // 超长标题 + 两位数挪动次数，看徽章在 390px 下会不会把行顶破
+            first: i % 7 === 0 ? wk(-12) : undefined, carry: i % 7 === 0 ? 11 : undefined}))},
         {id:'ws2', title:'空阶段', due:'', steps: []}
       ]},
     {id:'wg2', title:'没有阶段的目标', start: d(0), deadline: m(0), stages: []},  // 开始=截止同月
