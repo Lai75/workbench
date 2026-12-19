@@ -61,13 +61,10 @@
   --rail-panel:#1a1d1e;
   --rail-panel-line:#2b2f30;
 
-  /* 行动条：安静的卡片，不再是深色大板 */
-  --slab:var(--card);
-  --slab-ink:var(--ink);
-  --slab-sub:var(--muted);
-  --lime:light-dark(#15181a,#ecefed);
-  --lime-hover:light-dark(#000,#fff);
-  --lime-ink:light-dark(#fff,#15181a);
+  /* 强调按钮：首页行动条上那一个，用墨色而不是绿色 */
+  --strong:light-dark(#15181a,#ecefed);
+  --strong-hover:light-dark(#000,#fff);
+  --strong-ink:light-dark(#fff,#15181a);
 
   /* 主按钮 */
   --brand:light-dark(#0f6b4f,#2a7f61);
@@ -289,8 +286,8 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .action-copy h2{margin:0;font-size:21px;font-weight:700;line-height:1.35;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .action-copy p{margin:7px 0 0;color:var(--muted);font-size:14px;line-height:1.6}
 .action-buttons{display:flex;align-items:center;gap:18px;flex-wrap:wrap;flex:none}
-.action-buttons .btn.primary{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
-.action-buttons .btn.primary:hover{background:var(--lime-hover);border-color:var(--lime-hover)}
+.action-buttons .btn.primary{background:var(--strong);border-color:var(--strong);color:var(--strong-ink)}
+.action-buttons .btn.primary:hover{background:var(--strong-hover);border-color:var(--strong-hover)}
 .action-secondary{font-size:14px;font-weight:500;color:var(--muted);text-decoration:underline;text-underline-offset:4px}
 .action-secondary:hover{color:var(--ink)}
 .home-grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:"today projects" "progress goals";align-items:start}
