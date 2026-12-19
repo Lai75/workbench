@@ -42,14 +42,14 @@
          {id: 'x3', title: '搞清楚 localStorage 和 IndexedDB 的差别', done: true, doneAt: d(-6)}]},
        {id: 's2', title: '上线第一个版本并拿到 100 个用户', due: m(6), steps: [
          {id: 'x4', title: '接入 Supabase 登录', done: true, doneAt: d(-3)},
-         {id: 'x5', title: '写一篇小红书介绍', done: false, week: wk(0)},
-         {id: 'x6', title: '找 10 个朋友试用', done: false, week: wk(0)},
+         {id: 'x5', title: '写一篇小红书介绍', done: false, week: wk(0), first: wk(-4), carry: 3},
+         {id: 'x6', title: '找 10 个朋友试用', done: false, week: wk(0), first: wk(-3), carry: 2},
          {id: 'x7', title: '把反馈整理成下一版计划', done: false}]}
      ]},
     {id: 'g2', title: '毕业前把论文写完', start: d(-90), deadline: m(3),
      stages: [{id: 's3', title: '实验与数据', due: m(1), steps: [
        {id: 'x8', title: '跑完三组对比实验', done: true, doneAt: d(-8)},
-       {id: 'x9', title: '写实验分析', done: false, week: wk(0)}]}]}
+       {id: 'x9', title: '写实验分析', done: false, week: wk(0), first: wk(-1), carry: 1}]}]}
   ]);
 
   const rv = {};
