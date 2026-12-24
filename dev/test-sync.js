@@ -1,0 +1,79 @@
+// 同步自检：从 index.html 抠出真的同步代码，模拟几台设备共用一个假云端。跑：node dev/test-sync.js
+const fs = require('fs'), vm = require('vm'), assert = require('assert');
+const src = fs.readFileSync(__dirname + '/../index.html', 'utf8').replace(/\r\n/g, '\n');
+const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, '找不到 ' + a); return src.slice(i, j); };
+let clock = Date.parse('2026-12-25T02:00:00Z');
+class FakeDate extends Date { constructor(...a){ a.length ? super(...a) : super(clock); } static now(){ return clock; } }
+const wait = () => new Promise(r => setTimeout(r, 25));
+const reorder = v => JSON.parse(JSON.stringify(v), (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+const row = (value, at = clock) => ({value, updated_at: new Date(at).toISOString()});
+
+function device(cloud, seed = {}, session = {}){
+  const ls = new Map(Object.entries(seed).map(([k, v]) => [k, JSON.stringify(v)])), d = {online: true, pushes: 0, renders: 0};
+  const ctx = vm.createContext({Date: FakeDate, d, session, window: {addEventListener(){}},
+    store: {get: (k, f) => ls.has(k) ? JSON.parse(ls.get(k)) : f, set: (k, v) => ls.set(k, JSON.stringify(v))},
+    sbRest: async (p, o) => {
+      await new Promise(r => setTimeout(r, 1));
+      if(!d.online) throw d.err = vm.runInContext('new TypeError("offline")', ctx);
+      if(o){ d.pushes++; for(const r of JSON.parse(o.body)) cloud[r.key] = reorder(r); return null; }
+      return JSON.parse(JSON.stringify(Object.entries(cloud).map(([key, r]) => ({...r, key}))));
+    }});
+  vm.runInContext(`const uid = () => Math.random().toString(36).slice(2); const todayStr = () => new Date().toISOString().slice(0, 10);
+    const ensureSession = async () => session; let loggedIn = false; const setLogin = on => { loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
+    const renderAll = () => { d.renders++; skills(); }; let tasks = [];
+    ${cut("const KEYS = ['station", '// 项目进度')} let meta = store.get('station-sync-meta', {});
+    ${cut('/* 同步-开始', '/* 同步-结束 */')}
+    ${cut('const SKILLS = {', 'const TOOLS =')} ${cut('const skTools =', '\n')}
+    ${cut('const AG_BUILTIN = [', 'const STAR =')}`, ctx);
+  d.run = c => vm.runInContext(c, ctx); d.get = c => JSON.parse(d.run(`JSON.stringify(${c})`) ?? 'null');
+  d.open = async () => { d.run('renderAll(); sync().finally(seedAgSkills)'); await wait(); };
+  d.do = async c => { clock += 1000; d.run(c); await wait(); };
+  d.sync = async () => { clock += 1000; await d.run('sync()'); await wait(); };
+  return d;
+}
+
+(async () => {
+  const mine = {'station-skills': row([{id: 's1', name: 'grill-me', desc: '我改过的说明', cat: '我的', mode: 'manual', tools: ['claude'], star: true}, {id: 's2', name: '自己写的', desc: '', tools: ['claude']}]),
+    'station-settings': row({budget: 500, ghUser: 'me', agSeeded: true}), 'station-projects': row([{id: 'p1', name: '黎记', tasks: []}, {id: 'p2', name: '工作台', tasks: []}])};
+  const copy = o => JSON.parse(JSON.stringify(o));
+  { // 新设备：没登录先打开、甚至点过几下，之后才登录，云端清单和设置都不能变
+    const cloud = copy(mine); clock += 60000;
+    const n = device(cloud, {}, null); await n.open(); assert.ok(n.get('skills()').length > 50); assert.equal(n.get('settings().agSeeded'), true);
+    await n.do("notes().unshift({id: 'n1', title: '登录前记的'}); persist('station-notes')");
+    n.run('session = {}'); await n.sync();
+    assert.deepEqual(cloud['station-skills'].value.map(s => s.name), ['grill-me', '自己写的'], '默认清单盖掉了云端');
+    assert.equal(cloud['station-skills'].value[0].desc, '我改过的说明'); assert.deepEqual(cloud['station-settings'].value, mine['station-settings'].value);
+    assert.equal(cloud['station-notes'].value[0].id, 'n1', '登录前记的笔记要传上去'); assert.equal(n.get('projects()').length, 2);
+    // 登录着、但第一次没连上
+    const c2 = copy(mine), m = device(c2); m.online = false; await m.open(); assert.match(m.status, /暂存/); m.online = true; await m.sync();
+    assert.deepEqual(c2['station-skills'].value, mine['station-skills'].value); assert.equal(m.get('settings().budget'), 500);
+    // 全新账号照样会补 Antigravity 清单
+    const c3 = {}, f = device(c3); await f.open(); assert.ok(c3['station-skills'].value.some(s => s.tools[0] === 'antigravity')); assert.equal(c3['station-settings'].value.agSeeded, true);
+  }
+  { // 两台轮流改、断网改、删除、撤销
+    const cloud = copy(mine), a = device(cloud), b = device(cloud); await a.open(); await b.open();
+    await a.do("projects()[0].next = '写测试'; persist('station-projects')");
+    await b.do("projects()[1].next = '改样式'; persist('station-projects')");
+    assert.deepEqual(cloud['station-projects'].value.map(p => p.next), ['写测试', '改样式'], '后改的冲掉了先改的');
+    a.online = false; await a.do("projects().unshift({id: 'p3', name: '新', tasks: []}); persist('station-projects')"); await a.do("projects().splice(2, 1); persist('station-projects')");
+    await b.do("settings().budget = 900; persist('station-settings')"); await b.do("projects().unshift({id: 'p4', name: '另一个', tasks: []}); persist('station-projects')");
+    a.online = true; await a.sync(); await b.sync(); await a.sync();
+    for(const d of [a, b]){ assert.deepEqual(d.get('projects().map(p => p.id)').sort(), ['p1', 'p3', 'p4']); assert.equal(d.get('settings().budget'), 900); }
+    await b.do("projects().push({id: 'p2', name: '工作台', tasks: []}); persist('station-projects')"); await a.sync(); assert.equal(a.get('projects()').length, 4, '撤销删除要同步');
+    const n = a.pushes + b.pushes, r = a.renders; await a.sync(); await b.sync(); await a.sync();
+    assert.equal(a.pushes + b.pushes, n, '没有改动却在重复上传'); assert.equal(a.renders, r, '没有变化却在重画');
+    // 编辑框开着时云端更新了同一条，保存仍然有效；同步途中改的也不能丢
+    a.run('var held = projects().find(p => p.id === "p1")'); await b.do("projects().find(p => p.id === 'p1').site = 'x'; persist('station-projects')"); await a.sync();
+    a.run('sync()'); await a.do("held.name = '黎记 2'; persist('station-projects')"); await b.sync();
+    assert.deepEqual(b.get("(({name, site}) => ({name, site}))(projects().find(p => p.id === 'p1'))"), {name: '黎记 2', site: 'x'});
+    await a.do("skills().splice(0, 1); persist('station-skills')"); await b.sync(); assert.equal(b.get('skills()').length, 1);
+  }
+  { // 从旧版升级：没传上去的改动保留；早就在别处删掉的不复活
+    const at = {'station-projects': clock + 5000}, seed = {'station-projects': [{id: 'p1', name: '离线改过'}, {id: 'p2', name: '工作台'}, {id: 'p9', name: '离线加的'}]};
+    const c = copy(mine); Object.values(c).forEach(r => r.updated_at = new Date(clock).toISOString()); clock += 9000;
+    const a = device(c, {...seed, 'station-sync-meta': at}); await a.open(); assert.deepEqual(c['station-projects'].value.map(p => p.name), ['离线改过', '工作台', '离线加的']);
+    const c2 = copy(mine); c2['station-projects'] = row([{id: 'p1', name: '黎记'}]);
+    const b = device(c2, {...seed, 'station-skills': mine['station-skills'].value, 'station-sync-meta': {'station-projects': 1}}); await b.open(); assert.deepEqual(b.get('projects().map(p => p.name)'), ['黎记']);
+  }
+  console.log('工作台同步自检全部通过');
+})().catch(e => { console.error(e); process.exit(1); });

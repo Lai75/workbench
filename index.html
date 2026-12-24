@@ -899,37 +899,124 @@ let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
 
 function log(text, color){ feed.unshift({text, color, at: Date.now()}); feed = feed.slice(0, 20); store.set('station-feed', feed); }
+/* 同步-开始（dev/test-sync.js 会抠这一段出来跑）
+   每一条记录（一个项目、一条笔记、一个设置项…）各自记最后改动的时间，同步时逐条比，新的赢，
+   所以两台设备各改各的都留得住。时间另外放在 station-stamps：正数 = 改动，负数 = 删除。
+   没有时间的（旧数据、初始清单）一律让云端赢，新设备就盖不掉云端。
+   ponytail: 同一条记录两边都改了，还是后改的那边赢；真碰到再细分到任务 / 小步骤 */
+const STAMPS = 'station-stamps';
+// 云端存回来的 JSON 字段顺序会变，要排好序再比
+const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
+function rowsOf(key, v){ // 拆成 id → 记录；初始 skill 的 id 每台设备都不同，改用名字认
+  if(!v || typeof v !== 'object') return new Map();
+  if(!Array.isArray(v)) return new Map(Object.entries(v).filter(([, x]) => x !== undefined));
+  const m = new Map();
+  for(const x of v){
+    if(!x) continue;
+    const base = key === 'station-skills' ? `${x.name}|${x.tools?.length ? x.tools : 'claude'}`.toLowerCase() : String(x.id);
+    let id = base; for(let n = 2; m.has(id); n++) id = base + '#' + n;
+    m.set(id, x);
+  }
+  return m;
+}
+const snap = {}; // 上次存下来的样子，用来看这次改了哪几条
+function takeSnap(key){ snap[key] = new Map([...rowsOf(key, data[key])].map(([id, x]) => [id, canon(x)])); }
+KEYS.forEach(takeSnap);
+if(!Object.keys(meta).length) store.set('station-merged', 1); // 新设备，没有旧版留下的改动
+function stamp(key){
+  const all = store.get(STAMPS, {}), st = all[key] = all[key] || {}, now = Date.now(), cur = rowsOf(key, data[key]);
+  for(const [id, x] of cur) if(snap[key].get(id) !== canon(x)) st[id] = now;
+  for(const id of snap[key].keys()) if(!cur.has(id)) st[id] = -now;
+  store.set(STAMPS, all); takeSnap(key);
+}
 function persist(key){
+  stamp(key);
   store.set(key, data[key]); meta[key] = Date.now(); store.set('station-sync-meta', meta);
   renderAll();
-  if(loggedIn) pushKey(key).catch(() => setSync('暂存本机，联网后再同步'));
+  if(loggedIn) sync();
 }
-async function pushKey(key){
-  await sbRest('kv?on_conflict=user_id,key', {method:'POST', headers:{Prefer:'resolution=merge-duplicates'},
-    body: JSON.stringify([{key, value: data[key], updated_at: new Date(meta[key] || Date.now()).toISOString()}])});
+const isBuiltin = x => AG_BUILTIN.some(([n]) => n === x.name) || Object.values(SKILLS).some(cats => cats.some(([, l]) => l.some(([n]) => n === x.name)));
+function mergeKey(key, cv, localNewer, ls, cs){
+  const L = rowsOf(key, data[key]), R = rowsOf(key, cv), out = new Map();
+  // 旧版没有逐条时间：升级后第一次同步，本机有没传上去的改动就照旧版规则以本机为准
+  const trust = localNewer && !store.get('station-merged', 0) && !['station-skills', 'station-settings'].includes(key);
+  const pick = (id, l, r) => {
+    const a = ls[id] || 0, b = cs[id] || 0;
+    if(Math.abs(a) > Math.abs(b)) return l ?? (a > 0 ? r : undefined);
+    if(Math.abs(b) > Math.abs(a)) return r ?? (b > 0 ? l : undefined);
+    if(l !== undefined && r !== undefined) return trust ? l : r;
+    if(l === undefined) return a < 0 ? undefined : r;
+    return a >= 0 && localNewer && !(key === 'station-skills' && isBuiltin(l)) ? l : undefined;
+  };
+  const adopt = (l, r) => { // 内容换成云端的，但对象还是原来那个，正开着的编辑框才存得进去
+    if(l === undefined || l === r || typeof l !== 'object' || !l || !r || Array.isArray(l)) return r;
+    if(canon(l) !== canon(r)){ Object.keys(l).forEach(k => delete l[k]); Object.assign(l, r); }
+    return l;
+  };
+  // 顺序跟较新的一边，另一边独有的插回它原来的邻居后面
+  const [base, other] = (localNewer ? [L, R] : [R, L]).map(m => [...m.keys()]), order = [...base], seen = new Set(base);
+  other.forEach((id, i) => { if(!seen.has(id)){ order.splice(i ? order.indexOf(other[i - 1]) + 1 : 0, 0, id); seen.add(id); } });
+  for(const id of order){ const x = pick(id, L.get(id), R.get(id)); if(x !== undefined) out.set(id, adopt(L.get(id), x)); }
+  return Array.isArray(cv) ? [...out.values()] : Object.fromEntries(out);
+}
+function mergeStamps(a, b){
+  const out = {};
+  for(const key of new Set([...Object.keys(a), ...Object.keys(b)])){
+    out[key] = {...a[key]};
+    for(const [id, t] of Object.entries(b[key] || {})) if(Math.abs(t) > Math.abs(out[key][id] || 0)) out[key][id] = t;
+  }
+  return out;
 }
 function setSync(t){ $('syncStatus').textContent = t; $('sideSync').textContent = loggedIn ? t : '未登录黎记'; }
-async function sync(){
+let syncing = null, syncAgain = false, synced = false, shownDay = todayStr();
+// 已有一次在跑就排一次补跑，把这期间的改动带上
+function sync(){
+  if(syncing){ syncAgain = true; return syncing; }
+  return syncing = (async () => { do{ syncAgain = false; await syncOnce(); }while(syncAgain); })().finally(() => syncing = null);
+}
+async function syncOnce(){
   if(!(await ensureSession())){ setLogin(false); return; }
   setLogin(true); setSync('同步中…');
+  let changed = shownDay !== todayStr();
   try{
-    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${KEYS.join(',')})`);
-    const cloud = Object.fromEntries(rows.map(r => [r.key, r]));
-    tasks = (cloud['shiji-tasks']?.value || []).filter(t => t && !t.del && t.title);
-    for(const t of tasks) if(!Array.isArray(t.subtasks)) t.subtasks = [];
+    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${KEYS.join(',')})`);
+    const cloud = Object.fromEntries(rows.map(r => [r.key, r])), now = Date.now(), push = [];
+    const fresh = (cloud['shiji-tasks']?.value || []).filter(t => t && !t.del && t.title);
+    for(const t of fresh) if(!Array.isArray(t.subtasks)) t.subtasks = [];
+    if(canon(fresh) !== canon(tasks)){ tasks = fresh; changed = true; }
+    // 从这里到合并完不能 await，不然中途的改动会漏记
+    const ls = store.get(STAMPS, {}), cs = cloud[STAMPS]?.value || {}, stamps = mergeStamps(ls, cs);
     for(const key of KEYS){
       const c = cloud[key], cloudAt = c ? Date.parse(c.updated_at) : 0, localAt = meta[key] || 0;
-      if(c && cloudAt > localAt){ data[key] = c.value; store.set(key, c.value); meta[key] = cloudAt; }
-      else if(localAt > cloudAt) await pushKey(key);
+      if(!c){ if(localAt && data[key]) push.push(key); continue; }
+      const before = canon(data[key]);
+      data[key] = data[key] && c.value ? mergeKey(key, c.value, localAt > cloudAt, ls[key] || {}, cs[key] || {}) : c.value ?? data[key];
+      const after = canon(data[key]);
+      if(after !== before){ store.set(key, data[key]); changed = true; }
+      takeSnap(key);
+      if(after !== canon(c.value)) push.push(key); else meta[key] = cloudAt;
     }
-    store.set('station-sync-meta', meta);
+    store.set(STAMPS, stamps); store.set('station-merged', 1);
+    push.forEach(key => meta[key] = now); store.set('station-sync-meta', meta);
+    if(push.length || canon(stamps) !== canon(cs)){
+      const at = new Date(now).toISOString();
+      await sbRest('kv?on_conflict=user_id,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'},
+        body: JSON.stringify([...push.map(key => ({key, value: data[key], updated_at: at})), {key: STAMPS, value: stamps, updated_at: at}])});
+    }
+    synced = true;
     setSync('已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}));
   }catch(e){
-    setSync('同步失败：' + e.message);
+    setSync(e instanceof TypeError ? '暂存本机，联网后再同步' : '同步失败：' + e.message);
     if(e.message === '未登录') setLogin(false);
   }
-  renderAll();
+  if(changed){ shownDay = todayStr(); renderAll(); } // 没变化就不重画，免得每分钟清掉正在打的字
 }
+// 同一个浏览器开了两个页面：另一页存了就跟着换，免得这页拿旧数据覆盖
+window.addEventListener('storage', e => {
+  if(e.key === 'station-sync-meta') meta = store.get('station-sync-meta', {});
+  if(KEYS.includes(e.key) && e.newValue){ data[e.key] = store.get(e.key, data[e.key]); takeSnap(e.key); renderAll(); }
+});
+/* 同步-结束 */
 /* 改黎记的待办：黎记按每条记录的 u（更新时间）逐条合并，大的赢。
    所以这里先拉云端最新的整张表，只改这一条并盖上新的 u，再整张推回去，不会冲掉别的设备改的其他条目。 */
 let taskQueue = Promise.resolve();
@@ -949,11 +1036,12 @@ function saveTask(id, change){
   return taskQueue;
 }
 function setLogin(on){
+  const same = on === loggedIn;
   loggedIn = on; if(!on) tasks = [];
   $('acctOut').hidden = on; $('acctIn').hidden = !on;
   $('acctEmail').textContent = session?.user?.email || '已登录';
   if(!on) setSync('');
-  renderAll();
+  if(!same) renderAll();
 }
 
 /* ---------- 计算 ---------- */
@@ -1553,7 +1641,10 @@ const SKILLS = {
     ['其他', [['obsidian-vault', '搜索、新建、整理 Obsidian 笔记'], ['continuous-learning', '从会话中提炼套路存成 skill'], ['strategic-compact', '在合适的时机建议压缩上下文']]]
   ]
 };
-const skills = () => data['station-skills'] ??= Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode, tools: ['claude']}))));
+function skills(){
+  if(!data['station-skills']){ data['station-skills'] = Object.entries(SKILLS).flatMap(([mode, cats]) => cats.flatMap(([cat, list]) => list.map(([name, desc]) => ({id: uid(), name, desc, cat, mode, tools: ['claude']})))); takeSnap('station-skills'); } // 初始清单不算改动
+  return data['station-skills'];
+}
 const TOOLS = [['claude', 'Claude'], ['antigravity', 'Antigravity']];
 const skTools = s => s.tools?.length ? s.tools : ['claude']; // 旧数据没有 tools，都是 Claude 的
 // Antigravity 自带的（~/.gemini/antigravity/builtin/skills）。标了「不能 /」的是 disable-slash-command
@@ -1575,12 +1666,13 @@ const AG_BUILTIN = [
   ['swarm_narrator', '多代理', 'auto', 'swarm 里的旁白：盯着留言板更新总览（不能 /，内部用）'],
   ['swarm_pane', '多代理', 'auto', 'swarm 协调者写总览面板用的（不能 /，内部用）']
 ];
-// 等云端同步完再补，免得本机先改了、把别的设备更新的云端清单盖掉
+// 登录了就一定要先成功读到云端才补；没登录补的不算改动，以后登录时让云端赢
 function seedAgSkills(){
-  if(settings().agSeeded) return;
+  if(settings().agSeeded || (session && !synced)) return;
   const have = new Set(skills().map(s => s.name.toLowerCase()));
   AG_BUILTIN.filter(([n]) => !have.has(n.toLowerCase())).forEach(([name, cat, mode, desc]) => skills().push({id: uid(), name, desc, cat, mode, tools: ['antigravity']}));
   settings().agSeeded = true;
+  if(!synced){ takeSnap('station-settings'); takeSnap('station-skills'); }
   persist('station-settings'); persist('station-skills');
 }
 const STAR = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M8 1.8l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6z"/></svg>';
@@ -2271,6 +2363,7 @@ ghRefreshAll(false); ghLoadRepos(false); checkAllSites();
 setInterval(() => { if(document.visibilityState === 'visible'){ ghRefreshAll(false); ghLoadRepos(false); } }, 10 * 60e3);
 setInterval(() => { if(document.visibilityState === 'visible' && loggedIn) sync(); }, 60000);
 window.addEventListener('online', sync);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible' && loggedIn) sync(); });
 
 /* ---------- 快速捕捉：Cmd+K 记一笔，或者跳到某一页 ---------- */
 // 页面清单直接从侧栏读，加了新页面不用再改这里
