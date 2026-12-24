@@ -778,7 +778,7 @@ details.rv b{font-weight:500;color:var(--muted)}
         <div class="hd"><h2>数据</h2></div>
         <div class="set">
           <p>备份是一段 JSON 文本，复制后可以存到任何地方。</p>
-          <div class="hstack"><button class="btn" id="copyBackup">复制备份</button><button class="btn" id="clearFeed">清空最近动态</button></div>
+          <div class="hstack"><button class="btn" id="copyBackup">复制备份</button><button class="btn" id="restoreBackup">恢复备份</button><button class="btn" id="clearFeed">清空最近动态</button></div>
         </div>
       </section>
     </section>
@@ -1000,16 +1000,21 @@ function sync(){
   return syncing = (async () => { do{ syncAgain = false; await syncOnce(); }while(syncAgain); })().finally(() => syncing = null);
 }
 async function syncOnce(){
-  if(!(await ensureSession())){ setLogin(false); return; }
+  if(!(await ensureSession())){
+    setLogin(!!session); // 登录还在，只是断网续不了期：照样显示本机存的
+    if(session) setSync('暂存本机，联网后再同步');
+    return;
+  }
   setLogin(true); setSync('同步中…');
   let changed = shownDay !== todayStr();
   try{
     const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${KEYS.join(',')})`);
     if(stale()) return;
     const cloud = Object.fromEntries(rows.map(r => [r.key, r])), now = Date.now(), push = [];
-    const fresh = (cloud['shiji-tasks']?.value || []).filter(t => t && !t.del && t.title);
-    for(const t of fresh) if(!Array.isArray(t.subtasks)) t.subtasks = [];
-    if(canon(fresh) !== canon(tasks)){ tasks = fresh; changed = true; }
+    const q = store.get(TODO_Q, []), allTasks = applyTodoQ(cloud['shiji-tasks']?.value, q);
+    const fresh = allTasks.filter(t => t && !t.del && t.title).map(t => ({...t, subtasks: Array.isArray(t.subtasks) ? t.subtasks : []}));
+    if(!todoKnown || canon(fresh) !== canon(tasks)){ tasks = fresh; todoKnown = true; changed = true; }
+    store.set(TODOS, tasks);
     // 从这里到合并完不能 await，不然中途的改动会漏记
     const ls = store.get(STAMPS, {}), cs = cloud[STAMPS]?.value || {}, stamps = mergeStamps(ls, cs);
     for(const key of KEYS){
@@ -1024,17 +1029,19 @@ async function syncOnce(){
     }
     store.set(STAMPS, stamps); store.set('station-merged', 1);
     push.forEach(key => meta[key] = now); store.set('station-sync-meta', meta);
-    if(push.length || canon(stamps) !== canon(cs)){
+    if(push.length || q.length || canon(stamps) !== canon(cs)){
       const at = new Date(now).toISOString();
       await sbRest('kv?on_conflict=user_id,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'},
-        body: JSON.stringify([...push.map(key => ({key, value: data[key], updated_at: at})), {key: STAMPS, value: stamps, updated_at: at}])});
+        body: JSON.stringify([...push.map(key => ({key, value: data[key], updated_at: at})), {key: STAMPS, value: stamps, updated_at: at},
+          ...(q.length ? [{key: 'shiji-tasks', value: allTasks, updated_at: at}] : [])])});
+      if(q.length) store.set(TODO_Q, store.get(TODO_Q, []).filter(x => !q.some(y => y.qid === x.qid))); // 传上去了才划掉
     }
     synced = true;
     if(!syncAgain) try{ localStorage.removeItem('station-dirty'); }catch(e){}
     setSync('已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}));
   }catch(e){
     setSync(e instanceof TypeError ? '暂存本机，联网后再同步' : '同步失败：' + e.message);
-    if(e.message === '未登录') setLogin(false);
+    if(!session) setLogin(false);
   }
   if(changed){ shownDay = todayStr(); renderAll(); } // 没变化就不重画，免得每分钟清掉正在打的字
 }
@@ -1042,30 +1049,60 @@ async function syncOnce(){
 window.addEventListener('storage', e => {
   if(stale()) return;
   if(e.key === 'station-sync-meta') meta = store.get('station-sync-meta', {});
+  if(e.key === TODOS && loggedIn){ tasks = store.get(TODOS, []); todoKnown = true; renderAll(); }
   if(KEYS.includes(e.key) && e.newValue){ data[e.key] = store.get(e.key, data[e.key]); takeSnap(e.key); renderAll(); }
 });
-/* 同步-结束 */
-/* 改黎记的待办：黎记按每条记录的 u（更新时间）逐条合并，大的赢。
-   所以这里先拉云端最新的整张表，只改这一条并盖上新的 u，再整张推回去，不会冲掉别的设备改的其他条目。 */
-let taskQueue = Promise.resolve();
-function saveTask(id, change){
-  const now = Date.now(), local = tasks.find(t => t.id === id);
-  if(local) Object.assign(local, change, {u: now}); else tasks.unshift({...change, id, u: now});
-  renderAll();
-  taskQueue = taskQueue.then(async () => {
-    const rows = await sbRest('kv?select=value&key=eq.shiji-tasks');
-    const arr = Array.isArray(rows?.[0]?.value) ? rows[0].value : [];
-    const i = arr.findIndex(t => t && t.id === id);
-    if(i >= 0){ if(arr[i].del) return; arr[i] = {...arr[i], ...change, u: now}; }
-    else arr.unshift({...change, id, u: now});
-    await sbRest('kv?on_conflict=user_id,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'},
-      body: JSON.stringify([{key: 'shiji-tasks', value: arr, updated_at: new Date(now).toISOString()}])});
-  }).catch(e => { toast('没能同步到黎记：' + e.message); sync(); });
-  return taskQueue;
+/* 改黎记的待办：先存本机、排进队列，联网时拉云端最新的整张表，只改动过的那几个字段，再推回去。
+   黎记按每条的 u（更新时间）逐条合并，大的赢；所以不会冲掉别的设备改的其他条目，断网改的也不会丢 */
+const TODOS = 'station-todos', TODO_Q = 'station-todo-queue';
+let todoKnown = store.get(TODOS, null) !== null; // 这台设备读到过待办没有；没读到不能说「没有到期」
+function applyTodoQ(cloudArr, q){
+  const arr = Array.isArray(cloudArr) ? [...cloudArr] : [];
+  for(const {id, change, base, u} of q){
+    const i = arr.findIndex(t => t && t.id === id), cur = arr[i];
+    if(i < 0){ if(!base) arr.unshift({...change, id, u}); continue; }
+    if(cur.del) continue;
+    // 排队期间别的设备改过这一条：只有对方没动过的字段才用我的
+    const ks = Object.keys(change).filter(k => (u >= (cur.u || 0) || canon(cur[k]) === canon(base?.[k])) && canon(cur[k]) !== canon(change[k]));
+    if(ks.length) arr[i] = {...cur, ...Object.fromEntries(ks.map(k => [k, change[k]])), u: Math.max(u, (cur.u || 0) + 1)};
+  }
+  return arr;
 }
+function saveTask(id, change){
+  if(stale()) return;
+  const u = Date.now(), local = tasks.find(t => t.id === id);
+  const base = local ? Object.fromEntries(Object.keys(change).map(k => [k, local[k]])) : null;
+  if(local) Object.assign(local, change, {u}); else tasks.unshift({...change, id, u});
+  if(todoKnown) store.set(TODOS, tasks);
+  store.set(TODO_Q, [...store.get(TODO_Q, []), {qid: uid(), id, change, base, u}]); store.set('station-dirty', 1);
+  renderAll();
+  if(loggedIn) sync();
+}
+/* 恢复备份：「复制备份」出来的那段文字。格式不对返回 null，什么都不动 */
+function parseBackup(text){
+  let o; try{ o = JSON.parse(text); }catch(e){ return null; }
+  const obj = x => !!x && typeof x === 'object' && !Array.isArray(x), out = {};
+  for(const key of KEYS){
+    const v = o?.[key.replace('station-', '')];
+    if(v === undefined || v === null) continue;
+    if(key === 'station-settings' ? !obj(v) : key === 'station-reviews' ? !obj(v) || !Object.values(v).every(obj) : !Array.isArray(v) || !v.every(obj)) return null;
+    out[key] = v;
+  }
+  return out['station-projects'] ? out : null;
+}
+function replaceData(part){ // 返回换之前的，给撤销用；备份里没有的那几类不动
+  if(stale()) return {};
+  const old = {}, now = Date.now();
+  for(const key of Object.keys(part)){ old[key] = data[key]; data[key] = part[key]; stamp(key); store.set(key, data[key]); meta[key] = now; }
+  store.set('station-sync-meta', meta); store.set('station-dirty', 1);
+  renderAll();
+  if(loggedIn) sync();
+  return old;
+}
+/* 同步-结束 */
 function setLogin(on){
   const same = on === loggedIn;
-  loggedIn = on; if(!on) tasks = [];
+  loggedIn = on; if(!same) tasks = on ? applyTodoQ(store.get(TODOS, []), store.get(TODO_Q, [])) : [];
   $('acctOut').hidden = on; $('acctIn').hidden = !on;
   $('acctEmail').textContent = session?.user?.email || '已登录';
   if(!on) setSync('');
@@ -1159,7 +1196,7 @@ function openTodo(t){
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act^="td-"]'); if(!b) return;
   const t = tasks.find(x => x.id === b.closest('[data-tdid]')?.dataset.tdid); if(!t) return;
-  if(b.dataset.act === 'td-toggle'){ saveTask(t.id, {completed: !t.completed}); if(t.completed) toast('完成了 · 已同步到黎记', () => saveTask(t.id, {completed: false})); }
+  if(b.dataset.act === 'td-toggle'){ saveTask(t.id, {completed: !t.completed}); if(t.completed) toast('完成了', () => saveTask(t.id, {completed: false})); }
   if(b.dataset.act === 'td-edit') openTodo(t);
 });
 // week 只存「当前属于哪一周」，换周就被覆盖，所以挪动次数要单独记。
@@ -1205,7 +1242,7 @@ function renderOverview(){
 
   // 标题直接给结论
   const parts = [];
-  if(loggedIn) parts.push(n.due ? `今天有 ${n.due} 件事到期` : '今天没有到期的事');
+  if(loggedIn && todoKnown) parts.push(n.due ? `今天有 ${n.due} 件事到期` : '今天没有到期的事');
   parts.push(thisW ? `本周已推进 ${thisW} 步` : focus.length ? `本周计划 ${focus.length} 步还没开始` : '本周还没推进');
   $('greet').textContent = `${word}，${parts.join('，')}`;
   $('today').textContent = new Date().toLocaleDateString('zh-CN', {year: 'numeric', month: 'long', day: 'numeric', weekday: 'long'});
@@ -1243,7 +1280,7 @@ function renderOverview(){
 
   // 关键数字
   const kpis = [
-    ['#todos', '今天到期', loggedIn ? n.due : '–', loggedIn ? `待办共 ${n.open} 件` : '登录黎记后显示'],
+    ['#todos', '今天到期', loggedIn && todoKnown ? n.due : '–', !loggedIn ? '登录黎记后显示' : todoKnown ? `待办共 ${n.open} 件` : '联网后显示'],
     ['#goals', '本周推进', `${thisW}<small>步</small>`, diff > 0 ? `比上周 <b>+${diff}</b>` : diff < 0 ? `比上周 ${diff}` : streak ? `已连续 ${streak} 周` : '完成小步骤后计入'],
     ['#goals', '目标完成', `${gAvg}<small>%</small>`, !goals().length ? '还没有设定目标' : behind ? `<span style="color:var(--bad)">${behind} 个落后</span>` : '全部按计划'],
     ['#services', '每月固定支出', `<small style="margin:0 4px 0 0">RM</small>${Math.round(st.m).toLocaleString('en-MY')}`, st.soon.length ? `<span style="color:var(--warn)">${st.soon.length} 个服务 30 天内续费</span>` : `${st.n} 个服务`]];
@@ -1271,6 +1308,7 @@ function renderOverview(){
     (openSteps.length ? openSteps.map(stepRow).join('') : `<div class="notice" style="padding-top:2px">${nextStep ? '剩下的只有上面那一步' : focus.length ? '本周计划都完成了' : '到目标页点“本周”，挑几步来推进'}</div>`) +
     `<div class="grp">黎记待办 · 今天和明天</div>` +
     (!loggedIn ? '<div class="notice" style="padding-top:2px"><span>登录后显示</span><a class="btn" href="#prefs">去登录</a></div>'
+      : !todoKnown ? '<div class="notice" style="padding-top:2px">还没读到待办，联网后显示</div>'
       : todo.length ? todo.map(todoRow).join('') : '<div class="notice" style="padding-top:2px">今天和明天没有到期的待办</div>');
 
   // 目标进度
@@ -1333,7 +1371,7 @@ function renderTodos(){
   if(ui.todo === 'today') list = list.filter(t => !t.completed && t.dueDate && daysFromToday(t.dueDate) <= 0);
   if(ui.todo === 'done') list = list.filter(t => t.completed);
   list.sort(byDue);
-  if(!list.length){ $('todoList').innerHTML = `<div class="empty">${ui.q ? '没有找到相关待办' : ui.todo === 'done' ? '还没有完成的事' : '没有待办，轻松一下'}</div>`; return; }
+  if(!list.length){ $('todoList').innerHTML = `<div class="empty">${!todoKnown ? '还没读到待办，联网后显示' : ui.q ? '没有找到相关待办' : ui.todo === 'done' ? '还没有完成的事' : '没有待办，轻松一下'}</div>`; return; }
   if(ui.todo === 'done'){ $('todoList').innerHTML = list.map(todoRow).join(''); return; }
   const groups = [['逾期', d => d < 0], ['今天', d => d === 0], ['明天', d => d === 1], ['这周', d => d > 1 && d <= 7], ['以后', d => d > 7], ['没有日期', d => d === null]];
   $('todoList').innerHTML = groups.map(([name, fn]) => {
@@ -1859,9 +1897,9 @@ function renderReview(){
   if($('rvForm').dataset.key !== key){ // 只在换周或重新进入页面时重填，避免同步刷新时冲掉正在写的内容
     $('rvForm').dataset.key = key;
     $('rvGood').value = rv?.good || ''; $('rvProblem').value = rv?.problem || ''; ui.score = rv?.score || 0;
-    const open = allSteps().filter(x => !x.st.done);
+    const open = allSteps().filter(x => !x.st.done), past = nk < wkOf(0); // 改旧回顾：步骤可能已挪到后面的周，照当时写的打勾
     $('rvNextLabel').textContent = `下周重点（第 ${+nk.split('-W')[1]} 周）：从目标里挑几个小步骤`;
-    $('rvPick').innerHTML = open.length ? open.map(x => `<label><input type="checkbox" value="${esc(x.st.id)}" ${x.st.week === nk ? 'checked' : ''}>${esc(x.st.title)}${stuckTag(x.st)}<small>${esc(x.g.title)}</small></label>`).join('')
+    $('rvPick').innerHTML = open.length ? open.map(x => `<label><input type="checkbox" value="${esc(x.st.id)}" ${x.st.week === nk || past && rv?.next?.includes(x.st.title) ? 'checked' : ''}>${esc(x.st.title)}${stuckTag(x.st)}<small>${esc(x.g.title)}</small></label>`).join('')
       : `<div class="none" style="padding:8px;color:var(--faint);font-size:14px">${goals().length ? '所有小步骤都完成了' : '先到“目标”页设定目标和小步骤'}</div>`;
   }
   $('rvScore').innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" data-n="${n}" class="${ui.score === n ? 'on' : ''}">${n}</button>`).join('');
@@ -1896,7 +1934,7 @@ function renderSide(){
   const n = numbers();
   $('c-goals').textContent = goals().length || '';
   $('c-review').innerHTML = reviews()[wkOf(0)] ? `<span class="done-mark" title="本周回顾已写">${ICON.tick}</span>` : '';
-  $('c-todos').textContent = loggedIn ? n.open : '';
+  $('c-todos').textContent = loggedIn && todoKnown ? n.open : '';
   $('c-projects').textContent = n.allProj || '';
   $('c-services').textContent = svcTotals().soon.length ? svcTotals().soon.length + ' 待续' : '';
   $('c-notes').textContent = notes().length || '';
@@ -1941,7 +1979,7 @@ $('todoQuick').addEventListener('submit', e => {
   e.preventDefault();
   const title = $('todoQuickIn').value.trim(); if(!title || !loggedIn) return;
   saveTask(uid(), {title, listId: ui.list !== 'all' ? ui.list : 'inbox', priority: 'none', dueDate: $('todoQuickDue').value, completed: false, subtasks: [], createdAt: Date.now()});
-  $('todoQuickIn').value = ''; $('todoQuickIn').focus(); toast('已加到黎记');
+  $('todoQuickIn').value = ''; $('todoQuickIn').focus(); toast('已加到待办');
 });
 
 $('loginForm').addEventListener('submit', async e => {
@@ -1961,6 +1999,14 @@ $('copyBackup').onclick = async () => {
   const text = JSON.stringify({...Object.fromEntries(KEYS.map(k => [k.replace('station-', ''), data[k]])), exportedAt: new Date().toISOString()}, null, 2);
   try{ await navigator.clipboard.writeText(text); toast('备份已复制'); }catch(e){ toast('复制失败，浏览器不允许访问剪贴板'); }
 };
+$('restoreBackup').onclick = () => openForm('恢复备份', [{k: 'text', label: '备份内容', type: 'textarea', tall: true, ph: '把之前复制的备份贴在这里'}], v => {
+  const part = parseBackup(v.text);
+  if(!part){ toast('这不是完整的工作台备份'); return false; }
+  const at = Date.parse(JSON.parse(v.text).exportedAt), day = at ? ' ' + localDate(new Date(at)) + ' 的' : '这份';
+  if(!confirm(`用${day}备份取代现在的资料？备份里没有的项目、笔记等会被删掉，其他设备也会跟着变。`)) return false;
+  const old = replaceData(part);
+  toast('已恢复备份', () => replaceData(old));
+});
 $('clearFeed').onclick = () => { const old = feed; feed = []; store.set('station-feed', feed); renderAll(); toast('已清空', () => { feed = old; store.set('station-feed', feed); renderAll(); }); };
 
 // <dialog> 自带焦点陷阱、背景 inert、Esc 关闭、关闭后把焦点还回去
@@ -2373,9 +2419,10 @@ $('rvForm').addEventListener('submit', e => {
   e.preventDefault();
   const key = $('rvForm').dataset.key, nk = weekKey(weekStart(ui.rw + 1));
   const picked = new Set([...$('rvPick').querySelectorAll('input:checked')].map(i => i.value));
-  const next = [];
+  const past = nk < wkOf(0), was = reviews()[key]?.next || [], next = [];
   allSteps().forEach(({st}) => {
-    if(picked.has(st.id)){ setWeek(st, nk); next.push(st.title); }
+    if(st.done){ if(was.includes(st.title)) next.push(st.title); return; } // 做完的不在勾选列表里，原样留着
+    if(picked.has(st.id)){ if(!past || !st.week) setWeek(st, nk); next.push(st.title); }
     else if(st.week === nk) setWeek(st, undefined);
   });
   const isNew = !reviews()[key];

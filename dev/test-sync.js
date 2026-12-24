@@ -4,7 +4,7 @@ const src = fs.readFileSync(__dirname + '/../index.html', 'utf8').replace(/\r\n/
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, '找不到 ' + a); return src.slice(i, j); };
 let clock = Date.parse('2026-12-25T02:00:00Z');
 class FakeDate extends Date { constructor(...a){ a.length ? super(...a) : super(clock); } static now(){ return clock; } }
-const wait = () => new Promise(r => setTimeout(r, 25));
+const wait = () => new Promise(r => setTimeout(r, 150));
 const reorder = v => JSON.parse(JSON.stringify(v), (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a < b ? -1 : 1)) : x);
 const row = (value, at = clock) => ({value, updated_at: new Date(at).toISOString()});
 
@@ -22,7 +22,7 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
       return JSON.parse(JSON.stringify(Object.entries(cloud).map(([key, r]) => ({...r, key}))));
     }});
   vm.runInContext(`const uid = () => Math.random().toString(36).slice(2); const todayStr = () => new Date().toISOString().slice(0, 10);
-    ${cut("let session = store.get('shiji-session'", 'async function sbRest(')} let loggedIn = false; const setLogin = on => { loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
+    ${cut("let session = store.get('shiji-session'", 'async function sbRest(')} let loggedIn = false; const setLogin = on => { if(on !== loggedIn) tasks = on ? applyTodoQ(store.get(TODOS, []), store.get(TODO_Q, [])) : []; loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
     const renderAll = () => { d.renders++; skills(); }; let tasks = [];
     ${cut("const KEYS = ['station", '// 项目进度')} let meta = store.get('station-sync-meta', {});
     ${cut('/* 同步-开始', '/* 同步-结束 */')}
@@ -88,6 +88,29 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     b.online = false; await b.do("notes().unshift({id: 'nb'}); persist('station-notes')"); assert.ok(b.ls.has('station-dirty'));
     b.run('saveSession(null)'); b.yes = false; assert.equal(b.run(`claim(${JSON.stringify(sess('A'))})`), false); assert.equal(b.asked, 1); assert.equal(b.reloads, 0); assert.match(b.ls.get('station-notes'), /nb/);
     b.online = true; b.run(`saveSession(${JSON.stringify(sess('B'))})`); await b.sync(); assert.equal(B['station-notes'].value[0].id, 'nb');
+  }
+  { // 待办：断网加的、勾的，重开网页、联网后都要在；别的设备同时改的也要留
+    const c = {'shiji-tasks': row([{id: 't1', title: '买菜', completed: false, u: clock}, {id: 't2', title: '交水费', completed: false, u: clock}, {id: 't3', title: '洗车', completed: false, u: clock}, {id: 'tx', del: 1, u: clock}])};
+    const cold = device({}); cold.online = false; await cold.open(); assert.equal(cold.get('todoKnown'), false, '没读到过，不能当成没有待办');
+    const a = device(c), b = device(c); await a.open(); await b.open(); assert.equal(a.get('tasks').length, 3);
+    a.online = false; await a.do("saveTask('t1', {completed: true})"); await a.do("saveTask('n1', {title: '断网加的', completed: false})"); await a.do("saveTask('n1', {title: '断网改名'})"); await a.do("saveTask('t2', {title: '交水电费', completed: true})"); await a.do("saveTask('t3', {completed: true})");
+    assert.match(a.status, /暂存/); assert.ok(a.ls.has('station-dirty'));
+    await b.do("saveTask('t2', {title: '交水费 RM 80'})"); clock += 1000; c['shiji-tasks'].value.find(t => t.id === 't3').del = 1; // 另一台改了 t2 的标题、删了 t3
+    const again = device(c, a.ls); again.online = false; await again.open(); // 断网重开
+    assert.equal(again.get("tasks.find(t => t.id === 't1').completed"), true); assert.equal(again.get("tasks.find(t => t.id === 'n1').title"), '断网改名');
+    again.online = true; await again.sync(); const v = Object.fromEntries(c['shiji-tasks'].value.map(t => [t.id, t]));
+    assert.equal(v.t1.completed, true, '断网打的勾丢了'); assert.equal(v.n1.title, '断网改名'); assert.equal(v.t2.title, '交水费 RM 80'); assert.equal(v.t2.completed, true); assert.ok(v.t3.del, '删掉的不能复活'); assert.ok(v.tx.del, '墓碑要留着');
+    assert.equal(again.get("store.get('station-todo-queue', [])").length, 0); assert.ok(!again.ls.has('station-dirty'));
+    const n = again.pushes; await again.sync(); assert.equal(again.pushes, n); await b.sync(); assert.ok(b.get("tasks.find(t => t.id === 'n1')"));
+  }
+  { // 恢复备份：另一台也跟着变，撤销能回来，乱贴的不收
+    const c = copy(mine), a = device(c), b = device(c); await a.open(); await b.open();
+    const text = JSON.stringify({projects: a.get('projects()'), settings: a.get('settings()'), notes: [], exportedAt: '2026-12-25T00:00:00Z'});
+    await a.do("projects().splice(0, 1); projects().push({id: 'p7', name: '后来加的'}); persist('station-projects')"); await b.sync();
+    for(const bad of ['', 'abc', '[]', '{}', '{"projects":{}}', '{"projects":[1]}', '{"projects":[],"reviews":{"x":1}}']) assert.equal(a.get(`parseBackup(${JSON.stringify(bad)})`), null, bad);
+    await a.do(`var old = replaceData(parseBackup(${JSON.stringify(text)}))`); await b.sync();
+    for(const d of [a, b]){ assert.deepEqual(d.get('projects().map(p => p.id)').sort(), ['p1', 'p2']); assert.equal(d.get('skills()').length, 2, '备份里没有的类别不动'); }
+    await a.do('replaceData(old)'); await b.sync(); assert.deepEqual(b.get('projects().map(p => p.id)').sort(), ['p2', 'p7']);
   }
   console.log('工作台同步自检全部通过');
 })().catch(e => { console.error(e); process.exit(1); });
