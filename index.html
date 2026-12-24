@@ -851,6 +851,30 @@ function saveSession(s){
   session = s;
   if(s) store.set('shiji-session', s); else try{ localStorage.removeItem('shiji-session'); }catch(e){}
 }
+/* 本机资料属于哪个账号。黎记和工作台共用登录和这个标记,两边这段代码要一致:
+   换了账号就先清掉上一个人的资料再重新载入,不然会合并进新账号 */
+const OWNER = 'shiji-owner';
+let pageOwner = localStorage.getItem(OWNER); // 这一页内存里的资料是谁的
+// 别的页面已经换了账号:这页内存里还是上一个人的,不能再存、再推,重新载入
+function stale(){
+  if(localStorage.getItem(OWNER) === pageOwner) return false;
+  location.reload(); return true;
+}
+// 登录、同步前都要过这一关;返回 false = 不要继续(取消了,或正在重新载入)
+function claim(s){
+  const id = s?.user?.id, own = localStorage.getItem(OWNER);
+  if(!id || own === id) return true;
+  if(own){
+    const unsynced = (localStorage.getItem('shiji-dirty') || '[]') !== '[]' || localStorage.getItem('station-dirty');
+    if(unsynced && !confirm('这台设备上有另一个账号的资料，而且还有改动没上传。继续登录会清掉这些改动，确定继续？')){ saveSession(null); return false; }
+    const keys = Array.from({length: localStorage.length}, (_, i) => localStorage.key(i));
+    keys.filter(k => /^(shiji|station)-/.test(k) && k !== 'shiji-theme').forEach(k => localStorage.removeItem(k));
+    localStorage.setItem(OWNER, id); saveSession(s);
+    location.reload(); return false;
+  }
+  localStorage.setItem(OWNER, id); pageOwner = id; // 第一次登录:没登录时记的资料归这个账号
+  return true;
+}
 async function sbAuth(path, body){
   const r = await fetch(`${SB_URL}/auth/v1/${path}`, {method:'POST', headers:{apikey:SB_KEY, 'Content-Type':'application/json'}, body:JSON.stringify(body)});
   const d = await r.json().catch(() => ({}));
@@ -859,7 +883,7 @@ async function sbAuth(path, body){
 }
 async function ensureSession(){
   session = store.get('shiji-session', session);
-  if(!session) return null;
+  if(!session || stale() || !claim(session)) return null;
   if(Date.now() < (session.expires_at - 60) * 1000) return session;
   try{ saveSession(await sbAuth('token?grant_type=refresh_token', {refresh_token: session.refresh_token})); return session; }
   catch(e){ if(/refresh|invalid/i.test(e.message)) saveSession(null); return null; }
@@ -930,7 +954,8 @@ function stamp(key){
   store.set(STAMPS, all); takeSnap(key);
 }
 function persist(key){
-  stamp(key);
+  if(stale()) return;
+  stamp(key); store.set('station-dirty', 1); // 还没上传；换账号时要先提醒
   store.set(key, data[key]); meta[key] = Date.now(); store.set('station-sync-meta', meta);
   renderAll();
   if(loggedIn) sync();
@@ -980,6 +1005,7 @@ async function syncOnce(){
   let changed = shownDay !== todayStr();
   try{
     const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${KEYS.join(',')})`);
+    if(stale()) return;
     const cloud = Object.fromEntries(rows.map(r => [r.key, r])), now = Date.now(), push = [];
     const fresh = (cloud['shiji-tasks']?.value || []).filter(t => t && !t.del && t.title);
     for(const t of fresh) if(!Array.isArray(t.subtasks)) t.subtasks = [];
@@ -1004,6 +1030,7 @@ async function syncOnce(){
         body: JSON.stringify([...push.map(key => ({key, value: data[key], updated_at: at})), {key: STAMPS, value: stamps, updated_at: at}])});
     }
     synced = true;
+    if(!syncAgain) try{ localStorage.removeItem('station-dirty'); }catch(e){}
     setSync('已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}));
   }catch(e){
     setSync(e instanceof TypeError ? '暂存本机，联网后再同步' : '同步失败：' + e.message);
@@ -1013,6 +1040,7 @@ async function syncOnce(){
 }
 // 同一个浏览器开了两个页面：另一页存了就跟着换，免得这页拿旧数据覆盖
 window.addEventListener('storage', e => {
+  if(stale()) return;
   if(e.key === 'station-sync-meta') meta = store.get('station-sync-meta', {});
   if(KEYS.includes(e.key) && e.newValue){ data[e.key] = store.get(e.key, data[e.key]); takeSnap(e.key); renderAll(); }
 });
@@ -1920,7 +1948,10 @@ $('loginForm').addEventListener('submit', async e => {
   e.preventDefault(); $('loginErr').textContent = '';
   const btn = e.target.querySelector('button[type=submit]'), label = btn.textContent;
   btn.disabled = true; btn.textContent = '登录中…';
-  try{ saveSession(await sbAuth('token?grant_type=password', {email: $('email').value.trim(), password: $('pass').value})); $('pass').value = ''; await sync(); toast('登录成功'); }
+  try{
+    const s = await sbAuth('token?grant_type=password', {email: $('email').value.trim(), password: $('pass').value}); $('pass').value = '';
+    if(!claim(s)){ if(!session) $('loginErr').textContent = '没有登录，本机资料没动'; return; }
+    saveSession(s); await sync(); toast('登录成功'); }
   catch(err){ $('loginErr').textContent = '登录失败：' + err.message; $('email').focus(); }
   finally{ btn.disabled = false; btn.textContent = label; }
 });
