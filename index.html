@@ -558,6 +558,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <a href="#todos" data-p="todos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
     <div class="gt2">推进</div>
     <a href="#projects" data-p="projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
+    <a href="#works" data-p="works" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>作品<span class="cnt" id="c-works"></span></a>
     <a href="#goals" data-p="goals" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
     <a href="#review" data-p="review" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg>每周回顾<span class="cnt" id="c-review"></span></a>
     <div class="gt2">收集</div>
@@ -677,6 +678,12 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2></div></div><div id="skPin"></div></section>
       <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">要自己打 /名字，点名字可复制</p></div></div><div id="skManual"></div></section>
       <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
+    </section>
+
+    <!-- 作品 -->
+    <section class="page" id="p-works">
+      <div class="ph"><div><h1>作品</h1></div><button class="btn primary" data-new="work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新作品</button></div>
+      <section class="box panel"><div id="workList"></div></section>
     </section>
 
     <!-- 灵感 -->
@@ -874,13 +881,13 @@ const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => s[1];
 // 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
 const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {})};
 const projects = () => data['station-projects'], settings = () => data['station-settings'];
 const goals = () => data['station-goals'], reviews = () => data['station-reviews'];
-['station-services', 'station-notes', 'station-ideas', 'station-videos'].forEach(k => data[k] = store.get(k, []));
-const videos = () => data['station-videos'];
+['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works'].forEach(k => data[k] = store.get(k, []));
+const videos = () => data['station-videos'], works = () => data['station-works'];
 data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
 const services = () => data['station-services'], notes = () => data['station-notes'], ideas = () => data['station-ideas'];
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
@@ -1669,6 +1676,28 @@ function ideaToProject(i){
   location.hash = 'proj-' + p.id; toast('已转成项目，接着拆任务吧');
 }
 
+/* ---------- 作品 ---------- */
+function renderWorks(){
+  const list = [...works()].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  $('workList').innerHTML = list.length ? list.map(w => `<div class="idea" data-wid="${esc(w.id)}"><div><button type="button" class="t tedit" data-act="w-edit" title="点击修改">${esc(w.name)}</button>${w.note ? `<div class="note">${esc(w.note)}</div>` : ''}
+      <div class="meta">${w.date ? `<span>${esc(w.date)}</span>` : ''}</div></div>
+      <div class="iacts">${safeUrl(w.site) ? `<a class="btn" href="${esc(w.site)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}${w.dir ? `<button class="btn" data-act="w-copy" title="${esc(w.dir)}">复制路径</button>` : ''}<button class="btn" data-act="w-edit">编辑</button><button class="btn" data-act="w-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')
+    : `<div class="empty">做完一个就放进来<div class="empty-act"><button class="btn primary" data-new="work">${ICON.plus}新作品</button></div></div>`;
+}
+function openWork(w){
+  openForm(w ? '编辑作品' : '新作品', [
+    {k: 'name', label: '名称', value: w?.name, req: true},
+    {k: 'note', label: '说明', type: 'textarea', value: w?.note},
+    {k: 'date', label: '日期', type: 'date', value: w ? w.date : todayStr()},
+    {k: 'site', label: '网址', value: w?.site},
+    {k: 'dir', label: '文件夹', value: w?.dir}
+  ], v => {
+    if(v.site && !safeUrl(v.site)){ toast('网址要以 https:// 开头'); return false; }
+    if(w) Object.assign(w, v); else works().unshift({id: uid(), ...v});
+    persist('station-works'); toast(w ? '已保存' : '已放进作品');
+  });
+}
+
 /* ---------- 渲染：目标 ---------- */
 function renderGoals(){
   $('goalList').innerHTML = goals().length ? goals().map(g => {
@@ -1752,18 +1781,19 @@ function renderSide(){
   $('c-services').textContent = svcTotals().soon.length ? svcTotals().soon.length + ' 待续' : '';
   $('c-notes').textContent = notes().length || '';
   $('c-skills').textContent = skills().length || '';
+  $('c-works').textContent = works().length || '';
   $('c-videos').textContent = videos().filter(v => v.stage !== 'posted').length || '';
   $('c-ideas').textContent = ideas().filter(i => i.status === 'new' || i.status === 'think').length || '';
 }
 function renderAll(){
   projects().forEach(p => { if(p.repo && p.repo !== normRepo(p.repo)) p.repo = normRepo(p.repo); }); // 旧数据或云端数据里可能是完整网址
   renderSide(); renderOverview(); renderGoals(); renderTodos(); renderProjects(); renderReview();
-  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos();
+  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos(); renderWorks();
   if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask], #projDetail [data-tinp]')) renderProjDetail();
 }
 
 /* ---------- 路由 ---------- */
-const PAGES = ['overview', 'goals', 'todos', 'projects', 'proj', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
+const PAGES = ['overview', 'goals', 'todos', 'projects', 'proj', 'works', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
 function route(){
   const h = location.hash.slice(1);
   let p = PAGES.includes(h) ? h : 'overview';
@@ -1815,7 +1845,7 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), work: () => openWork(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 $('p-prog').oninput = () => $('p-progv').textContent = $('p-prog').value + '%';
@@ -2011,6 +2041,15 @@ $('ideaList').addEventListener('click', e => {
   if(act === 'i-proj') ideaToProject(i);
   if(act === 'i-edit') openForm('编辑想法', [{k: 'text', label: '想法', value: i.text, req: true}, {k: 'note', label: '补充说明', type: 'textarea', value: i.note}], v => { Object.assign(i, v); persist('station-ideas'); });
   if(act === 'i-del'){ const k = ideas().indexOf(i); ideas().splice(k, 1); persist('station-ideas'); toast('已删除', () => { ideas().splice(k, 0, i); persist('station-ideas'); }); }
+});
+
+/* 作品 */
+$('workList').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if(!b) return;
+  const w = works().find(x => x.id === b.closest('[data-wid]').dataset.wid); if(!w) return;
+  if(b.dataset.act === 'w-copy'){ try{ await navigator.clipboard.writeText(w.dir); toast('已复制，贴到文件管理器的地址栏就能打开'); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } }
+  if(b.dataset.act === 'w-edit') openWork(w);
+  if(b.dataset.act === 'w-del'){ const i = works().indexOf(w); works().splice(i, 1); persist('station-works'); toast('已删除“' + w.name + '”', () => { works().splice(i, 0, w); persist('station-works'); }); }
 });
 
 /* 手机“更多”菜单 */
