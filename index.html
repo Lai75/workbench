@@ -304,7 +304,21 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .section-heading p{margin:0;color:var(--faint);font-size:13px}
 
 /* 项目中心 */
-.pcard{cursor:pointer;text-decoration:none;color:inherit}
+.pcard{position:relative;padding:0;gap:0;overflow:hidden}
+.pcard .cover{aspect-ratio:8/5;width:100%;object-fit:cover;display:grid;place-items:center;padding:0;background:var(--soft);border-bottom:1px solid var(--line);font-size:20px;font-weight:650;color:var(--muted);text-align:center;overflow:hidden}
+.pcard span.cover{padding:0 16px;overflow-wrap:anywhere}
+.pcard .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+.pcard .top{align-items:center}
+.pcard .cat{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere;min-width:0}
+.pcard .name{margin:0;color:inherit;text-decoration:none}
+.pcard .name::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+.pcard .name:focus-visible{outline:none}.pcard .name:focus-visible::after{outline:2px solid var(--acc);outline-offset:-2px}
+.pcard .bar{margin-top:2px}
+.pcard .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pcard .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
+.pcard .foot .btn{position:relative;z-index:1;min-height:34px;font-size:13px;padding:0 12px}
+.covprev{display:flex;align-items:center;gap:10px}.covprev img{width:120px;aspect-ratio:8/5;object-fit:cover;border-radius:var(--r-xs);border:1px solid var(--line)}
+@media(max-width:600px){#p-projects .hstack{min-width:0;max-width:100%}#p-projects .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#p-projects .seg>*{flex:none}#p-projects .ph{flex-wrap:wrap}}
 .pcard:hover{border-color:var(--line2)}
 .ghnew:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 20px 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .ghnew .sub{flex:none;margin-right:2px}
@@ -558,7 +572,6 @@ details.rv b{font-weight:500;color:var(--muted)}
     <a href="#todos" data-p="todos"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></svg>待办<span class="cnt" id="c-todos"></span></a>
     <div class="gt2">推进</div>
     <a href="#projects" data-p="projects"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>项目<span class="cnt" id="c-projects"></span></a>
-    <a href="#works" data-p="works" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>作品<span class="cnt" id="c-works"></span></a>
     <a href="#goals" data-p="goals" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>目标<span class="cnt" id="c-goals"></span></a>
     <a href="#review" data-p="review" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg>每周回顾<span class="cnt" id="c-review"></span></a>
     <div class="gt2">收集</div>
@@ -637,9 +650,9 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 项目 -->
     <section class="page" id="p-projects">
-      <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><button class="btn primary" data-new="proj"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新项目</button></div>
+      <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><div class="hstack"><button class="btn" id="ghRefresh">刷新 GitHub</button><button class="btn primary" data-new="proj"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新项目</button></div></div>
       <section class="box panel">
-        <div class="hd"><div class="hstack"><div class="seg" id="projKind"></div><div class="seg" id="projSeg"></div></div><button class="btn" id="ghRefresh">刷新 GitHub</button></div>
+        <div class="hd"><div class="hstack"><div class="seg" id="projKind"></div><div class="seg" id="projSeg"></div></div></div>
         <div id="ghNew"></div>
         <div class="grid" id="projList"></div>
       </section>
@@ -678,12 +691,6 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2></div></div><div id="skPin"></div></section>
       <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">要自己打 /名字，点名字可复制</p></div></div><div id="skManual"></div></section>
       <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
-    </section>
-
-    <!-- 作品 -->
-    <section class="page" id="p-works">
-      <div class="ph"><div><h1>作品</h1></div><button class="btn primary" data-new="work"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新作品</button></div>
-      <section class="box panel"><div id="workList"></div></section>
     </section>
 
     <!-- 灵感 -->
@@ -778,7 +785,7 @@ details.rv b{font-weight:500;color:var(--muted)}
         <div class="hd"><h2>数据</h2></div>
         <div class="set">
           <p>备份是一段 JSON 文本，复制后可以存到任何地方。</p>
-          <div class="hstack"><button class="btn" id="copyBackup">复制备份</button><button class="btn" id="restoreBackup">恢复备份</button><button class="btn" id="clearFeed">清空最近动态</button></div>
+          <div class="hstack"><button class="btn" id="copyBackup">复制备份</button><button class="btn" id="restoreBackup">恢复备份</button><button class="btn" id="importProj">导入项目</button><input type="file" id="importFile" accept=".json,application/json" hidden><button class="btn" id="clearFeed">清空最近动态</button></div>
         </div>
       </section>
     </section>
@@ -789,12 +796,16 @@ details.rv b{font-weight:500;color:var(--muted)}
   <h3 id="projTitle">新项目</h3>
   <label>项目名<input id="p-name" required></label>
   <label>类型<select id="p-kind"><option value="dev">开发</option><option value="work">工作</option></select></label>
+  <label>分类<input id="p-cat" list="dl-cat" autocomplete="off"><datalist id="dl-cat"></datalist></label>
   <div class="two"><label>状态<select id="p-status"></select></label><label>开始日期<input id="p-start" type="date"></label></div>
   <label>GitHub 仓库<input id="p-repo" placeholder="Lai75/liji-app 或仓库网址"></label>
   <label>线上网址（填了会出现在“我的 App”）<input id="p-site" type="url" placeholder="https://lai75.github.io/liji-app/"></label>
   <label>进度 <span class="num" id="p-progv">0%</span>（添加任务后会自动计算）<input id="p-prog" type="range" min="0" max="100" step="5" value="0"></label>
   <label>下一步要做<input id="p-next"></label>
   <label>其他链接<input id="p-link" type="url" placeholder="https://"></label>
+  <label>文件夹<input id="p-dir" autocomplete="off" spellcheck="false"></label>
+  <label>截图<input id="p-cover" type="file" accept="image/*"></label>
+  <div class="covprev" id="p-covPrev" hidden><img alt="截图预览"><button type="button" class="btn" id="p-covDel">拿掉截图</button></div>
   <label>备注<textarea id="p-note"></textarea></label>
   <div class="btns"><button type="button" class="btn" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
 </form></dialog>
@@ -900,24 +911,25 @@ async function sbRest(path, opts = {}){
 const LISTS = {inbox:['收件箱','#9a7b2f'], work:['工作','#3a6ea5'], life:['生活','#c0613a'], study:['学习','#2f6f5e']};
 const PRI = {high:['高','#d64545'], medium:['中','#c98a12'], low:['低','#8e9aaf'], none:['','#d1d1d6']};
 // 项目状态用分类色板的前六个槽位，按固定顺序分配（图表和标签同色）
-const STATUS = [['dev','进行中','#2a78d6'], ['test','测试中','#eb6834'], ['idea','构思中','#1baf7a'], ['pause','暂停','#eda100'], ['live','已上线','#e87ba4'], ['hw','作业','#6250d6']];
+const STATUS = [['dev','进行中','#2a78d6'], ['test','测试中','#eb6834'], ['idea','构思中','#1baf7a'], ['hw','作业','#6250d6'], ['live','已上线','#e87ba4'], ['done','已完成','var(--faint)'], ['pause','暂停','#eda100']];
 const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => s[1];
 // 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
 const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
-  'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {})};
+  'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {}),
+  'station-covers': store.get('station-covers', {})}; // 截图：项目 id → 缩小过的图。单独放，改项目时不用跟着传
 const projects = () => data['station-projects'], settings = () => data['station-settings'];
 const goals = () => data['station-goals'], reviews = () => data['station-reviews'];
 ['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works'].forEach(k => data[k] = store.get(k, []));
-const videos = () => data['station-videos'], works = () => data['station-works'];
+const videos = () => data['station-videos'], works = () => data['station-works'], covers = () => data['station-covers'];
 data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
 const services = () => data['station-services'], notes = () => data['station-notes'], ideas = () => data['station-ideas'];
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let tasks = [], loggedIn = false;
-let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pkind: 'all'};
+let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: ''};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -953,8 +965,14 @@ function stamp(key){
   for(const id of snap[key].keys()) if(!cur.has(id)) st[id] = -now;
   store.set(STAMPS, all); takeSnap(key);
 }
-function persist(key){
+let coversFresh = false; // 截图大，每次打开页面或改过截图才同步，不跟着每分钟那次
+function persist(key, keepDate){
   if(stale()) return;
+  if(key === 'station-covers') coversFresh = false;
+  if(key === 'station-projects' && !keepDate) projects().forEach(p => { // 记下最后改动的日子
+    const was = snap[key].get(String(p.id));
+    if(was === undefined ? !p.last : was !== canon(p)) p.last = todayStr();
+  });
   stamp(key); store.set('station-dirty', 1); // 还没上传；换账号时要先提醒
   store.set(key, data[key]); meta[key] = Date.now(); store.set('station-sync-meta', meta);
   renderAll();
@@ -1006,9 +1024,11 @@ async function syncOnce(){
     return;
   }
   setLogin(true); setSync('同步中…');
+  const keys = coversFresh ? KEYS.filter(k => k !== 'station-covers') : KEYS;
+  coversFresh = true;
   let changed = shownDay !== todayStr();
   try{
-    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${KEYS.join(',')})`);
+    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${keys.join(',')})`);
     if(stale()) return;
     const cloud = Object.fromEntries(rows.map(r => [r.key, r])), now = Date.now(), push = [];
     const q = store.get(TODO_Q, []), allTasks = applyTodoQ(cloud['shiji-tasks']?.value, q);
@@ -1017,7 +1037,7 @@ async function syncOnce(){
     store.set(TODOS, tasks);
     // 从这里到合并完不能 await，不然中途的改动会漏记
     const ls = store.get(STAMPS, {}), cs = cloud[STAMPS]?.value || {}, stamps = mergeStamps(ls, cs);
-    for(const key of KEYS){
+    for(const key of keys){
       const c = cloud[key], cloudAt = c ? Date.parse(c.updated_at) : 0, localAt = meta[key] || 0;
       if(!c){ if(localAt && data[key]) push.push(key); continue; }
       const before = canon(data[key]);
@@ -1040,6 +1060,7 @@ async function syncOnce(){
     if(!syncAgain) try{ localStorage.removeItem('station-dirty'); }catch(e){}
     setSync('已同步 ' + new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'}));
   }catch(e){
+    coversFresh = false;
     setSync(e instanceof TypeError ? '暂存本机，联网后再同步' : '同步失败：' + e.message);
     if(!session) setLogin(false);
   }
@@ -1085,14 +1106,14 @@ function parseBackup(text){
   for(const key of KEYS){
     const v = o?.[key.replace('station-', '')];
     if(v === undefined || v === null) continue;
-    if(key === 'station-settings' ? !obj(v) : key === 'station-reviews' ? !obj(v) || !Object.values(v).every(obj) : !Array.isArray(v) || !v.every(obj)) return null;
+    if(key === 'station-settings' || key === 'station-covers' ? !obj(v) : key === 'station-reviews' ? !obj(v) || !Object.values(v).every(obj) : !Array.isArray(v) || !v.every(obj)) return null;
     out[key] = v;
   }
   return out['station-projects'] ? out : null;
 }
 function replaceData(part){ // 返回换之前的，给撤销用；备份里没有的那几类不动
   if(stale()) return {};
-  const old = {}, now = Date.now();
+  const old = {}, now = Date.now(); coversFresh = false;
   for(const key of Object.keys(part)){ old[key] = data[key]; data[key] = part[key]; stamp(key); store.set(key, data[key]); meta[key] = now; }
   store.set('station-sync-meta', meta); store.set('station-dirty', 1);
   renderAll();
@@ -1258,7 +1279,7 @@ function renderOverview(){
   }else if(goals().length){
     nextAction = {title: '为本周选几步', copy: '从长期目标里挑出这周能完成的小步骤。', href: '#goals', label: '去安排本周计划'};
   }else{
-    const activeProject = projects().find(isActive);
+    const activeProject = byRecent(projects().filter(isActive))[0];
     nextAction = activeProject
       ? {title: `继续推进「${activeProject.name}」`, copy: activeProject.next ? `下一步：${activeProject.next}` : '打开项目，补上清楚的下一步。', href: `#proj-${activeProject.id}`, label: '打开项目'}
       : {title: '先定一件想推进的事', copy: '有明确结果就设成目标；还没想清楚的念头，可以先放进灵感箱。', href: '#goals', label: '设定一个目标'};
@@ -1318,9 +1339,8 @@ function renderOverview(){
       <div class="nums"><span>完成 <b class="num" style="color:var(--ink)">${gs.pct}%</b></span><span>时间已过 ${gs.time ?? '–'}%</span>${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}</div></div>`; }).join('')
     : `<div class="notice"><span>写下一个两年后想达成的大目标，再拆成小步骤</span><button class="btn" data-new="goal">${ICON.plus}新目标</button></div>`;
 
-  // 正在推进的项目（和项目页「正在推进」用同一个定义）
-  const order = {dev: 0, hw: 0, test: 1, idea: 2, live: 3};
-  const act = projects().filter(isActive).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9)).slice(0, 5);
+  // 正在推进的项目（和项目页「正在推进」用同一个定义），只放最近有动静的 5 个
+  const act = byRecent(projects().filter(isActive)).slice(0, 5);
   $('ovProj').innerHTML = act.length ? act.map(p => { const s = ST[p.status] || ST.dev, prog = projProg(p), gh = p.repo && GH[p.repo], bugs = (p.bugs || []).filter(b => !b.fixed).length, t = p.tasks || [];
     return `<a class="orow" href="#proj-${esc(p.id)}"><div class="l1"><b>${esc(p.name)}</b><span class="num">${prog}%</span></div>
       <div class="bar"><i style="width:${prog}%"></i></div>
@@ -1408,7 +1428,7 @@ async function ghLoad(repo, force){
 let ghBusy = false, ghPending = false;
 async function ghRefreshAll(force){
   if(ghBusy){ if(force) ghPending = true; return; } ghBusy = true;
-  const repos = [...new Set(projects().map(p => normRepo(p.repo)).filter(Boolean))];
+  const repos = [...new Set(projects().filter(p => force || p.status !== 'done').map(p => normRepo(p.repo)).filter(Boolean))];
   for(const r of repos) await ghLoad(r, force);
   ghBusy = false; renderAll();
   if(ghPending){ ghPending = false; ghRefreshAll(true); }
@@ -1452,6 +1472,48 @@ function checkAllSites(){ projects().forEach(p => p.site && checkSite(p.site)); 
 const siteLabel = url => ({up: '<span class="dotlab up" title="网址能连上（不代表页面没有出错）">能连上</span>', down: '<span class="dotlab down">连不上</span>', checking: '<span class="dotlab" style="color:var(--faint)">检查中</span>'})[siteState[url]] || '';
 const agoIso = iso => iso ? ago(Date.parse(iso)) : '';
 
+/* 项目合并-开始（dev/test-sync.js 会抠这一段出来跑）
+   旧的「作品」和导入文件都走这里：仓库、网址或名称相同就算同一个项目，只补空着的栏，不动写过的 */
+const coverOk = v => typeof v === 'string' && v.length < 3e5 && /^data:image\/(webp|jpeg|png);base64,[\w+/=]+$/.test(v);
+function mergeProjects(list){
+  const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '', day = v => /^\d{4}-\d\d-\d\d$/.test(v) ? v : '';
+  const url = v => str(v, 2000).replace(/\/+$/, '').toLowerCase(), n = {added: 0, filled: 0, covers: 0}, fresh = [];
+  for(const x of list){
+    const name = str(x?.name, 200); if(!name) continue;
+    const site = safeUrl(str(x.site, 2000)), away = /^https:\/\/claude\.ai\//i.test(site); // claude.ai 的页面探测不到，不当网站
+    const rec = {repo: normRepo(str(x.repo, 200)), site: away ? '' : site, link: safeUrl(str(x.link, 2000)) || (away ? site : ''), cat: str(x.cat, 40), dir: str(x.dir, 500), note: str(x.note, 5000), last: day(x.last)};
+    const urls = [rec.site, rec.link].map(url).filter(Boolean);
+    let p = projects().find(p => (rec.repo && normRepo(p.repo) === rec.repo) || [p.site, p.link].map(url).some(u => u && urls.includes(u)) || (p.name || '').trim().toLowerCase() === name.toLowerCase());
+    if(p){
+      let did = false;
+      for(const k in rec) if(rec[k] && !p[k]){ p[k] = rec[k]; did = true; }
+      if(did) n.filled++;
+    }else{
+      p = {id: str(x.id, 80) || uid(), name, status: ST[x.status] ? x.status : 'done', kind: 'dev', progress: 0, next: '', start: day(x.start), tasks: [], bugs: [], versions: [], ...rec};
+      fresh.push(p); n.added++;
+    }
+    if(!covers()[p.id] && coverOk(x.cover)){ covers()[p.id] = x.cover; n.covers++; }
+  }
+  projects().push(...fresh);
+  if(n.added || n.filled) persist('station-projects', true);
+  if(n.covers) persist('station-covers');
+  return n;
+}
+// 「作品」页并进项目了：搬一次，搬过的记在设置里；原来那份留着
+function moveWorks(){
+  if(session && !synced) return;
+  const seen = settings().worksIn || [], list = works().filter(w => w && !seen.includes(w.id));
+  if(!list.length) return;
+  mergeProjects(list.map(w => ({...w, id: 'w-' + w.id, status: 'done', start: w.date, last: w.date}))); // 固定 id，两台设备各搬一次也不会变两份
+  settings().worksIn = [...seen, ...list.map(w => w.id)]; persist('station-settings');
+}
+/* 项目合并-结束 */
+const catOf = p => p.cat || (p.kind === 'work' ? '工作' : '开发');
+const lastDay = p => [p.last, p.logs?.[0]?.date, GH[p.repo]?.info?.pushed && localDate(new Date(GH[p.repo].info.pushed))].filter(Boolean).sort().pop() || '';
+const byRecent = list => list.map(p => [lastDay(p), p]).sort((a, b) => b[0].localeCompare(a[0])).map(x => x[1]);
+const openUrl = p => safeUrl(p.site) || safeUrl(p.link) || (p.repo ? 'https://github.com/' + p.repo : '');
+async function copyDir(dir){ try{ await navigator.clipboard.writeText(dir); toast('已复制，贴到文件管理器的地址栏就能打开'); }catch(e){ toast('复制失败，浏览器不允许访问剪贴板'); } }
+
 /* ---------- 渲染：项目列表 ---------- */
 function logPanel(p){
   const logs = p.logs || [];
@@ -1471,10 +1533,11 @@ function projSummary(p){
 }
 function renderProjects(){
   const every = projects(), order = Object.fromEntries(STATUS.map((s, i) => [s[0], i]));
-  const all = every.filter(p => ui.pkind === 'all' || (p.kind || 'dev') === ui.pkind);
-  const n = numbers();
-  $('projKind').hidden = !every.some(p => p.kind === 'work');
-  $('projKind').innerHTML = '<span class="seg-l">类型</span>' + [['all', '全部'], ['dev', '开发'], ['work', '工作']].map(([k, l]) => `<button data-k="${k}" class="${ui.pkind === k ? 'on' : ''}">${l} ${k === 'all' ? every.length : every.filter(p => (p.kind || 'dev') === k).length}</button>`).join('');
+  const cats = Object.entries(every.reduce((m, p) => (m[catOf(p)] = (m[catOf(p)] || 0) + 1, m), Object.create(null))).sort((a, b) => b[1] - a[1]);
+  if(!cats.some(([c]) => c === ui.pcat)) ui.pcat = '';
+  const all = every.filter(p => !ui.pcat || catOf(p) === ui.pcat);
+  $('projKind').hidden = cats.length < 2;
+  $('projKind').innerHTML = '<span class="seg-l">分类</span>' + [['', every.length], ...cats].map(([c, k]) => `<button data-k="${esc(c)}" class="${ui.pcat === c ? 'on' : ''}">${esc(c) || '全部'} ${k}</button>`).join('');
   $('projSub').textContent = all.length ? `${all.length} 个项目 · ${all.filter(isActive).length} 个正在推进` : '';
   // 状态筛选：只显示有项目的状态（当前选中的除外）
   $('projSeg').innerHTML = '<span class="seg-l">状态</span>' + [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
@@ -1489,14 +1552,17 @@ function renderProjects(){
     : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个${oldNote}</span>${miss.map(r =>
         `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>`
     : hidden ? `<span class="sub">没有新仓库${oldNote}</span>` : '';
-  const list = all.filter(p => ui.proj === 'all' || p.status === ui.proj).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+  const list = byRecent(all.filter(p => ui.proj === 'all' || p.status === ui.proj)).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   $('projList').innerHTML = list.length ? list.map(p => {
     const s = ST[p.status] || ST.dev, prog = projProg(p);
-    return `<a class="proj pcard" href="#proj-${esc(p.id)}">
-      <div class="top"><div><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span>${p.kind === 'work' ? ' <span class="plat">工作</span>' : ''}<div class="name">${esc(p.name)}</div></div><span class="num" style="font-weight:600">${prog}%</span></div>
-      <div class="bar"><i style="width:${prog}%"></i></div>
-      ${p.next ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : ''}
-      ${projSummary(p)}</a>`;
+    const img = covers()[p.id], url = openUrl(p), day = lastDay(p), done = p.status === 'done', going = !done && (prog > 0 || p.tasks?.length);
+    return `<article class="proj pcard">${coverOk(img) ? `<img class="cover" src="${img}" alt="">` : `<span class="cover" aria-hidden="true">${esc(p.name)}</span>`}
+      <div class="in"><div class="top"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span><span class="cat">${esc(catOf(p))}</span></div>
+      <a class="name" href="#proj-${esc(p.id)}">${esc(p.name)}</a>
+      ${going ? `<div class="bar"><i style="width:${prog}%"></i></div>` : ''}
+      ${p.next && !done ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+      ${done ? '' : projSummary(p)}${day ? `<div class="chips"><span>${done ? '' : '最后更新 '}${md(day)}</span></div>` : ''}
+      ${url || p.dir ? `<div class="foot">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}${p.dir ? `<button type="button" class="btn" data-pcopy="${esc(p.id)}" title="${esc(p.dir)}">复制路径</button>` : ''}</div>` : ''}</div></article>`;
   }).join('') : `<div class="empty" style="grid-column:1/-1">${all.length ? '这个状态下没有项目' : `还没有项目<div class="empty-act"><button class="btn primary" data-new="proj">${ICON.plus}新项目</button></div>`}</div>`;
 }
 
@@ -1551,7 +1617,8 @@ function renderProjDetail(){
         <div class="hstack">${svc.length ? '' : `<button class="btn" data-act="svc-add">${ICON.plus}服务</button>`}${nts.length ? '' : `<button class="btn" data-act="note-add">${ICON.plus}笔记</button>`}<button class="btn" data-act="p-edit">编辑</button><button class="btn" data-act="p-del">删除</button></div></div>
       <div class="links">${p.repo ? `<a class="btn" href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">GitHub${ICON.ext}</a>` : ''}
         ${safeUrl(p.site) ? `<a class="btn" href="${esc(p.site)}" target="_blank" rel="noopener">打开网站${ICON.ext}</a><span class="sub" style="align-self:center">${siteLabel(p.site)}</span>` : ''}
-        ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接${ICON.ext}</a>` : ''}</div>
+        ${safeUrl(p.link) ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">其他链接${ICON.ext}</a>` : ''}
+        ${p.dir ? `<button class="btn" data-act="p-copy" title="${esc(p.dir)}">复制路径</button>` : ''}</div>
       <div><div class="prow"><span>${t.length ? `任务完成 ${t.filter(x => x.status === 'done').length}/${t.length}` : '还没有任务，进度按手动填写'}${p.start ? ' · ' + esc(p.start) + ' 开始' : ''}</span><span class="num" style="color:var(--ink);font-weight:600">${prog}%</span></div>
         <div class="bar" style="height:6px"><i style="width:${prog}%"></i></div></div>
       <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<button type="button" class="note tedit" data-act="p-edit" title="点击修改备注">${esc(p.note)}</button>` : ''}
@@ -1834,28 +1901,6 @@ function ideaToProject(i){
   location.hash = 'proj-' + p.id; toast('已转成项目，接着拆任务吧');
 }
 
-/* ---------- 作品 ---------- */
-function renderWorks(){
-  const list = [...works()].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-  $('workList').innerHTML = list.length ? list.map(w => `<div class="idea" data-wid="${esc(w.id)}"><div><button type="button" class="t tedit" data-act="w-edit" title="点击修改">${esc(w.name)}</button>${w.note ? `<div class="note">${esc(w.note)}</div>` : ''}
-      <div class="meta">${w.date ? `<span>${esc(w.date)}</span>` : ''}</div></div>
-      <div class="iacts">${safeUrl(w.site) ? `<a class="btn" href="${esc(w.site)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}${w.dir ? `<button class="btn" data-act="w-copy" title="${esc(w.dir)}">复制路径</button>` : ''}<button class="btn" data-act="w-edit">编辑</button><button class="btn" data-act="w-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')
-    : `<div class="empty">做完一个就放进来<div class="empty-act"><button class="btn primary" data-new="work">${ICON.plus}新作品</button></div></div>`;
-}
-function openWork(w){
-  openForm(w ? '编辑作品' : '新作品', [
-    {k: 'name', label: '名称', value: w?.name, req: true},
-    {k: 'note', label: '说明', type: 'textarea', value: w?.note},
-    {k: 'date', label: '日期', type: 'date', value: w ? w.date : todayStr()},
-    {k: 'site', label: '网址', value: w?.site},
-    {k: 'dir', label: '文件夹', value: w?.dir}
-  ], v => {
-    if(v.site && !safeUrl(v.site)){ toast('网址要以 https:// 开头'); return false; }
-    if(w) Object.assign(w, v); else works().unshift({id: uid(), ...v});
-    persist('station-works'); toast(w ? '已保存' : '已放进作品');
-  });
-}
-
 /* ---------- 渲染：目标 ---------- */
 function renderGoals(){
   $('goalList').innerHTML = goals().length ? goals().map(g => {
@@ -1939,21 +1984,20 @@ function renderSide(){
   $('c-services').textContent = svcTotals().soon.length ? svcTotals().soon.length + ' 待续' : '';
   $('c-notes').textContent = notes().length || '';
   $('c-skills').textContent = skills().length || '';
-  $('c-works').textContent = works().length || '';
   $('c-videos').textContent = videos().filter(v => v.stage !== 'posted').length || '';
   $('c-ideas').textContent = ideas().filter(i => i.status === 'new' || i.status === 'think').length || '';
 }
 function renderAll(){
   projects().forEach(p => { if(p.repo && p.repo !== normRepo(p.repo)) p.repo = normRepo(p.repo); }); // 旧数据或云端数据里可能是完整网址
   renderSide(); renderOverview(); renderGoals(); renderTodos(); renderProjects(); renderReview();
-  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos(); renderWorks();
+  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos();
   if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask], #projDetail [data-tinp]')) renderProjDetail();
 }
 
 /* ---------- 路由 ---------- */
-const PAGES = ['overview', 'goals', 'todos', 'projects', 'proj', 'works', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
+const PAGES = ['overview', 'goals', 'todos', 'projects', 'proj', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
 function route(){
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).replace(/^works$/, 'projects'); // 旧书签
   let p = PAGES.includes(h) ? h : 'overview';
   if(h.startsWith('proj-')){ p = 'proj'; ui.pid = h.slice(5); renderProjDetail(); }
   if(p === 'proj' && !h.startsWith('proj-')) p = 'projects';
@@ -1973,7 +2017,8 @@ function seg(id, attr, fn){ $(id).addEventListener('click', e => { const b = e.t
 seg('todoSeg', 'f', v => { ui.todo = v; $('todoSeg').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.f === v)); renderTodos(); });
 seg('listChips', 'l', v => { ui.list = v; renderTodos(); });
 seg('projSeg', 's', v => { ui.proj = v; renderProjects(); });
-seg('projKind', 'k', v => { ui.pkind = v; renderProjects(); });
+seg('projKind', 'k', v => { ui.pcat = v; renderProjects(); });
+$('projList').addEventListener('click', e => { const b = e.target.closest('[data-pcopy]'); if(b) copyDir(findProj(b.dataset.pcopy)?.dir || ''); });
 $('todoSearch').addEventListener('input', e => { ui.q = e.target.value.trim(); renderTodos(); });
 $('todoQuick').addEventListener('submit', e => {
   e.preventDefault();
@@ -2007,6 +2052,16 @@ $('restoreBackup').onclick = () => openForm('恢复备份', [{k: 'text', label: 
   const old = replaceData(part);
   toast('已恢复备份', () => replaceData(old));
 });
+$('importProj').onclick = () => $('importFile').click();
+$('importFile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if(!f) return;
+  let list; try{ list = JSON.parse(await f.text()).workbenchProjects; }catch(err){}
+  if(!Array.isArray(list)){ toast('这不是项目导入文件'); return; }
+  const old = JSON.parse(JSON.stringify({'station-projects': projects(), 'station-covers': covers()})), n = mergeProjects(list);
+  if(!n.added && !n.filled && !n.covers){ toast('都已经在里面了'); return; }
+  location.hash = 'projects';
+  toast(`新增 ${n.added} 个项目，补充 ${n.filled} 个，加了 ${n.covers} 张截图`, () => replaceData(old));
+};
 $('clearFeed').onclick = () => { const old = feed; feed = []; store.set('station-feed', feed); renderAll(); toast('已清空', () => { feed = old; store.set('station-feed', feed); renderAll(); }); };
 
 // <dialog> 自带焦点陷阱、背景 inert、Esc 关闭、关闭后把焦点还回去
@@ -2014,15 +2069,33 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), work: () => openWork(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
+// 截图缩成 480×300：太长或太扁的整张放进去，其余填满
+let coverDraft; // undefined = 没动，'' = 拿掉
+async function shrink(file){
+  const img = await createImageBitmap(file), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 480; c.height = 300;
+  const r = img.width / img.height, k = (r < 1.2 || r > 2.2 ? Math.min : Math.max)(480 / img.width, 300 / img.height), w = img.width * k, h = img.height * k;
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 480, 300); g.drawImage(img, (480 - w) / 2, (300 - h) / 2, w, h);
+  const webp = c.toDataURL('image/webp', .75); return webp.startsWith('data:image/webp') ? webp : c.toDataURL('image/jpeg', .8);
+}
+function showCover(v){ $('p-covPrev').hidden = !coverOk(v); if(coverOk(v)) $('p-covPrev').querySelector('img').src = v; }
+$('p-cover').onchange = async e => {
+  const f = e.target.files[0], id = editingProj; if(!f) return;
+  try{ const v = await shrink(f); if(id === editingProj && $('projSheet').open){ coverDraft = v; showCover(v); } }
+  catch(err){ e.target.value = ''; toast('这张图片读不出来，换一张试试'); }
+};
+$('p-covDel').onclick = () => { coverDraft = ''; $('p-cover').value = ''; showCover(''); };
 $('p-prog').oninput = () => $('p-progv').textContent = $('p-prog').value + '%';
 function openProj(p){
   editingProj = p ? p.id : null; $('projTitle').textContent = p ? '编辑项目' : '新项目';
   $('p-name').value = p?.name || ''; $('p-status').value = p?.status || 'dev'; $('p-prog').value = p?.progress ?? 0; $('p-prog').oninput();
   $('p-next').value = p?.next || ''; $('p-link').value = p?.link || ''; $('p-start').value = p?.start || todayStr(); $('p-note').value = p?.note || '';
   $('p-repo').value = p?.repo || ''; $('p-site').value = p?.site || ''; $('p-kind').value = p?.kind || 'dev';
+  $('p-cat').value = p?.cat || ''; $('p-cat').placeholder = p ? catOf(p) : ''; $('p-dir').value = p?.dir || '';
+  $('dl-cat').innerHTML = [...new Set(projects().map(catOf))].map(c => `<option value="${esc(c)}">`).join('');
+  coverDraft = undefined; $('p-cover').value = ''; showCover(p && covers()[p.id]);
   open('projSheet');
 }
 $('projForm').addEventListener('submit', e => {
@@ -2030,12 +2103,14 @@ $('projForm').addEventListener('submit', e => {
   const repoIn = $('p-repo').value.trim(), repo = normRepo(repoIn);
   if(repoIn && !repo){ toast('GitHub 仓库请写成 用户名/仓库名，例如 Lai75/liji-app'); return; }
   const rec = {name: $('p-name').value.trim(), status: $('p-status').value, progress: +$('p-prog').value || 0, repo, site: $('p-site').value.trim(),
-    next: $('p-next').value.trim(), link: $('p-link').value.trim(), start: $('p-start').value, note: $('p-note').value.trim(), kind: $('p-kind').value};
+    next: $('p-next').value.trim(), link: $('p-link').value.trim(), start: $('p-start').value, note: $('p-note').value.trim(), kind: $('p-kind').value, cat: $('p-cat').value.trim(), dir: $('p-dir').value.trim()};
   if(!rec.name) return;
   const ex = editingProj && projects().find(p => p.id === editingProj);
   if(ex){ log(`更新了项目「${rec.name}」`, 'var(--blue)'); Object.assign(ex, rec); }
-  else { projects().unshift({id: uid(), tasks: [], bugs: [], versions: [], ...rec}); log(`新建了项目「${rec.name}」`, 'var(--yellow)'); }
-  close('projSheet'); persist('station-projects'); toast(ex ? '已保存' : '项目已添加');
+  const id = ex ? ex.id : uid();
+  if(!ex){ projects().unshift({id, tasks: [], bugs: [], versions: [], ...rec}); log(`新建了项目「${rec.name}」`, 'var(--yellow)'); }
+  close('projSheet'); persist('station-projects');
+  if(coverDraft !== undefined){ if(coverDraft) covers()[id] = coverDraft; else delete covers()[id]; persist('station-covers'); } toast(ex ? '已保存' : '项目已添加');
   if(rec.repo) ghLoad(rec.repo, true).then(renderAll);
   if(rec.site) checkSite(rec.site);
 });
@@ -2048,14 +2123,16 @@ function projAct(e){
   const tid = b.closest('[data-tid]')?.dataset.tid, task = tid && p.tasks.find(x => x.id === tid);
   const bid = b.closest('[data-bid]')?.dataset.bid, bug = bid && p.bugs.find(x => x.id === bid);
   if(act === 'p-edit') openProj(p);
+  if(act === 'p-copy') copyDir(p.dir);
   if(act === 'next-done'){ const old = p.next; p.next = '';
     const match = old && p.tasks.find(x => x.status !== 'done' && x.title === old);
     if(match){ match.status = 'done'; match.doneAt = todayStr(); }
     if(p.kind === 'work' || !p.repo) (p.logs = p.logs || []).unshift({id: uid(), date: todayStr(), text: '完成：' + old, next: ''});
     log(`项目「${p.name}」完成：${old}`, 'var(--green)'); persist('station-projects'); renderProjDetail();
     document.querySelector('#projDetail [data-form="next"] input')?.focus(); toast('做完了，写下一步吧'); }
-  if(act === 'p-del'){ const i = projects().indexOf(p); projects().splice(i, 1); persist('station-projects'); location.hash = 'projects';
-    toast('已删除“' + p.name + '”', () => { projects().splice(i, 0, p); persist('station-projects'); }); }
+  if(act === 'p-del'){ const i = projects().indexOf(p); const img = covers()[p.id]; projects().splice(i, 1); persist('station-projects'); location.hash = 'projects';
+    if(img){ delete covers()[p.id]; persist('station-covers'); }
+    toast('已删除“' + p.name + '”', () => { projects().splice(i, 0, p); persist('station-projects'); if(img){ covers()[p.id] = img; persist('station-covers'); } }); }
   if(task && act === 't-toggle'){
     const done = task.status !== 'done';
     task.status = done ? 'done' : 'todo'; task.doneAt = done ? todayStr() : undefined;
@@ -2210,15 +2287,6 @@ $('ideaList').addEventListener('click', e => {
   if(act === 'i-proj') ideaToProject(i);
   if(act === 'i-edit') openForm('编辑想法', [{k: 'text', label: '想法', value: i.text, req: true}, {k: 'note', label: '补充说明', type: 'textarea', value: i.note}], v => { Object.assign(i, v); persist('station-ideas'); });
   if(act === 'i-del'){ const k = ideas().indexOf(i); ideas().splice(k, 1); persist('station-ideas'); toast('已删除', () => { ideas().splice(k, 0, i); persist('station-ideas'); }); }
-});
-
-/* 作品 */
-$('workList').addEventListener('click', async e => {
-  const b = e.target.closest('button[data-act]'); if(!b) return;
-  const w = works().find(x => x.id === b.closest('[data-wid]').dataset.wid); if(!w) return;
-  if(b.dataset.act === 'w-copy'){ try{ await navigator.clipboard.writeText(w.dir); toast('已复制，贴到文件管理器的地址栏就能打开'); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } }
-  if(b.dataset.act === 'w-edit') openWork(w);
-  if(b.dataset.act === 'w-del'){ const i = works().indexOf(w); works().splice(i, 1); persist('station-works'); toast('已删除“' + w.name + '”', () => { works().splice(i, 0, w); persist('station-works'); }); }
 });
 
 /* 手机“更多”菜单 */
@@ -2436,7 +2504,7 @@ $('rvForm').addEventListener('submit', e => {
 $('acctOut').hidden = !!session; $('acctIn').hidden = !session;
 route();
 renderAll();
-sync().finally(seedAgSkills);
+sync().finally(() => { seedAgSkills(); moveWorks(); });
 ghRefreshAll(false); ghLoadRepos(false); checkAllSites();
 setInterval(() => { if(document.visibilityState === 'visible'){ ghRefreshAll(false); ghLoadRepos(false); } }, 10 * 60e3);
 setInterval(() => { if(document.visibilityState === 'visible' && loggedIn) sync(); }, 60000);

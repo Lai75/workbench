@@ -16,6 +16,7 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     localStorage: {getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k), key: i => [...ls.keys()][i], get length(){ return ls.size; }}, window: {addEventListener(){}},
     store: {get: (k, f) => ls.has(k) ? JSON.parse(ls.get(k)) : f, set: (k, v) => ls.set(k, JSON.stringify(v))},
     sbRest: async (p, o) => {
+      d.coverReads = (d.coverReads || 0) + (!o && p.includes('station-covers'));
       await new Promise(r => setTimeout(r, 1));
       if(!d.online) throw d.err = vm.runInContext('new TypeError("offline")', ctx);
       if(o){ d.pushes++; for(const r of JSON.parse(o.body)) cloud[r.key] = reorder(r); return null; }
@@ -26,6 +27,7 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     const renderAll = () => { d.renders++; skills(); }; let tasks = [];
     ${cut("const KEYS = ['station", '// 项目进度')} let meta = store.get('station-sync-meta', {});
     ${cut('/* 同步-开始', '/* 同步-结束 */')}
+    const safeUrl = u => /^https?:\\/\\//i.test(u || '') ? u : ''; ${cut('function normRepo(', 'let GH =')} ${cut('const STATUS = [', 'const stName')} ${cut('/* 项目合并-开始', '/* 项目合并-结束 */')}
     ${cut('const SKILLS = {', 'const TOOLS =')} ${cut('const skTools =', '\n')}
     ${cut('const AG_BUILTIN = [', 'const STAR =')}`, ctx);
   d.run = c => vm.runInContext(c, ctx); d.get = c => JSON.parse(d.run(`JSON.stringify(${c})`) ?? 'null');
@@ -111,6 +113,25 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     await a.do(`var old = replaceData(parseBackup(${JSON.stringify(text)}))`); await b.sync();
     for(const d of [a, b]){ assert.deepEqual(d.get('projects().map(p => p.id)').sort(), ['p1', 'p2']); assert.equal(d.get('skills()').length, 2, '备份里没有的类别不动'); }
     await a.do('replaceData(old)'); await b.sync(); assert.deepEqual(b.get('projects().map(p => p.id)').sort(), ['p2', 'p7']);
+  }
+  { // 作品搬进项目：两台各搬一次也只有一份，删掉的不回来，原来那份留着
+    const c = copy(mine); c['station-works'] = row([{id: 'a', name: '贺卡', date: '2026-12-01', site: 'https://claude.ai/artifact/x', dir: 'D:/卡'}, {id: 'b', name: ' 黎记', note: '补的说明', dir: 'D:/黎记'}]);
+    const a = device(c), b = device(c); a.run('var img = "data:image/webp;base64,AAAA"');
+    await a.open(); await b.open(); await a.do('moveWorks()'); b.online = false; await b.sync(); b.run('synced = false; moveWorks()'); assert.equal(b.get('projects()').length, 2, '还没同步过不能搬');
+    b.online = true; await b.do('synced = true; moveWorks()'); await b.sync(); await a.sync();
+    for(const d of [a, b]) assert.deepEqual(d.get('projects().map(p => [p.id, p.name, p.status ?? null, p.dir ?? null])'), [['p1', '黎记', null, 'D:/黎记'], ['p2', '工作台', null, null], ['w-a', '贺卡', 'done', 'D:/卡']]);
+    assert.equal(a.get("projects()[2].link"), 'https://claude.ai/artifact/x'); assert.equal(a.get('works()').length, 2);
+    await a.do("projects().splice(2, 1); persist('station-projects'); moveWorks()"); await b.sync(); await b.do('moveWorks()'); assert.equal(b.get('projects()').length, 2, '删掉的作品又回来了');
+    // 导入：只补空栏，再导一次不重复，乱的不收；截图不跟着每次同步
+    const file = "[{name: '工作台', cat: '应用', status: 'live', next: '别盖', note: '说明', last: '2026-12-20', cover: img}, {name: '新', status: 'dev', cover: 'data:image/svg+xml;base64,AAAA', site: 'javascript:1'}, {name: ''}, null, 3]";
+    await a.do("projects()[1].note = '我写的'; projects()[1].next = '我的下一步'; persist('station-projects')");
+    await a.do(`var n = mergeProjects(${file})`); assert.deepEqual(a.get('n'), {added: 1, filled: 1, covers: 1});
+    assert.deepEqual(a.get('(({cat, note, next, status}) => ({cat, note, next, status: status ?? null}))(projects()[1])'), {cat: '应用', note: '我写的', next: '我的下一步', status: null});
+    assert.deepEqual(a.get('(({site, status}) => ({site, status}))(projects()[2])'), {site: '', status: 'dev'}); assert.deepEqual(a.get(`mergeProjects(${file})`), {added: 0, filled: 0, covers: 0});
+    assert.equal(c['station-covers'].value.p2, 'data:image/webp;base64,AAAA'); const reads = a.coverReads; await a.sync(); await a.do("projects()[0].next = 'x'; persist('station-projects')"); assert.equal(a.coverReads, reads, '截图跟着每次同步下载了');
+    const again = device(c, b.ls); await again.open(); assert.equal(again.get('covers().p2'), 'data:image/webp;base64,AAAA', '另一台重开后要看得到截图');
+    await again.do("covers().p1 = 'data:image/webp;base64,BBBB'; persist('station-covers')"); await a.do("delete covers().p2; persist('station-covers')"); assert.deepEqual(Object.keys(c['station-covers'].value), ['p1'], '两台各改截图要都留得住');
+    assert.equal(a.get('projects()[0].last'), a.get('todayStr()'));
   }
   console.log('工作台同步自检全部通过');
 })().catch(e => { console.error(e); process.exit(1); });

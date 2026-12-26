@@ -26,7 +26,7 @@
 </div>
 <iframe id="app"></iframe>
 <script>
-const PAGES = ['overview','todos','projects','services','notes','works','ideas','videos','goals','review','prefs','proj-w1','proj-p1','proj-o1','proj-m0'];
+const PAGES = ['overview','todos','projects','services','notes','ideas','videos','goals','review','prefs','proj-w1','proj-p1','proj-o1','proj-m0'];
 const WIDTHS = [1440, 1100, 900, 760, 600, 390];
 const q = new URLSearchParams(location.search);
 let state = {data: q.get('data') || 'seed.js', page: q.get('page') || 'overview', width: +(q.get('width') || 1440), theme: q.get('theme') || 'light'};
