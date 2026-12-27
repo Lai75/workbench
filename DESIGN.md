@@ -93,6 +93,7 @@ The user sorts life into areas, so colour is the map. Each area owns one hue, an
 - `工作`: work todos (黎记 `工作` list), projects and links, split into two sub pages, never side by side: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Project tasks stay inside the project and never appear in the todo list.
 - `学业`: todos from the 黎记 `学习` list, projects, goals and notes the user files under it (hue 300).
 - `自己的兴趣`: projects, ideas, notes, skills.
+- `工作` and `想发展的` each have an editable home page (todos from all sub pages, a memo, projects or directions) above their sub pages.
 - `想发展的`: sub pages, never one mixed page: short videos, and one page per direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
 - `生活`: every other 黎记 list, goals, services and costs.
 - Never guess an area from words in a note or goal title. Use what the user picked (`picked`), then the project type.
