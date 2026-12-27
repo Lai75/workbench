@@ -6,7 +6,7 @@ assert.ok(i >= 0 && j > i, 'index.html 里找不到返回那一段');
 
 const ctx = vm.createContext({
   projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}, {id: 'e', name: '英文', d: 'industry'}],
-  doms: [{id: 'work', name: '工作'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
+  doms: [{id: 'work', name: '工作'}, {id: 'study', name: '学业'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
 });
 vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, lastSide = () => 'bts', devPage = () => 'proj-e', SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
 ${src.slice(i, j)}`, ctx);
@@ -17,7 +17,7 @@ for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', '
   assert.equal(run('pageHash', h), want, h);
 
 // 没有来路：回上一层。每一页一直往上都能走到「今天」，不会绕圈
-assert.equal(run('parentOf', 'proj-a'), 'projects');
+assert.equal(run('parentOf', 'proj-a'), 'projects:interest');
 assert.equal(run('parentOf', 'proj-w'), 'domain-work:space');
 assert.equal(run('parentOf', 'domain-work:space'), 'overview');
 assert.equal(run('pageName', 'domain-work:space'), 'Space');
@@ -27,12 +27,25 @@ assert.equal(run('pageHash', 'domain-industry:video'), 'domain-industry:video');
 assert.equal(run('parentOf', 'proj-e'), 'overview');
 assert.equal(run('pageName', 'domain-industry:video'), '短视频');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
-assert.equal(run('parentOf', 'proj-删了'), 'projects');
-for(const [h, want] of [['todos', 'overview'], ['projects', 'domain-interest'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'domain-interest'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'domain-life'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
+assert.equal(run('parentOf', 'proj-删了'), 'projects:interest');
+for(const [h, want] of [['todos', 'overview'], ['projects', 'overview'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'overview'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'overview'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
   assert.equal(run('parentOf', h), want, h);
 for(let h of ['proj-a', 'proj-w', 'proj-c', 'todos', 'goals', 'prefs', 'domain-d-1']){
   let n = 0; while(h !== 'overview'){ h = run('parentOf', h); assert.ok(++n < 5, '绕圈了'); }
 }
+
+// 笔记、目标、项目的领域写在网址里：刷新、后退都还是那个领域，不会跑去兴趣
+for(const [h, name, up] of [['notes:study', '学业笔记', 'domain-study'], ['notes:work:bts', 'BTS 笔记', 'domain-work:bts'], ['projects:work:space', 'Space 项目', 'domain-work:space'], ['goals:life', '生活目标', 'domain-life'], ['goals:d-1', '健康目标', 'domain-d-1'], ['projects:interest', '自己的兴趣项目', 'domain-interest'], ['notes:industry', '想发展的笔记', 'domain-industry:video']]){
+  assert.equal(run('pageHash', h), h); assert.equal(run('pageName', h), name); assert.equal(run('parentOf', h), up);
+  assert.equal(run('pageAlive', h), true); assert.ok(run('navTargetOf', h).startsWith('domain-'), h);
+}
+assert.equal(run('navTargetOf', 'notes:study'), 'domain-study');
+// 不带领域的是全部，不算任何领域的
+for(const [h, name] of [['notes', '全部笔记'], ['goals', '全部目标'], ['projects', '全部项目']]){ assert.equal(run('pageName', h), name); assert.equal(run('navTargetOf', h), 'all'); }
+// 领域删了、写错了、那个领域没有这一页：落到全部
+for(const [h, want] of [['notes:d-删了', 'notes'], ['notes:', 'notes'], ['notes:work', 'notes'], ['notes:industry:video', 'notes'], ['goals:interest', 'goals'], ['goals:work:bts', 'goals'], ['ideas:study', 'overview']]) assert.equal(run('pageHash', h), want, h);
+assert.equal(run('pageAlive', 'notes:d-删了'), false);
+assert.deepEqual(run('backStep', ['domain-study', 'notes:study'], 'notes:interest'), {h: 'notes:study', n: 1});
 
 // 有来路：回到来的那一页，不管层级
 assert.deepEqual(run('backStep', ['overview'], 'proj-a'), {h: 'overview', n: 1});

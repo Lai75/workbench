@@ -115,6 +115,10 @@
   ]);
 
   set('station-feed', []);
+  set('station-waits', [
+    {id: 'ww1', what: '<script>alert(1)</script>等一份名字特别特别特别长而且还带着不可断行文件名的附件_final_v12_really_final_20261227_signed_copy.pdf', who: '某某集团华南区域信息技术与数字化转型支持中心', side: 'bts', since: '2020-01-01', at: 1},
+    {id: 'ww2', what: '签', who: '', side: 'bts', since: '', at: 2}
+  ]);
   localStorage.removeItem('station-sync-meta');
   return '已写入最坏情况数据';
 })()
