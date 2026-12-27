@@ -44,4 +44,22 @@ assert.deepEqual(run('openTodos', 'life').map(x => x.title), ['交水费', '过�
 ctx.tasks.push({id: '9', title: '看第三章', listId: 'study'});
 assert.deepEqual(run('openTodos', 'study').map(x => x.title), ['看第三章']);
 assert.equal(run('openTodos', 'life').length, 2);
+
+// 工作分 BTS 和 Space：看名字，认不出算 BTS；自己选过的照选的
+assert.equal(run('domKey', {name: 'Pace Cafe 转盘', kind: 'dev'}), 'work:space');
+assert.equal(run('domKey', {name: 'SharePoint 网站', kind: 'work'}), 'work:bts');
+assert.equal(run('domKey', {name: 'SharePoint 网站', kind: 'work', side: 'space'}), 'work:space');
+assert.equal(run('domKey', {name: 'Space 预订', kind: 'work', side: 'bts'}), 'work:bts');
+assert.equal(run('domKey', {name: '跑步', kind: 'dev'}), 'interest');
+assert.equal(run('linkSide', {title: 'workspace 说明'}), 'bts');
+ctx.tasks.push({id: 's1', title: 'Space 订货', listId: 'work'}, {id: 's2', title: '排班', listId: 'work'});
+ctx.st['side-s2'] = 'space';
+assert.deepEqual(run('openTodos', 'work').filter(x => x.ws === 'space').map(x => x.title), ['Space 订货', '排班']);
+assert.deepEqual(run('openTodos', 'work').filter(x => x.ws === 'bts').map(x => x.title), ['交报销', '没登录时记的']);
+
+// 领域的颜色：没选过用原来的，选过用选的；旧版存的色号也认得
+assert.equal(run('domainHue', run('findDomain', 'work')), 245);
+ctx.st.domainMeta = {work: {name: '上班'}, life: {name: '生活', hue: 190}};
+assert.deepEqual([run('findDomain', 'work'), run('findDomain', 'life')].map(d => [d.name, d.hue]), [['上班', 245], ['生活', 190]]);
+assert.equal(run('domainHue', run('findDomain', 'd-1')), 18);
 console.log('归类全过');

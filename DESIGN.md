@@ -84,12 +84,13 @@ The user sorts life into areas, so colour is the map. Each area owns one hue, an
 
 **Key Characteristics:**
 - `今天` opens with a 7-day strip (todos, video dates and renewals, each in its area colour), then one solid colour block per area. Each block has two short lists.
+- Every area can take any of the 12 hues in `PALETTE`, picked in the area's edit form and stored as `hue`. The hues above are only defaults, so never hard-code an area's colour.
 - Dark is the default (`<html data-theme="dark">`). The user can pick light in 设置; it is stored per device in `localStorage["wb-look"]`, is not synced, and does not follow the system.
 - An area page has two columns of panels, one kind of thing per panel: title, count, `看全部`, `新增`, then the most recent few.
 - The rail lists areas only. Tools live inside their area.
 
 **What goes where:**
-- `工作`: work todos (黎记 `工作` list), SharePoint and Pace/Space projects, links. Project tasks stay inside the project and never appear in the todo list.
+- `工作`: work todos (黎记 `工作` list), projects and links, in two columns: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Project tasks stay inside the project and never appear in the todo list.
 - `学业`: todos from the 黎记 `学习` list, projects, goals and notes the user files under it (hue 300).
 - `自己的兴趣`: projects, ideas, notes, skills.
 - `想发展的`: short videos, plus any direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
