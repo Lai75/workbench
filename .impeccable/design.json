@@ -38,7 +38,7 @@
     "typographyMeta": {
       "display": { "displayName": "Display", "purpose": "Page date header and domain space titles." },
       "headline": { "displayName": "Headline", "purpose": "Three-domain card headings." },
-      "title": { "displayName": "Title", "purpose": "Project names, rhythm title, and note summaries." },
+      "title": { "displayName": "Title", "purpose": "Project names and note summaries." },
       "body": { "displayName": "Body", "purpose": "Checklist items, descriptions, and note prose." },
       "label": { "displayName": "Label", "purpose": "Tabular numbers, section labels, and metadata chips." }
     },
@@ -81,22 +81,6 @@
       "description": "Unified whisper-gray rail listing Today and the user's life domains with semantic dots and tabular counts.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-a on\"><i class=\"ds-dot\" style=\"background:#141517\"></i>今天</a><a class=\"ds-nav-a\"><i class=\"ds-dot\" style=\"background:#0c855d\"></i>自己的兴趣<span>5</span></a><a class=\"ds-nav-a\"><i class=\"ds-dot\" style=\"background:#c2670a\"></i>想从事的行业<span>4</span></a></nav>",
       "css": ".ds-nav { background: #fafafa; border-right: 1px solid #e8e8e6; padding: 12px; width: 210px; display: grid; gap: 3px; font: 400 14px/1.4 'Manrope','Noto Sans SC',sans-serif; } .ds-nav-a { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #454a52; text-decoration: none; cursor: pointer; } .ds-nav-a:hover { background: #f0f0ee; color: #141517; } .ds-nav-a.on { background: #ebebea; color: #141517; font-weight: 600; } .ds-dot { width: 8px; height: 8px; border-radius: 50%; } .ds-nav-a span { margin-left: auto; font-size: 12px; color: #6c7179; font-variant-numeric: tabular-nums; }"
-    },
-    {
-      "name": "Domain Overview Card",
-      "kind": "card",
-      "refersTo": "card-domain",
-      "description": "Flat 1px-bordered white container summarizing one life domain on the Today screen.",
-      "html": "<section class=\"ds-card\"><div class=\"ds-hd\"><div><h3>自己的兴趣</h3><p>项目 · 灵感 · Skill</p></div><a class=\"ds-go\">进入空间 →</a></div><div class=\"ds-pr\"><span>黎记 App</span><b>80%</b></div><div class=\"ds-bar\"><i style=\"width:80%\"></i></div></section>",
-      "css": ".ds-card { background: #ffffff; border: 1px solid #e6e6e4; border-radius: 12px; padding: 20px; font-family: 'Manrope','Noto Sans SC',sans-serif; } .ds-hd { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; } .ds-hd h3 { margin: 0; font-size: 17px; color: #141517; } .ds-hd p { margin: 3px 0 0; font-size: 13px; color: #595e66; } .ds-go { background: #f2f2f0; color: #595e66; font-size: 12px; padding: 4px 9px; border-radius: 6px; text-decoration: none; } .ds-go:hover { background: #e6e6e4; color: #141517; } .ds-pr { display: flex; justify-content: space-between; font-size: 14px; font-weight: 600; margin-bottom: 6px; } .ds-pr b { color: #0c855d; font-variant-numeric: tabular-nums; } .ds-bar { height: 6px; background: #f2f2f0; border-radius: 3px; overflow: hidden; } .ds-bar i { display: block; height: 100%; background: #0c855d; border-radius: 3px; }"
-    },
-    {
-      "name": "Three-Domain Rhythm Matrix",
-      "kind": "custom",
-      "refersTo": "rhythm-matrix",
-      "description": "Weekday dot matrix showing daily balance across Work, Personal Interests, and Target Industry.",
-      "html": "<div class=\"ds-rday\"><span>周六</span><div class=\"ds-rmat\"><div><i class=\"on w\"></i><i></i><i></i></div><div><i class=\"on g\"></i><i class=\"on g\"></i><i></i></div><div><i class=\"on a\"></i><i class=\"on a\"></i><i></i></div></div></div>",
-      "css": ".ds-rday { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; font: 700 12px/1 'Manrope','Noto Sans SC',sans-serif; color: #141517; } .ds-rmat { display: grid; gap: 4px; } .ds-rmat div { display: flex; gap: 4px; } .ds-rmat i { width: 7px; height: 7px; border-radius: 50%; background: #dcdce0; } .ds-rmat i.on.w { background: #526071; } .ds-rmat i.on.g { background: #0c855d; } .ds-rmat i.on.a { background: #c2670a; }"
     }
   ],
   "narrative": {
@@ -104,13 +88,13 @@
     "overview": "我的工作台 refuses both the dark-sidebar corporate SaaS dashboard and cold geek HUDs. Its frame and left navigation rail share one unified whisper-neutral ground so navigation chrome recedes completely, leaving calm flat white planes for the user's three real life domains: current work (工作), personal creative/coding interests (自己的兴趣), and target short-video industry (想从事的行业).\n\nAll surfaces support automatic and manual light/dark parity via CSS light-dark(). Color never decorates containers; carbon ink claims the sole primary action, while restrained semantic dots and progress fills mark movement across the three life arenas.",
     "keyCharacteristics": [
       "Borderless unified shell where the left navigation rail and outer workspace share the same neutral ground (#fafafa light / #0c0d0e dark), divided only by a 1px hairline.",
-      "Three-domain spatial balance on the first viewport: top cross-domain quick-capture bar, 7-day 三域节奏条 dot matrix, and three parallel domain cards.",
-      "Flat 1px-bordered white cards at rest (12px radius) with zero drop shadows, paired with tabular numerals (tabular-nums) across every metric, date, and counter."
+      "Three-domain spatial balance on the first viewport: top cross-domain quick-capture bar, the week timeline (本周时间轨) as the one bold element, and three open domain columns.",
+      "Lists sit directly on the ground, separated by hairlines; only project cards, video cards, dialogs and form controls get a box (12px radius, zero shadow), paired with tabular numerals (tabular-nums) across every metric, date, and counter."
     ],
     "rules": [
       { "name": "The Unified Rail Rule", "body": "The left sidebar must always share the exact ground token of the main canvas (--bg), never a separate dark slab or tinted sidebar block.", "section": "colors" },
       { "name": "The Ink-For-Action, Jade-For-Progress Rule", "body": "Buttons that trigger an action use Carbon Action Ink; green fills appear only where real progress or sync completion has occurred.", "section": "colors" },
-      { "name": "The Quiet Container Label Rule", "body": "Sub-panel labels inside a workspace sit at 13px–14px in muted ink so the user's tasks and projects outrank the box title.", "section": "typography" },
+      { "name": "The Open Section Rule", "body": "A list section has no container: its heading is 17px ink, its first row starts with a hairline, and sections are 36px apart.", "section": "typography" },
       { "name": "The Tabular Number Rule", "body": "Every count, percentage, RM currency figure, and video metric applies font-variant-numeric: tabular-nums.", "section": "typography" },
       { "name": "The No-Ghost-Card Rule", "body": "Never combine a resting card border with a blurred drop shadow, and never use zero-offset chromatic glow rings on focus.", "section": "elevation" }
     ],

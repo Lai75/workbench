@@ -89,7 +89,7 @@
 button,a,input,select,textarea,summary,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Manrope","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{letter-spacing:-.02em}
-.num,.stat .v,.kpi .v,.stage .pc,.hb .n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
+.num,.kpi .v,.stage .pc,.hb .n{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 a{color:inherit}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
@@ -124,14 +124,36 @@ input,textarea{caret-color:var(--ink)}
 .sdot.ok{background:var(--acc)}
 .morebtn{display:none}
 .morepanel{display:none}
-main{padding:clamp(22px,3vw,36px) clamp(20px,3.6vw,48px) 72px;max-width:1380px;width:100%}
+main{--px:clamp(20px,3.6vw,48px);--pt:clamp(22px,3vw,36px);padding:var(--pt) var(--px) 88px;max-width:1380px;width:100%}
+main:focus{outline:none}
+
+/* 返回条：除「今天」外每页都在同一处，往下滚也留在顶上 */
+.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:44px;margin:calc(10px - var(--pt)) calc(-1*var(--px)) 6px;padding:0 var(--px);background:var(--bg);border-bottom:1px solid transparent}
+.topbar.scrolled{border-bottom-color:var(--line)}
+.back{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 0;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none;flex:0 0 auto;max-width:60%}
+.back span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.back svg{width:17px;height:17px;flex:none;margin-left:-4px;transition:transform .16s ease}
+.back:hover{color:var(--ink)}.back:hover svg{transform:translateX(-2px)}
+.topbar-t{flex:1 1 0;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;transition:opacity .15s}
+.scrolled .topbar-t{opacity:1}
+
+/* 同一领域里的子页面 */
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;display:flex;align-items:center;min-height:44px;font-size:15px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current]{color:var(--ink);font-weight:600;border-bottom-color:var(--dom)}
+.tabs a:focus-visible{outline-offset:-2px}
 @keyframes pageIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-.page{display:none}.page.on{display:grid;gap:20px;animation:pageIn .18s cubic-bezier(.16,1,.3,1)}
+.page{display:none}.page.on{display:grid;gap:26px;animation:pageIn .18s cubic-bezier(.16,1,.3,1)}
 .ph{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
 h1{font-size:clamp(24px,2.5vw,28px);line-height:1.22;font-weight:700;margin:0;text-wrap:balance;letter-spacing:-.02em;overflow-wrap:anywhere}
-.ph p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.ph p{margin:4px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
-.box.panel{overflow:hidden}
+.narrow{max-width:920px}
+/* 清单直接排在页面上，不套框；框只留给项目、视频这类能单独拿走的东西 */
+.box.panel{--pad:0px;background:none;border:0;border-radius:0}
+.h-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:10px;vertical-align:.08em}
 
 /* 顶部跨领域速记 + 今天总览 */
 .ov-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
@@ -146,32 +168,33 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .cap-bar select:focus{box-shadow:none;border-color:var(--ink)}
 .cap-bar .btn{min-height:34px;padding:0 14px;font-size:13px;flex:none}
 
-/* 三域节奏条 · 本周平衡 */
-.rhythm{padding:18px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px}
-.rhythm-info{display:grid;gap:8px}
-.rhythm-info h2{margin:0;font-size:15px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
-.rhythm-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--muted)}
-.rhythm-leg a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
-.rhythm-leg a:hover{color:var(--ink)}
-.rhythm-leg i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block}
-.rhythm-days{flex:1;max-width:620px;display:grid;grid-template-columns:repeat(7,minmax(46px,1fr));gap:16px}
-.rday{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:default;padding:4px 6px;border-radius:var(--r-xs)}
-.rday:focus-visible{outline:2px solid var(--ink)}
-.rday .dn{font-size:12px;color:var(--faint);white-space:nowrap}
-.rday.today .dn{color:var(--ink);font-weight:700}
-.rmat{display:grid;gap:4px}
-.rmat-row{display:flex;gap:4px}
-.rmat-row i{width:7px;height:7px;border-radius:50%;background:var(--dot-off)}
-.rmat-row i.on{background:var(--c)}
+#p-overview.on{gap:34px}
+/* 本周时间轨：一个领域一条横轨，块越厚那天推进得越多 */
+.week h2{margin:0 0 18px;font-size:19px;font-weight:600;line-height:1.4;letter-spacing:-.01em;text-wrap:balance}
+.tl{display:grid;grid-template-columns:minmax(150px,210px) repeat(7,minmax(0,1fr))}
+.tl-d{font-size:13px;color:var(--faint);text-align:center;padding:8px 0;border-radius:var(--r-sm) var(--r-sm) 0 0;font-variant-numeric:tabular-nums}
+.tl-d.today{color:var(--ink);font-weight:700}
+.tl .today{background:var(--soft)}
+.tl-c.today.last{border-radius:0 0 var(--r-sm) var(--r-sm)}
+.tl-n{display:flex;align-items:center;gap:10px;padding-right:22px;text-decoration:none;font-size:15px;font-weight:600;border-radius:var(--r-xs)}
+.tl-n i{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.tl-n span{overflow-wrap:anywhere}
+.tl-n:hover span{text-decoration:underline;text-underline-offset:4px}
+.tl-n b{margin-left:auto;font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tl-n.none b{color:var(--faint);font-weight:500}
+.tl-c{height:58px;display:flex;align-items:center;position:relative}
+.tl-c::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid var(--line2)}
+.tl-c.later::before{border-top-style:dashed;border-color:var(--line)}
+.tl-c i{position:relative;margin:0 4px;flex:1;height:calc(6px + 9px*var(--n));border-radius:5px;background:var(--c)}
 
 /* 三大领域并排卡 */
-.dom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
-.dcard{padding:22px;display:flex;flex-direction:column;gap:16px}
-.dcard-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.dcard-hd h2{margin:0;font-size:18px;font-weight:700;color:var(--ink);letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.dcard-hd .dsub{margin:3px 0 0;font-size:13px;color:var(--muted)}
-.dom-go{font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;padding:4px 9px;border-radius:var(--r-xs);background:var(--soft);white-space:nowrap;flex:none}
-.dom-go:hover{color:var(--ink);background:var(--line)}
+.dom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px clamp(28px,3.4vw,48px);align-items:start}
+.dcard{border-top:1px solid var(--line2);padding-top:16px;display:flex;flex-direction:column;gap:18px}
+.dcard-hd h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.01em}
+.dcard-hd h2 a{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none}
+.dcard-hd h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+.dcard-hd h2 svg{width:16px;height:16px;color:var(--faint);flex:none}
+.dcard-hd p{margin:2px 0 0;font-size:13px;color:var(--muted)}
 .dprog{display:grid;gap:7px}
 .dprog-top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--muted)}
 .dprog-top b{color:var(--ink);font-weight:600}
@@ -188,21 +211,26 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .dlinks{display:grid;gap:5px;font-size:13px;color:var(--muted)}
 .dlinks a,.dlinks button.lnk{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;padding:3px 0;text-align:left;max-width:100%;overflow-wrap:anywhere}
 .dlinks a:hover,.dlinks button.lnk:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-.dproj{display:grid;gap:5px;text-decoration:none;color:inherit;padding:6px 8px;margin:0 -8px;border-radius:var(--r-sm)}
-.dproj:hover{background:var(--soft)}
+.dproj{display:grid;gap:6px;text-decoration:none;color:inherit;padding:4px 0}
+.dproj.pic{grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.dproj img{width:64px;aspect-ratio:8/5;object-fit:cover;border-radius:var(--r-xs);border:1px solid var(--line)}
+.dproj>div{display:grid;gap:6px}
+.dproj:hover b{text-decoration:underline;text-underline-offset:3px}
 .dproj-l1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .dproj-l1 b{font-weight:600;overflow-wrap:anywhere;min-width:0}
 .dproj-l1 .num{font-size:13px;font-weight:600;color:var(--acc);flex:none}
 .dproj-next{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
 .dideas{display:grid;gap:6px;font-size:13px;color:var(--muted);margin:0;padding:0;list-style:none}
 .dideas li{display:flex;justify-content:space-between;gap:8px;line-height:1.45;min-width:0}
-.dideas li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.dideas li span{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .dideas li small{color:var(--faint);flex:none;font-variant-numeric:tabular-nums}
-.dstage4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.dstg{background:var(--soft);border-radius:var(--r-sm);padding:10px 6px;text-align:center;text-decoration:none;color:inherit;transition:background-color .15s}
-.dstg:hover{background:var(--line)}
-.dstg span{display:block;font-size:12px;color:var(--muted)}
-.dstg b{display:block;font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.dstage4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.dstg{text-decoration:none;color:inherit;padding:2px 0 2px 14px;border-left:1px solid var(--line)}
+.dstg:first-child{padding-left:0;border-left:0}
+.dstg:hover span{color:var(--ink)}
+.dstg b{display:block;font-size:26px;font-weight:700;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dstg.zero b{color:var(--faint);font-weight:500}
+.dstg span{display:block;font-size:13px;color:var(--muted)}
 .dvid-cur{display:grid;gap:3px;font-size:14px}
 .dvid-cur b{font-weight:600;display:flex;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
 .dvid-cur b svg{width:15px;height:15px;color:var(--dom-industry);flex:none;margin-top:3px}
@@ -213,32 +241,18 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .seg10{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:6px}
 .seg10 i{height:6px;border-radius:3px;background:var(--soft)}
 .seg10 i.on{background:var(--strong)}
-.dfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.dfoot{border-top:1px solid var(--line);padding-top:13px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
 .dfoot a{color:var(--muted);text-decoration:none}
 .dfoot a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .dfoot-pri{white-space:nowrap;flex:none}
 .dfoot-sec{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
-.dfoot-col{display:grid;gap:6px}
+.dfoot-col{display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;gap:4px}
 
-/* 独立领域空间视图 */
-.dom-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.crumb{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);text-decoration:none;margin-bottom:4px}
-.crumb:hover{color:var(--ink)}
-
-/* 统计 */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);padding:17px 19px;display:flex;flex-direction:column;gap:4px;text-decoration:none}
-.stat:hover{border-color:var(--line2)}
-.stat .k{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
-.stat .k svg{width:18px;height:18px;color:var(--c)}
-.stat .v{font-size:28px;font-weight:600;line-height:1.2;margin-top:6px;letter-spacing:-.02em;overflow-wrap:anywhere}
-.stat .v small{font-size:.5em;font-weight:500;color:var(--muted);margin-right:4px}
-.stat .s{font-size:13px;color:var(--faint);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .c-red{--c:var(--red)}.c-yellow{--c:var(--yellow)}.c-blue{--c:var(--blue)}.c-green{--c:var(--green)}
 
 /* 面板 */
-.panel .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:16px 22px 12px}
-.panel h2{margin:0;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0;display:flex;align-items:center;gap:8px;text-wrap:balance}
+.panel .hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:0 var(--pad,20px) 12px}
+.panel h2{margin:0;font-size:17px;font-weight:650;color:var(--ink);letter-spacing:-.01em;display:flex;align-items:center;gap:8px;text-wrap:balance}
 .panel h2 .tag{font-size:13px;font-weight:400;color:var(--faint)}
 .more{font-size:13px;color:var(--muted);text-decoration:none}.more:hover{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .btn{border:1px solid var(--line2);border-radius:var(--r-sm);min-height:38px;padding:0 14px;font-size:14px;font-weight:600;background:var(--card);display:inline-flex;align-items:center;gap:6px;text-decoration:none;transition:background-color .15s ease,border-color .15s ease}
@@ -250,17 +264,20 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .btn:disabled{opacity:.45;cursor:not-allowed;background:var(--card)}
 .btn svg{width:15px;height:15px;flex:none}
 .wkbar svg,.kc .mv svg{width:15px;height:15px}
-.empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:15px;text-wrap:balance}
-.empty-act{margin-top:14px;display:flex;justify-content:center}
-.notice{padding:16px 20px;color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.empty{padding:28px var(--pad,20px);color:var(--muted);font-size:15px;text-wrap:balance}
+.panel .empty{padding:2px 0 8px;font-size:14px}
+.empty-act{margin-top:14px;display:flex}
+.box.empty{background:none;border:1px dashed var(--line2);padding:22px 20px}
+td.empty{padding-left:0}
+.notice{padding:16px var(--pad,20px);color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 
 /* 工具类 */
 .hstack{display:flex;gap:8px;flex-wrap:wrap}
-.vstack{display:grid;gap:20px}
+.vstack{display:grid;gap:26px;align-content:start}
 .xscroll{overflow-x:auto}
 
 /* 列表行 */
-.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px 22px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:8px minmax(0,1fr) auto;gap:12px;align-items:start;padding:12px var(--pad,20px);border-top:1px solid var(--line)}
 .row.todo{grid-template-columns:auto minmax(0,1fr) auto}
 .row.todo .chk{margin-top:2px}
 .row .dot{width:7px;height:7px;border-radius:50%;margin-top:9px}
@@ -272,14 +289,19 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .meta{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13px;color:var(--muted)}
 .meta a{color:var(--acc);text-decoration:none;display:inline-flex;align-items:center;gap:3px}.meta a:hover{text-decoration:underline}
 .meta svg{width:12px;height:12px}
-.grp{padding:14px 22px 7px;font-size:13px;color:var(--faint);border-top:1px solid var(--line)}
+.grp{padding:14px var(--pad,20px) 7px;font-size:13px;color:var(--faint);border-top:1px solid var(--line)}
 .grp:first-child{border-top:0}
 .grp+.row{border-top:0}
 
 /* 项目 */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;padding:0 20px 20px}
-.grid-bare{padding:0;gap:14px}
-.grid-bare .proj{background:var(--card);border-radius:var(--r-lg)}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:16px}
+.wall+.wall{margin-top:16px}
+.wall .proj{background:var(--card);border-radius:var(--r-lg)}
+.plist a{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,150px) 44px;gap:4px 18px;align-items:center;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.plist b{font-weight:600;overflow-wrap:anywhere}.plist a:hover b{text-decoration:underline;text-underline-offset:3px}
+.plist .bar{margin:0}.plist .num{text-align:right;font-size:14px;font-weight:600}
+.plist .meta{margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;padding:0 var(--pad,20px) 4px}
 .proj-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
 .proj{padding:16px;border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;gap:6px}
 .proj:hover{border-color:var(--line2);transform:translateY(-1px);transition:transform .16s ease,border-color .16s ease}
@@ -309,7 +331,7 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 @media(hover:hover){.proj .acts,tr .acts{opacity:0;transition:opacity .15s}.proj:hover .acts,.proj:focus-within .acts,tr:hover .acts,tr:focus-within .acts{opacity:1}}
 
 /* 筛选 */
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 var(--pad,20px) 14px}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:4px}
 .seg-l{font-size:12px;color:var(--faint);padding:0 8px 0 6px;align-self:center;user-select:none}
 .seg button{min-height:34px;padding:0 12px;font-size:13px;color:var(--muted);border-radius:var(--r-xs)}
@@ -320,7 +342,8 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;font-size:13px;color:var(--faint);font-weight:400;padding:8px 12px;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
-th:first-child,td:first-child{padding-left:20px}
+th:first-child,td:first-child{padding-left:var(--pad,20px)}
+th:last-child,td:last-child{padding-right:var(--pad,12px)}
 th.r,td.r{text-align:right;white-space:nowrap}
 tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
 .chk{width:18px;height:18px;border:1.5px solid var(--line2);border-radius:4px;display:grid;place-items:center;position:relative;flex:none}
@@ -329,7 +352,7 @@ tr.done td.nm .t,tr.done td.r{color:var(--faint);text-decoration:line-through}
 .chk svg{width:11px;height:11px}
 
 /* 设置 */
-.set{padding:0 20px 20px;display:grid;gap:12px;max-width:440px}
+.set{padding:0 var(--pad,20px) 4px;display:grid;gap:12px;max-width:440px}
 .set p{margin:0;color:var(--muted);font-size:14px}
 .kv{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:6px 0;border-bottom:1px solid var(--line)}
 .kv span:first-child{color:var(--muted)}
@@ -355,18 +378,20 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 #toast button{color:var(--acc2);font-weight:600}
 
 /* 仪表盘 */
-.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px;align-items:start}
+.dash{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:36px clamp(28px,3.6vw,52px);align-items:start}
+.dash>.vstack{gap:36px}
 .s8{grid-column:span 8}.s4{grid-column:span 4}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.box.kpis{background:none;border-width:1px 0;border-radius:0}
+.kpi:first-child{padding-left:0}
 .kpi{display:flex;flex-direction:column;gap:2px;padding:18px 20px;text-decoration:none;color:inherit}
 .kpi+.kpi{border-left:1px solid var(--line)}
-.kpi:hover{background:var(--soft)}
 .kpi .k{font-size:13px;color:var(--muted)}
 .kpi .v{font-size:30px;font-weight:700;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
 .kpi .v small{font-size:.45em;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
 .kpi .s{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.kpi .s b{color:var(--good);font-weight:600}
-.orow{display:grid;gap:4px;padding:12px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
-.orow:hover{background:var(--soft)}
+.orow{display:grid;gap:4px;padding:12px var(--pad,20px);border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.orow:hover{color:var(--acc)}
 .orow .l1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .orow .l1>.num{flex:none}
 .orow .l1 b{font-weight:600;overflow-wrap:anywhere;min-width:0}
@@ -401,46 +426,44 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 
 /* 区块小标题 */
 .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.section-heading h2{margin:0;font-size:14px;font-weight:600;color:var(--muted);letter-spacing:0}
+.section-heading h2{margin:0;font-size:17px;font-weight:650;color:var(--ink);letter-spacing:-.01em}
 .section-heading h2 .tag{font-size:13px;font-weight:400;color:var(--faint)}
 .section-heading p{margin:0;color:var(--faint);font-size:13px}
 
 /* 项目中心 */
 .pcard{position:relative;padding:0;gap:0;overflow:hidden}
-.pcard .cover{aspect-ratio:8/5;width:100%;object-fit:cover;display:grid;place-items:center;padding:0;background:var(--soft);border-bottom:1px solid var(--line);font-size:20px;font-weight:650;color:var(--muted);text-align:center;overflow:hidden}
-.pcard span.cover{padding:0 16px;overflow-wrap:anywhere}
+.pcard .cover{aspect-ratio:8/5;width:100%;object-fit:cover;display:grid;place-items:center;padding:0;background:var(--soft);border-bottom:1px solid var(--line);overflow:hidden}
 .pcard .in{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 .pcard .top{align-items:center}
 .pcard .cat{font-size:12px;color:var(--muted);text-align:right;overflow-wrap:anywhere;min-width:0}
 .pcard .name{margin:0;color:inherit;text-decoration:none}
 .pcard .name::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
 .pcard .name:focus-visible{outline:none}.pcard .name:focus-visible::after{outline:2px solid var(--acc);outline-offset:-2px}
-.pcard .bar{margin-top:2px}
+.pcard .bar{margin:2px 0}
 .pcard .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px}
 .pcard .foot .btn{position:relative;z-index:1;min-height:34px;font-size:13px;padding:0 12px}
 .covprev{display:flex;align-items:center;gap:10px}.covprev img{width:120px;aspect-ratio:8/5;object-fit:cover;border-radius:var(--r-xs);border:1px solid var(--line)}
-@media(max-width:600px){#p-projects .hstack{min-width:0;max-width:100%}#p-projects .seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}#p-projects .seg>*{flex:none}#p-projects .ph{flex-wrap:wrap}}
+@media(max-width:600px){#p-projects .hstack{min-width:0;max-width:100%}.seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg>*{flex:none}}
 .pcard:hover{border-color:var(--line2)}
-.ghnew:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg)}
-.ghnew .sub{flex:none;margin-right:2px}
+.ghnew:not(:empty){display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ghnew .sub{margin-right:2px}
 .ghchip{font:inherit;font-size:13px;line-height:1.35;text-align:left;max-width:100%;overflow-wrap:anywhere;border:1px dashed var(--line2);background:none;color:var(--muted);border-radius:14px;padding:6px 12px;cursor:pointer;transition:border-color .16s ease,color .16s ease,transform .16s ease}
 .ghchip:hover{border-style:solid;border-color:var(--acc);color:var(--acc);transform:translateY(-1px)}
 .ghchip:active{transform:translateY(0)}
 .ghchip.all{border-style:solid;border-color:var(--line2);color:var(--ink);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;color:var(--muted)}
 .chips b{font-weight:600;color:var(--ink)}
-.back{font-size:14px;color:var(--acc);text-decoration:none}
-.phead{padding:20px;display:grid;gap:10px}
+.phead{display:grid;gap:14px}
 .phead h1{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
 .links{display:flex;flex-wrap:wrap;gap:8px}
 .up{color:var(--good)}.down{color:var(--red)}
 .dotlab{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .dotlab::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
-.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 20px}
+.kanban{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 var(--pad,20px) 4px}
 .vk{grid-template-columns:repeat(4,minmax(0,1fr))}
 .plat{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:0 6px;background:var(--soft);color:var(--muted);white-space:nowrap}
-.kcol{background:var(--soft);border-radius:var(--r);padding:10px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.kcol{background:var(--soft);border-radius:var(--r-lg);padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
 .kcol h3{margin:0;font-size:13px;font-weight:500;color:var(--muted);display:flex;justify-content:space-between}
 .kc{background:var(--card);border:0;box-shadow:var(--sh-1);border-radius:var(--r-sm);padding:8px 10px;font-size:14px;display:grid;gap:4px}
 .kc .t{line-height:1.45}
@@ -450,7 +473,8 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .kc button.t{text-align:left;font:inherit;color:inherit;padding:2px 0;min-height:24px;cursor:pointer}
 .kc button.t:hover{text-decoration:underline}
 .kc .nt{font-size:12px;color:var(--faint);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.vn{width:72px;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;color:var(--ink)}
+.vn{width:96px;appearance:textfield;-moz-appearance:textfield;text-align:right;font:inherit;font-variant-numeric:tabular-nums;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;color:var(--ink)}
+.vn::-webkit-inner-spin-button{appearance:none;margin:0}
 .vn:hover{border-color:var(--line)}
 .vn:focus{border-color:var(--ink);outline:none;background:var(--card)}
 .vn::placeholder{color:var(--faint)}
@@ -459,7 +483,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .kadd{min-height:36px!important;font-size:14px!important;border-style:dashed!important;background:transparent!important}
 .tform{align-items:flex-start;flex-wrap:nowrap}
 .tadd{flex:1;min-height:40px;max-height:180px;font-size:15px;line-height:1.45;padding:8px 12px;resize:none;field-sizing:content;overflow-y:auto}
-.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 14px 7px 20px;border-top:1px solid var(--line)}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px var(--pad,20px);border-top:1px solid var(--line)}
 .trow .chk{margin-top:6px}
 .tinp{width:100%;min-height:32px;padding:4px 8px;margin:0 -4px;border:1px solid transparent;border-radius:var(--r-xs);background:transparent;font:inherit;font-size:15px;line-height:1.5;color:var(--ink);resize:none;overflow:hidden;field-sizing:content}
 .tinp:hover{background:var(--soft)}
@@ -478,18 +502,18 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .tdone>summary .chev,.note-card summary .chev{color:var(--faint);transition:transform .15s;display:inline-flex;align-items:center;justify-content:center}
 .tdone>summary .chev svg,.note-card summary .chev svg{width:13px;height:13px;flex:none}
 .tdone[open]>summary .chev,.note-card[open] summary .chev{transform:rotate(90deg);color:var(--acc)}
-.inl{display:flex;gap:8px;padding:0 20px 12px;flex-wrap:wrap}
+.inl{display:flex;gap:8px;padding:0 var(--pad,20px) 12px;flex-wrap:wrap}
 .inl input,.inl select{min-height:38px;font-size:15px;flex:1;min-width:120px}
 .inl select{flex:0 0 auto;width:auto}
 .sev{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:0 6px;white-space:nowrap}
 .sev.high{background:var(--tint-red);color:var(--red-ink)}.sev.mid{background:var(--tint-amber);color:var(--amber-ink)}.sev.low{background:var(--soft);color:var(--muted)}
-.ver{padding:10px 20px;border-top:1px solid var(--line)}
+.ver{padding:10px var(--pad,20px);border-top:1px solid var(--line)}
 .ver b{font-family:inherit;font-weight:600}
 .ver .sub[data-act]{min-height:24px;padding:0 6px;border-radius:var(--r-xs)}
 .ver .sub[data-act]:hover{background:var(--soft)}
 .ver p{margin:4px 0 0;font-size:14px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
-.commit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 20px;border-top:1px solid var(--line);font-size:14px;text-decoration:none;color:inherit}
-.commit:hover{background:var(--soft)}
+.commit{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px var(--pad,20px);border-top:1px solid var(--line);font-size:14px;text-decoration:none;color:inherit}
+.commit:hover .m{text-decoration:underline;text-underline-offset:3px}
 .commit .m{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .commit small{grid-column:1/-1;font-size:12px;color:var(--faint)}
 
@@ -498,7 +522,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .days.soon{background:var(--tint-amber);color:var(--amber-ink)}.days.late{background:var(--tint-red);color:var(--red-ink)}
 
 /* 笔记 */
-.note-card{border-top:1px solid var(--line);padding:12px 20px}
+.note-card{border-top:1px solid var(--line);padding:12px var(--pad,20px)}
 .note-card summary{cursor:pointer;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 8px;align-items:center;list-style:none;min-width:0}
 .note-card summary::-webkit-details-marker{display:none}
 .note-card summary b{font-weight:600;overflow-wrap:anywhere;min-width:0}
@@ -511,7 +535,7 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 .nbody{margin-top:10px;font-size:15px;overflow-wrap:anywhere}
 .nbody p{margin:0 0 8px}
 /* Skill */
-.sk-cat{padding:10px 22px 14px;border-top:1px solid var(--line)}
+.sk-cat{padding:10px var(--pad,20px) 14px;border-top:1px solid var(--line)}
 .sk-cat h3{margin:12px 0 4px;font-size:13px;font-weight:600;color:var(--muted)}
 .sk{display:grid;grid-template-columns:minmax(0,250px) minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:1px 0;font-size:14px}
 .sk code{font-family:ui-monospace,Consolas,monospace;font-size:13px;overflow-wrap:anywhere}
@@ -533,41 +557,43 @@ input[type=range]{padding:0;accent-color:var(--acc);border:0;background:none;box
 textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
 
 /* 灵感 */
-.quick{display:flex;gap:8px;padding:16px 20px}
+.quick{display:flex;gap:8px;padding:0 var(--pad,20px) 14px}
 .quick input{flex:1}
-.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 20px;border-top:1px solid var(--line);align-items:start}
+.idea{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px var(--pad,20px);border-top:1px solid var(--line);align-items:start}
 .idea .t{font-weight:500}
 .idea.done .t,.idea.drop .t{color:var(--faint)}
 .istat{font-size:12px;border-radius:var(--r-xs);padding:1px 8px;white-space:nowrap;cursor:pointer;border:0}
 .istat.new{background:var(--tint-blue);color:var(--blue-ink)}.istat.think{background:var(--tint-amber);color:var(--amber-ink)}.istat.done{background:var(--tint-good);color:var(--good)}.istat.drop{background:var(--soft);color:var(--faint)}
-.iacts{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.iacts{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .iacts .btn{min-height:30px;font-size:13px;padding:0 10px}
 #tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--card);font-size:13px;line-height:1.45;padding:6px 10px;border-radius:var(--r-sm);white-space:nowrap;opacity:0;transition:opacity .1s}
 #tip.on{opacity:1}
 
 /* 目标 */
-.goal{padding:20px;display:grid;gap:14px}
+.goal{display:grid;gap:18px;padding-top:26px;border-top:1px solid var(--line2)}
+#goalList{gap:44px}
+#goalList>.goal:first-child{border-top:0;padding-top:0}
 .goal .gt{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
-.goal h2{font-size:18px;margin:0;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
+.goal h2{font-size:21px;letter-spacing:-.015em;margin:0;line-height:1.35;overflow-wrap:anywhere;text-wrap:balance}
 .why{color:var(--muted);font-size:14px;margin-top:2px;white-space:pre-wrap;overflow-wrap:anywhere}
 .dual{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:6px 10px;align-items:center;font-size:13px;color:var(--muted)}
 .dual .bar{margin:0;height:8px}.dual .num{text-align:right;color:var(--ink)}
 .bar.time i{background:var(--line2)}
 .state{display:inline-block;font-size:12px;border-radius:var(--r-xs);padding:1px 8px;white-space:nowrap;background:var(--soft);color:var(--muted)}
 .state.ahead{background:var(--tint-good);color:var(--good)}.state.behind{background:var(--tint-red);color:var(--red-ink)}
-.stage{background:var(--soft);border:0;border-radius:var(--r);overflow:hidden}
-.stage .sh{display:flex;align-items:center;gap:10px;padding:10px 8px 10px 14px;min-width:0}
+.stage{margin-top:4px}
+.stage .sh{display:flex;align-items:center;gap:10px;padding:8px 0;min-width:0}
 .stage .ttl{font-weight:600;flex:1;min-width:0;overflow-wrap:anywhere}
 .stage .ttl small{font-weight:400;color:var(--faint);margin-right:6px}
 .stage .due{font-size:13px;color:var(--faint);white-space:nowrap;flex:none}
 .stage .pc{font-size:13px;min-width:38px;text-align:right;flex:none}
-.step{display:flex;align-items:center;gap:10px;padding:4px 8px 4px 14px;border-top:1px solid var(--line);background:var(--card);font-size:15px;min-height:42px}
+.step{display:flex;align-items:center;gap:10px;padding:4px 0;border-top:1px solid var(--line);font-size:15px;min-height:44px}
 .step .t{flex:1;min-width:0;overflow-wrap:anywhere}
 .step.done .t{color:var(--faint);text-decoration:line-through}
 .stuck{font-size:12px;border-radius:var(--r-xs);padding:1px 7px;white-space:nowrap;background:var(--tint-amber);color:var(--amber-ink);flex:none}
 .wk{font-size:12px;border:1px dashed var(--line2);border-radius:var(--r-xs);padding:4px 8px;min-height:24px;color:var(--faint);white-space:nowrap}
 .wk:hover{color:var(--ink)}.wk.on{border:1px solid var(--acc);color:var(--acc);background:var(--tint-acc)}
-.addstep{padding:6px 14px 10px;border-top:1px solid var(--line)}
+.addstep{padding:8px 0 0;border-top:1px solid var(--line)}
 .addstep input{min-height:36px;border-style:dashed;font-size:15px}
 @media(hover:hover){.step .acts,.sh .acts,.goal .gt .acts{opacity:.5;transition:opacity .15s}.step:hover .acts,.step:focus-within .acts,.sh:hover .acts,.sh:focus-within .acts,.gt:hover .acts,.gt:focus-within .acts{opacity:1}}
 
@@ -575,11 +601,11 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .wkbar{display:flex;align-items:center;gap:6px}
 .wkbar button{width:36px;height:36px;border:1px solid var(--line);border-radius:var(--r-sm);display:grid;place-items:center;color:var(--muted)}
 .wkbar button:disabled{opacity:.35;cursor:default}
-.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 20px 16px}
-.sum3>div{background:var(--soft);border-radius:var(--r);padding:12px 14px}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:0 var(--pad,20px) 16px}
+.sum3>div{border-top:1px solid var(--line);padding:12px 0}
 .sum3 h3{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted)}
 .sum3 ul{margin:0;padding-left:18px;font-size:14px}.sum3 .none{font-size:14px;color:var(--faint)}
-.rform{padding:0 20px 20px;display:grid;gap:14px}
+.rform{padding:0 var(--pad,20px) 4px;display:grid;gap:14px}
 .score{display:flex;gap:6px;flex-wrap:wrap}
 .score button{width:44px;height:44px;border:1px solid var(--line);border-radius:var(--r-sm);font-weight:600;font-family:inherit}
 .score button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -588,11 +614,11 @@ textarea.tall{min-height:220px;font-family:ui-monospace,Consolas,monospace;font-
 .pick label:hover{background:var(--soft)}
 .pick label small{color:var(--faint);margin-left:auto;flex:0 1 auto;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pick input{width:18px;height:18px;min-height:0;accent-color:var(--acc);flex:none}
-.spark{display:flex;gap:6px;align-items:flex-end;height:84px;padding:0 20px 4px}
+.spark{display:flex;gap:6px;align-items:flex-end;height:84px;padding:0 var(--pad,20px) 4px}
 .spark div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:11px;color:var(--faint)}
 .spark i{width:100%;max-width:28px;background:var(--acc);border-radius:3px 3px 0 0;opacity:.85}
 .spark i.zero{background:var(--line);height:3px!important}
-details.rv{border-top:1px solid var(--line);padding:10px 20px}
+details.rv{border-top:1px solid var(--line);padding:10px var(--pad,20px)}
 details.rv summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;min-height:32px;align-items:center}
 details.rv p{margin:6px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
 details.rv b{font-weight:500;color:var(--muted)}
@@ -615,15 +641,14 @@ details.rv b{font-weight:500;color:var(--muted)}
 /* 响应式 */
 @media(max-width:1120px){
   .dom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .s8{grid-column:span 12}.s4{grid-column:span 6}
 }
 @media(max-width:900px){
   .app{grid-template-columns:208px minmax(0,1fr)}
-  main{padding:22px 22px 64px}
+  main{--px:22px;--pt:22px;padding-bottom:64px}
   .dom-grid{grid-template-columns:minmax(0,1fr)}
-  .rhythm{flex-direction:column;align-items:flex-start}
-  .rhythm-days{width:100%;gap:8px}
+  .s8,.s4{grid-column:span 12}
+  .tl{grid-template-columns:132px repeat(7,minmax(0,1fr))}
   .kanban{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:760px){
@@ -644,28 +669,26 @@ details.rv b{font-weight:500;color:var(--muted)}
   .cap-bar{max-width:100%;min-width:0;width:100%;flex-wrap:wrap;padding:8px 10px}
   .cap-bar input{flex:1 1 100%;width:100%;min-width:0}
   .cap-bar select{flex:1 1 auto;min-width:0}
-  .rhythm{padding:16px}
-  .rhythm-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%}
-  .rday{padding:2px 0}
-  .rmat-row{gap:2px}
-  .rmat-row i{width:5px;height:5px}
-  main{padding:18px 14px calc(84px + env(safe-area-inset-bottom))}
+  main{--px:16px;--pt:18px;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .tabs{margin:0 calc(-1*var(--px));padding:0 var(--px);gap:22px}
+  .tl{grid-template-columns:repeat(7,minmax(0,1fr))}
+  .tl-0{display:none}
+  .tl-n{grid-column:1/-1;padding:12px 0 0}
+  .tl-c{height:44px}.tl-c i{margin:0 2px;height:calc(6px + 7px*var(--n))}
+  .tl .tl-c.today,.tl .tl-d.today{background:none}
+  .week h2{font-size:18px;margin-bottom:12px}
+  .plist a{grid-template-columns:minmax(0,1fr) 44px}.plist .bar{grid-column:1/-1;grid-row:2}
   #toast{bottom:84px}
 }
 @media(max-width:700px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .kpi:nth-child(3){border-left:0}.kpi:nth-child(n+3){border-top:1px solid var(--line)}
   .kpi{padding:14px 16px}
-  .s4{grid-column:span 12}
-  .rhythm-days{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-  .rmat-row{gap:2px}
-  .rmat-row i{width:5px;height:5px}
+  .kpi:nth-child(odd){padding-left:0}
 }
-@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}td,th{padding:9px 8px}.stats{gap:10px}.stat{padding:14px}.search{max-width:none}}
+@media(max-width:600px){.vn{width:78px}#vidList td:first-child{min-width:110px}#p-videos th:last-child{width:64px!important}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}td,th{padding:9px 8px}.search{max-width:none}}
 @media(max-width:560px){
-  main{padding:18px 14px calc(82px + env(safe-area-inset-bottom))}
-  .dcard{padding:18px}
-  .rhythm{padding:16px}
+  .dom-grid{gap:32px}
 }
 @media(prefers-reduced-motion:reduce){
   #toast{transition:none}
@@ -700,12 +723,16 @@ details.rv b{font-weight:500;color:var(--muted)}
   </dialog>
 
   <main id="main" tabindex="-1">
+    <div class="topbar" id="topbar" hidden>
+      <a class="back" id="backBtn" href="#overview"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg><span id="backTo"></span></a>
+      <span class="topbar-t" id="topbarT" aria-hidden="true"></span>
+    </div>
     <!-- 今天（三域总览） -->
     <section class="page" id="p-overview">
       <div class="ov-head">
         <div class="ov-title">
           <h1 id="ovDate">今天</h1>
-          <span id="ovMoodWrap"><span class="ov-pill" id="ovMood">按自己的节奏推进</span></span>
+          <span id="ovMoodWrap"></span>
         </div>
         <form class="cap-bar" id="ovCapForm">
           <input id="ovCapIn" placeholder="随手记一笔（想法 / 待办 / 选题），选领域回车保存…" autocomplete="off" aria-label="随手记一笔">
@@ -713,12 +740,9 @@ details.rv b{font-weight:500;color:var(--muted)}
           <button class="btn primary" type="submit">记下</button>
         </form>
       </div>
-      <section class="box rhythm" aria-labelledby="rhythmTitle">
-        <div class="rhythm-info">
-          <h2 id="rhythmTitle">三域节奏条 · 本周平衡</h2>
-          <div class="rhythm-leg" id="ovRhythmLeg"></div>
-        </div>
-        <div class="rhythm-days" id="ovRhythmDays"></div>
+      <section class="week" aria-labelledby="weekLine">
+        <h2 id="weekLine"></h2>
+        <div class="tl" id="ovWeek"></div>
       </section>
       <div class="dom-grid" id="ovDomains"></div>
     </section>
@@ -727,12 +751,13 @@ details.rv b{font-weight:500;color:var(--muted)}
     <section class="page" id="p-domain"><div id="domainView" class="vstack"></div></section>
 
     <!-- 待办 -->
-    <section class="page" id="p-todos">
+    <section class="page narrow" id="p-todos">
       <div class="ph"><div><h1>待办</h1><p>和黎记同一份，改动会同步回去</p></div>
         <button class="btn primary" data-new="todo" id="todoNew"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新待办</button></div>
+      <div data-tabs="todos"></div>
       <section class="box panel">
         <div id="todoTools">
-        <div class="hd" style="padding-bottom:14px">
+        <div class="hd">
           <div class="seg" id="todoSeg"><button data-f="active" class="on">进行中</button><button data-f="today">今天及逾期</button><button data-f="done">已完成</button></div>
           <input class="search" id="todoSearch" type="search" placeholder="搜索待办" aria-label="搜索待办" autocomplete="off" spellcheck="false">
         </div>
@@ -746,9 +771,10 @@ details.rv b{font-weight:500;color:var(--muted)}
     <!-- 项目 -->
     <section class="page" id="p-projects">
       <div class="ph"><div><h1>项目</h1><p id="projSub"></p></div><div class="hstack"><button class="btn" id="ghRefresh">刷新 GitHub</button><button class="btn primary" data-new="proj"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新项目</button></div></div>
+      <div data-tabs="projects"></div>
       <div class="proj-bar"><div class="hstack"><div class="seg" id="projKind"></div><div class="seg" id="projSeg"></div></div></div>
       <div class="ghnew" id="ghNew"></div>
-      <div class="grid grid-bare" id="projList"></div>
+      <div id="projList"></div>
     </section>
 
     <!-- 项目详情 -->
@@ -757,6 +783,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     <!-- 服务 -->
     <section class="page" id="p-services">
       <div class="ph"><div><h1>服务与费用</h1><p>不保存密码和密钥</p></div><button class="btn primary" data-new="svc"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加服务</button></div>
+      <div data-tabs="services"></div>
       <section class="box kpis" id="svcStats"></section>
       <section class="box panel">
         <div class="hd"><div class="seg" id="svcSeg"></div></div>
@@ -768,8 +795,9 @@ details.rv b{font-weight:500;color:var(--muted)}
     </section>
 
     <!-- 笔记 -->
-    <section class="page" id="p-notes">
-      <div class="ph"><div><h1>笔记</h1><p>``` 包住的内容会显示成代码块</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
+    <section class="page narrow" id="p-notes">
+      <div class="ph"><div><h1>笔记</h1><p>用 ``` 包住的内容会显示成代码块</p></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
+      <div data-tabs="notes"></div>
       <section class="box panel">
         <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off" spellcheck="false"><div class="seg" id="noteTags"></div></div>
         <div id="noteList"></div>
@@ -777,9 +805,10 @@ details.rv b{font-weight:500;color:var(--muted)}
     </section>
 
     <!-- Skill -->
-    <section class="page" id="p-skills">
+    <section class="page narrow" id="p-skills">
       <div class="ph"><div><h1>Skill</h1></div><button class="btn primary" data-new="skill"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 skill</button></div>
-      <div class="seg" id="skTools" style="margin-bottom:12px"></div>
+      <div data-tabs="skills"></div>
+      <div><div class="seg" id="skTools"></div></div>
       <section class="box panel"><div class="hd"><input class="search" id="skSearch" type="search" placeholder="搜索名字、说明、备注" aria-label="搜索 skill" autocomplete="off" spellcheck="false"><div class="seg" id="skCats"></div></div></section>
       <section class="box panel" id="skPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="skPinN"></span></h2></div></div><div id="skPin"></div></section>
       <section class="box panel"><div class="hd"><div><h2>手动 <span class="tag" id="skManualN"></span></h2><p class="cap">要自己打 /名字，点名字可复制</p></div></div><div id="skManual"></div></section>
@@ -787,8 +816,9 @@ details.rv b{font-weight:500;color:var(--muted)}
     </section>
 
     <!-- 灵感 -->
-    <section class="page" id="p-ideas">
+    <section class="page narrow" id="p-ideas">
       <div class="ph"><div><h1>灵感箱</h1></div></div>
+      <div data-tabs="ideas"></div>
       <section class="box panel">
         <form class="quick" id="ideaForm"><input id="ideaIn" placeholder="记下一个想法，回车保存" autocomplete="off" aria-label="记下一个想法"><button class="btn primary" type="submit">记下</button></form>
         <div class="tools"><div class="seg" id="ideaSeg"></div></div>
@@ -799,9 +829,10 @@ details.rv b{font-weight:500;color:var(--muted)}
     <!-- 短视频 -->
     <section class="page" id="p-videos">
       <div class="ph"><div><h1>短视频</h1></div><button class="btn primary" data-new="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新视频</button></div>
+      <div data-tabs="videos"></div>
       <section class="box kpis" id="vidStats"></section>
       <section class="box panel">
-        <div class="hd"><div><h2>制作进度</h2><p class="cap">← → 移动卡片，点标题看脚本</p></div></div>
+        <div class="hd"><div><h2>制作进度</h2><p class="cap">用箭头移动卡片，点标题看脚本</p></div></div>
         <div class="kanban vk" id="vidBoard"></div>
       </section>
       <section class="box panel">
@@ -814,13 +845,14 @@ details.rv b{font-weight:500;color:var(--muted)}
     </section>
 
     <!-- 目标 -->
-    <section class="page" id="p-goals">
+    <section class="page narrow" id="p-goals">
       <div class="ph"><div><h1>目标</h1></div><button class="btn primary" id="addGoal"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新目标</button></div>
+      <div data-tabs="goals"></div>
       <div id="goalList" class="vstack"></div>
     </section>
 
     <!-- 回顾 -->
-    <section class="page" id="p-review">
+    <section class="page narrow" id="p-review">
       <div class="ph"><div><h1>每周回顾</h1></div></div>
       <section class="box panel">
         <div class="hd"><h2 id="rvTitle"></h2><div class="wkbar"><button id="rvPrev" aria-label="上一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M10 3L5 8l5 5"/></svg></button><button id="rvNext" aria-label="下一周"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button></div></div>
@@ -846,7 +878,7 @@ details.rv b{font-weight:500;color:var(--muted)}
     </section>
 
     <!-- 设置 -->
-    <section class="page" id="p-prefs">
+    <section class="page narrow" id="p-prefs">
       <div class="ph"><div><h1>设置</h1></div></div>
       <section class="box panel">
         <div class="hd"><h2>黎记账号</h2></div>
@@ -1404,7 +1436,7 @@ function weekDomainDots(){
   const [w0, w1, start] = weekRange(0);
   const days = Array.from({length: 7}, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return localDate(d); });
   const map = Object.fromEntries(allDomains().map(d => [d.id, Object.fromEntries(days.map(day => [day, 0]))]));
-  const bump = (dom, day) => { if(day && day >= w0 && day <= w1 && map[dom]) map[dom][day] = Math.min(4, (map[dom][day] || 0) + 1); };
+  const bump = (dom, day) => { if(day && day >= w0 && day <= w1 && map[dom]) map[dom][day]++; };
   if(loggedIn) tasks.forEach(t => { if(t.completed && t.u) bump((t.listId || 'inbox') === 'work' ? 'work' : 'interest', localDate(new Date(t.u))); });
   projects().forEach(p => {
     const dom = projDomain(p);
@@ -1490,176 +1522,200 @@ function weekCounts(){
   return m;
 }
 
+// 一句话说清这周偏了哪边
+function weekLine(sums, dow){
+  const total = sums.reduce((n, x) => n + x.n, 0);
+  if(!total) return dow === 1 || dow === 2 ? '这周刚开始，先挑一件小事做' : '这周还没有记录，先挑一件小事做';
+  const zero = sums.filter(x => !x.n), by = sums.slice().sort((a, b) => b.n - a.n), top = by[0], low = by[by.length - 1];
+  if(zero.length) return `${zero.map(x => x.name).join('、')}这周还没动过`;
+  if(top.n >= low.n * 2 && top.n - low.n >= 3) return `这周偏向${top.name}，${low.name}只推进了 ${low.n} 次`;
+  return '这周几个领域推进得差不多';
+}
 function renderOverview(){
-  const now = new Date(), dows = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
-  $('ovDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${dows[now.getDay()]}`;
+  const now = new Date(), dow = now.getDay(), dows = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  $('ovDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${dows[dow]}`;
 
   // 同步顶栏投递领域下拉框（保留当前已选值）
   const doms = allDomains(), prevDom = $('ovCapDom').value || 'interest';
   $('ovCapDom').innerHTML = doms.map(d => `<option value="${esc(d.id)}" ${d.id === prevDom ? 'selected' : ''}>${esc(d.name)}</option>`).join('');
 
-  // 本周三域平衡点阵
+  // 日期下面只放今天真的要处理的事
+  const n = numbers(), wk = wkOf(0);
+  const stuck = allSteps().some(x => x.st.week === wk && isStuck(x.st));
+  const todo = !reviews()[wk] && (dow === 0 || dow >= 5) ? ['写本周回顾', '#review', '']
+    : dow === 1 && !reviews()[wkOf(-1)] && goals().length ? ['补上周回顾', '#review', ' data-rw="-1"']
+    : stuck ? ['有小步骤拖了几周', '#goals', ''] : null;
+  $('ovMoodWrap').innerHTML = (loggedIn && todoKnown && n.due ? `<a class="ov-pill" href="#todos">今天有 ${n.due} 件事到期</a>` : '')
+    + (todo ? `<a class="ov-pill" href="${todo[1]}"${todo[2]}>${todo[0]}</a>` : '');
+
+  // 本周时间轨
   const {days, map} = weekDomainDots(), today = todayStr(), dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
-  const activeDoms = doms.filter(d => Object.values(map[d.id] || {}).some(v => v > 0)).length;
-  const n = numbers(), wk = wkOf(0), dow = now.getDay();
-  const focus = allSteps().filter(x => x.st.week === wk);
-  const stuck = focus.filter(x => isStuck(x.st)).sort((a, b) => weekTimes(b.st) - weekTimes(a.st))[0];
-  const baseMood = loggedIn && todoKnown && n.due ? `今天有 ${n.due} 件事到期`
-    : activeDoms >= 3 ? '本周三域节奏均衡'
-    : activeDoms >= 1 ? `本周已触达 ${activeDoms} 个领域`
-    : '选一件小事开始今天';
-  const moodLink = !reviews()[wk] && (dow === 0 || dow >= 5) ? [`${baseMood} · 写本周回顾 →`, '#review', '']
-    : dow === 1 && !reviews()[wkOf(-1)] && goals().length ? [`${baseMood} · 补上周回顾 →`, '#review', ' data-rw="-1"']
-    : stuck ? [`${baseMood} · 1 项小步骤卡住 →`, '#goals', ''] : null;
-  $('ovMoodWrap').innerHTML = moodLink
-    ? `<a class="ov-pill" id="ovMood" href="${moodLink[1]}"${moodLink[2]}>${esc(moodLink[0])}</a>`
-    : `<span class="ov-pill" id="ovMood">${esc(baseMood)}</span>`;
+  const sums = doms.map(d => ({name: d.name, n: Object.values(map[d.id]).reduce((s, v) => s + v, 0)}));
+  $('weekLine').textContent = weekLine(sums.slice(0, 3), dow);
+  $('ovWeek').innerHTML = '<span class="tl-0"></span>' + days.map((day, k) =>
+      `<div class="tl-d ${day === today ? 'today' : ''}" tabindex="0" data-tip="${dayNames[k]} ${md(day)}<br>${esc(doms.map(d => `${d.name} ${map[d.id][day]} 次`).join('<br>'))}">${dayNames[k]}</div>`).join('')
+    + doms.map((d, r) => `<a class="tl-n ${sums[r].n ? '' : 'none'}" href="#domain-${esc(d.id)}" style="--c:${esc(d.color)}" aria-label="${esc(d.name)}，这周 ${sums[r].n} 次"><i></i><span>${esc(d.name)}</span><b>${sums[r].n}</b></a>`
+      + days.map((day, k) => { const c = map[d.id][day];
+        return `<div class="tl-c ${day === today ? 'today' : ''} ${day > today ? 'later' : ''} ${r === doms.length - 1 ? 'last' : ''}" style="--c:${esc(d.color)}" data-tip="${dayNames[k]} ${md(day)}<br>${esc(d.name)} ${c} 次">${c ? `<i style="--n:${Math.min(4, c)}"></i>` : ''}</div>`; }).join('')).join('');
 
-  $('ovRhythmLeg').innerHTML = doms.map(d => {
-    const wkSum = Object.values(map[d.id] || {}).reduce((s, v) => s + v, 0);
-    return `<a href="#domain-${esc(d.id)}"><i style="--c:${d.color}"></i><span>${esc(d.name)}</span><span class="num" style="color:var(--faint)">${wkSum}</span></a>`;
-  }).join('');
-
-  const top3 = doms.slice(0, 3);
-  $('ovRhythmDays').innerHTML = days.map((day, idx) => {
-    const tipLines = top3.map(d => `${d.name} ${map[d.id]?.[day] || 0} 项`).join(' · ');
-    return `<div class="rday ${day === today ? 'today' : ''}" tabindex="0" data-tip="${dayNames[idx]} · ${md(day)}<br>${esc(tipLines)}">
-      <span class="dn">${dayNames[idx]}</span>
-      <div class="rmat">${top3.map(d => {
-        const cnt = map[d.id]?.[day] || 0;
-        return `<div class="rmat-row" style="--c:${d.color}">${[1, 2, 3].map(k => `<i class="${cnt >= k ? 'on' : ''}"></i>`).join('')}</div>`;
-      }).join('')}</div></div>`;
-  }).join('');
-
-  // 三大领域卡片 + 用户自定义领域卡片
   $('ovDomains').innerHTML = doms.map(d => renderDomainCard(d)).join('');
 }
 
+const cardHead = (d, name, sub) => `<div class="dcard-hd"><h2><a href="#domain-${esc(d.id)}">${esc(name)}${ICON.right}</a></h2><p>${esc(sub)}</p></div>`;
+const dprojRow = (p, color) => { const prog = projProg(p), img = covers()[p.id];
+  return `<a class="dproj ${coverOk(img) ? 'pic' : ''}" href="#proj-${esc(p.id)}">${coverOk(img) ? `<img src="${img}" alt="">` : ''}<div><div class="dproj-l1"><b>${esc(p.name)}</b><span class="num">${prog}%</span></div>
+    <div class="dbar" style="--c:${esc(color)}"><i style="width:${prog}%"></i></div>
+    ${p.next ? `<span class="dproj-next">下一步：${esc(p.next)}</span>` : ''}</div></a>`; };
+const quiet = html => `<div style="font-size:14px;color:var(--muted)">${html}</div>`;
 function renderDomainCard(d){
   if(d.id === 'work'){
-    const allT = domainTasks('work'), doneN = allT.filter(x => x.done).length, tot = allT.length, pct = tot ? Math.round(doneN / tot * 100) : 0;
-    const shown = [...allT.filter(x => !x.done), ...allT.filter(x => x.done)].slice(0, 4);
+    const allT = domainTasks('work'), open = allT.filter(x => !x.done), doneN = allT.length - open.length;
+    const shown = [...open, ...allT.filter(x => x.done)].slice(0, 5);
     const links = workLinks(), wNotes = notes().filter(n => noteDomain(n) === 'work').slice(0, 2);
-    return `<section class="box dcard">
-      <div class="dcard-hd"><div><h2>${esc(d.name)}</h2><p class="dsub">今日任务 · ${tot} 项</p></div><a class="dom-go" href="#domain-work">进入空间 →</a></div>
-      <div class="dprog"><div class="dprog-top"><span>今日进度</span><b class="num">${tot ? `${doneN}/${tot} (${pct}%)` : '0 项'}</b></div>
-        <div class="dbar" style="--c:var(--strong)"><i style="width:${pct}%"></i></div></div>
+    return `<section class="dcard">
+      ${cardHead(d, d.name, allT.length ? `还有 ${open.length} 件，做完 ${doneN} 件` : '手头没有待办')}
       <div class="dlist">${shown.length ? shown.map(x => `<div class="ditem ${x.done ? 'done' : ''}" data-dkind="${x.kind}" data-did="${esc(x.id)}" data-dpid="${esc(x.pid || '')}">
         <button type="button" class="chk ${x.done ? 'on' : ''}" data-act="dom-chk" aria-label="${x.done ? '标为未完成' : '标为完成'}">${x.done ? ICON.tick : ''}</button>
         <span class="t">${esc(x.title)}</span>
         <span class="ditem-sub" title="${esc(x.sub)}">${esc(x.sub)}</span></div>`).join('')
-        : `<div style="font-size:13px;color:var(--muted);padding:6px 0">今天还没有待办工作，在右上角选「工作」即可记下</div>`}</div>
+        : quiet('在上面的随手记里选「工作」，就会加到这里')}</div>
       <div class="dsep">
-        <div class="dsec-t"><span>${DOM_SVG.pin}工作链接与备忘</span><button type="button" class="more" data-act="wlink-add">+ 添加</button></div>
+        <div class="dsec-t"><span>${DOM_SVG.pin}链接与备忘</span><button type="button" class="more" data-act="wlink-add">添加链接</button></div>
         <div class="dlinks">
-          ${links.slice(0, 3).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">· ${esc(l.title)}</a>`).join('')}
-          ${wNotes.map(n => `<button type="button" class="lnk" data-act="jump-note" data-nid="${esc(n.id)}">· ${esc(n.title)}</button>`).join('')}
-          ${!links.length && !wNotes.length ? `<button type="button" class="lnk" data-act="wlink-add">· 添加常用工作文档或看板链接 →</button>` : ''}
+          ${links.slice(0, 3).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a>`).join('')}
+          ${wNotes.map(n => `<button type="button" class="lnk" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button>`).join('')}
+          ${!links.length && !wNotes.length ? '把常开的文档、看板钉在这里' : ''}
         </div>
       </div>
     </section>`;
   }
   if(d.id === 'interest'){
-    const pList = byRecent(projects().filter(p => projDomain(p) === 'interest' && isActive(p))).slice(0, 3);
-    const iList = ideas().filter(i => ideaDomain(i) === 'interest' && i.status !== 'drop').slice(0, 3);
-    const st = svcTotals();
-    return `<section class="box dcard">
-      <div class="dcard-hd"><div><h2>${esc(d.name)}</h2><p class="dsub">${esc(d.sub)}</p></div><a class="dom-go" href="#domain-interest">进入空间 →</a></div>
-      <div class="vstack" style="gap:10px">${pList.length ? pList.map(p => { const prog = projProg(p);
-        return `<a class="dproj" href="#proj-${esc(p.id)}"><div class="dproj-l1"><b>${esc(p.name)}</b><span class="num">${prog}%</span></div>
-          <div class="dbar" style="--c:var(--dom-interest)"><i style="width:${prog}%"></i></div>
-          ${p.next ? `<span class="dproj-next">下一步：${esc(p.next)}</span>` : ''}</a>`; }).join('')
-        : `<div style="font-size:13px;color:var(--muted)">还没有进行中的兴趣项目，<button type="button" class="more" data-new="proj">新建一个 →</button></div>`}</div>
+    const act = byRecent(projects().filter(p => projDomain(p) === 'interest' && isActive(p)));
+    const iList = ideas().filter(i => ideaDomain(i) === 'interest' && i.status !== 'drop').slice(0, 3), soon = svcTotals().soon[0];
+    return `<section class="dcard">
+      ${cardHead(d, d.name, act.length ? `${act.length} 个项目在推进` : '没有在推进的项目')}
+      <div class="vstack" style="gap:14px">${act.length ? act.slice(0, 3).map(p => dprojRow(p, 'var(--dom-interest)')).join('') : `<div><button type="button" class="btn" data-new="proj">${ICON.plus}新项目</button></div>`}</div>
       <div class="dsep">
-        <div class="dsec-t"><span>${DOM_SVG.bulb}灵感箱（最近 ${iList.length} 条）</span><a class="more" href="#ideas">全部 →</a></div>
-        ${iList.length ? `<ul class="dideas">${iList.map(i => `<li><span>· ${esc(i.text)}</span><small>${i.at ? localDate(new Date(i.at)).slice(5) : ''}</small></li>`).join('')}</ul>`
-          : `<div style="font-size:13px;color:var(--muted)">有新 App 点子时，用右上角速记框随时投进来</div>`}
+        <div class="dsec-t"><span>${DOM_SVG.bulb}最近的灵感</span><a class="more" href="#ideas">全部灵感</a></div>
+        ${iList.length ? `<ul class="dideas">${iList.map(i => `<li><span>${esc(i.text)}</span><small>${i.at ? localDate(new Date(i.at)).slice(5) : ''}</small></li>`).join('')}</ul>`
+          : quiet('有新点子时，用上面的随手记丢进来')}
       </div>
-      <div class="dfoot">
-        <a class="dfoot-pri" href="#skills">查看 ${skills().length} 个 Skill →</a>
-        ${st.soon.length ? `<a class="dfoot-sec" href="#services" style="color:var(--warn)" title="${esc(st.soon[0].name)} 待续费">${esc(st.soon[0].name)} 待续费</a>` : `<a class="dfoot-sec" href="#services">服务与费用</a>`}
-      </div>
+      ${soon ? `<div class="dfoot"><a class="dfoot-sec" href="#services" style="color:var(--warn)">${esc(soon.name)} 快到续费日</a>${daysChip(soon.renew)}</div>` : ''}
     </section>`;
   }
   if(d.id === 'industry'){
     const vList = videos(), posted = vList.filter(v => v.stage === 'posted').sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || ''));
-    const cur = vList.find(v => v.stage === 'shoot') || vList.find(v => v.stage === 'edit') || vList.find(v => v.stage === 'ready') || vList.find(v => v.stage === 'idea');
-    const stgName = Object.fromEntries(VSTAGE);
-    const latest = posted[0];
-    const indGoal = goals().find(g => goalDomain(g) === 'industry');
+    const cur = ['shoot', 'edit', 'ready', 'idea'].map(k => vList.find(v => v.stage === k)).find(Boolean);
+    const latest = posted[0], indGoal = goals().find(g => goalDomain(g) === 'industry');
     const targetN = Math.max(10, Math.ceil((posted.length + 1) / 10) * 10);
-    const filledSeg = indGoal ? Math.round(goalStats(indGoal).pct / 10) : Math.min(10, Math.round(posted.length / targetN * 10));
-    const mileLabel = indGoal ? `${indGoal.title} · ${goalStats(indGoal).pct}%` : `账号前 ${targetN} 条作品计划 · ${posted.length}/${targetN}`;
-    return `<section class="box dcard">
-      <div class="dcard-hd"><div><h2>${esc(d.full || d.name)}</h2><p class="dsub">${esc(d.sub)}</p></div><a class="dom-go" href="#domain-industry">进入空间 →</a></div>
-      <div class="dstage4">${[['idea', '构思'], ['shoot', '拍摄'], ['edit', '剪辑'], ['ready', '待发']].map(([k, l]) =>
-        `<a class="dstg" href="#domain-industry"><span>${l}</span><b>${vList.filter(v => v.stage === k).length}</b></a>`).join('')}</div>
+    const filled = indGoal ? Math.round(goalStats(indGoal).pct / 10) : Math.min(10, Math.round(posted.length / targetN * 10));
+    const mile = indGoal ? [indGoal.title, goalStats(indGoal).pct + '%'] : [`先发满 ${targetN} 条作品`, `${posted.length}/${targetN}`];
+    return `<section class="dcard">
+      ${cardHead(d, d.full || d.name, vList.length > posted.length ? `${vList.length - posted.length} 条在制作` : '没有在制作的视频')}
+      <div class="dstage4">${VSTAGE.map(([k, l]) => { const c = vList.filter(v => v.stage === k).length;
+        return `<a class="dstg ${c ? '' : 'zero'}" href="#domain-industry"><b>${c}</b><span>${l}</span></a>`; }).join('')}</div>
       <div class="dvid-cur">${cur
-        ? `<b>${DOM_SVG.clap}正在进行：《${esc(cur.title)}》</b><small>${stgName[cur.stage] || '推进'}阶段${cur.note ? ' · ' + esc(cur.note) : ''}</small>`
-        : `<span style="font-size:13px;color:var(--muted)">排期池空着，记一个新短视频选题开始吧</span>`}</div>
+        ? `<b>${DOM_SVG.clap}${esc(cur.title)}</b><small>正在${Object.fromEntries(VSTAGE)[cur.stage]}${cur.note ? '，' + esc(cur.note) : ''}</small>`
+        : quiet('记下一个选题，从这里开始')}</div>
       <div class="dsep">
-        <div class="dpub"><span>最近发布</span><b>${latest ? `${(+latest.views || 0).toLocaleString('en-MY')} 播放${latest.subs ? ` · +${latest.subs} 涨粉` : ''}` : '待发布首支作品'}</b></div>
+        <div class="dpub"><span>最近发布</span>${latest ? `<b>${(+latest.views || 0).toLocaleString('en-MY')} 播放${latest.subs ? `，涨粉 ${latest.subs}` : ''}</b>` : '<span>还没有</span>'}</div>
       </div>
       <div class="dfoot dfoot-col">
-        <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--ink);font-weight:500">${esc(mileLabel)}</span></div>
-        <div class="seg10">${Array.from({length: 10}, (_, idx) => `<i class="${idx < filledSeg ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="dprog-top"><b>${esc(mile[0])}</b><span class="num">${mile[1]}</span></div>
+        <div class="seg10">${Array.from({length: 10}, (_, k) => `<i class="${k < filled ? 'on' : ''}"></i>`).join('')}</div>
       </div>
     </section>`;
   }
-  // 自定义领域卡片
+  // 自定义领域
   const cProjs = byRecent(projects().filter(p => projDomain(p) === d.id)).slice(0, 2);
   const cIdeas = ideas().filter(i => ideaDomain(i) === d.id).slice(0, 3);
   const cNotes = notes().filter(n => noteDomain(n) === d.id).slice(0, 2);
-  return `<section class="box dcard">
-    <div class="dcard-hd"><div><h2><span class="dom-dot" style="--c:${esc(d.color)};display:inline-block;width:9px;height:9px;border-radius:50%"></span>${esc(d.name)}</h2><p class="dsub">${esc(d.sub || '自定义领域空间')}</p></div><a class="dom-go" href="#domain-${esc(d.id)}">进入空间 →</a></div>
-    <div class="vstack" style="gap:8px">${cProjs.map(p => `<a class="dproj" href="#proj-${esc(p.id)}"><div class="dproj-l1"><b>${esc(p.name)}</b><span class="num">${projProg(p)}%</span></div><div class="dbar" style="--c:${esc(d.color)}"><i style="width:${projProg(p)}%"></i></div></a>`).join('')}
-      ${cIdeas.length ? `<ul class="dideas">${cIdeas.map(i => `<li><span>· ${esc(i.text)}</span></li>`).join('')}</ul>` : ''}
-      ${cNotes.map(n => `<button type="button" class="tedit" style="font-size:13px;color:var(--muted)" data-act="jump-note" data-nid="${esc(n.id)}">笔记：${esc(n.title)}</button>`).join('')}
-      ${!cProjs.length && !cIdeas.length && !cNotes.length ? `<div style="font-size:13px;color:var(--muted)">在顶栏选择「${esc(d.name)}」即可随手记入事项，或进入空间新建项目与笔记</div>` : ''}
+  return `<section class="dcard">
+    ${cardHead(d, d.name, d.sub || '')}
+    <div class="vstack" style="gap:14px">${cProjs.map(p => dprojRow(p, d.color)).join('')}
+      ${cIdeas.length ? `<ul class="dideas">${cIdeas.map(i => `<li><span>${esc(i.text)}</span></li>`).join('')}</ul>` : ''}
+      ${cNotes.length ? `<div class="dlinks">${cNotes.map(n => `<button type="button" class="lnk" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button>`).join('')}</div>` : ''}
+      ${!cProjs.length && !cIdeas.length && !cNotes.length ? quiet(`在上面的随手记里选「${esc(d.name)}」，就会加到这里`) : ''}
     </div>
   </section>`;
 }
 
-function renderDomainSpace(){
+/* 项目卡：有截图的像作品墙，没截图的用紧凑卡片，不拿灰块充数 */
+function projCard(p, full){
+  const s = ST[p.status] || ST.dev, prog = projProg(p), img = covers()[p.id], url = openUrl(p), day = lastDay(p), done = p.status === 'done';
+  const going = !done && (prog > 0 || p.tasks?.length);
+  return `<article class="proj pcard">${coverOk(img) ? `<img class="cover" src="${img}" alt="">` : ''}
+    <div class="in"><div class="top"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span><span class="cat">${full ? esc(catOf(p)) : going ? `<b class="num">${prog}%</b>` : ''}</span></div>
+    <a class="name" href="#proj-${esc(p.id)}">${esc(p.name)}</a>
+    ${going ? `<div class="bar"><i style="width:${prog}%"></i></div>` : ''}
+    ${p.next && !done ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
+    ${full && !done ? projSummary(p) : ''}${full && day ? `<div class="chips"><span>${done ? '' : '最后更新 '}${md(day)}</span></div>` : ''}
+    ${url || full && p.dir ? `<div class="foot">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}${full && p.dir ? `<button type="button" class="btn" data-pcopy="${esc(p.id)}" title="${esc(p.dir)}">复制路径</button>` : ''}</div>` : ''}</div></article>`;
+}
+function projWall(list, full){
+  const pic = list.filter(p => coverOk(covers()[p.id])), plain = list.filter(p => !coverOk(covers()[p.id]));
+  return (pic.length ? `<div class="wall">${pic.map(p => projCard(p, full)).join('')}</div>` : '')
+    + (plain.length ? `<div class="wall">${plain.map(p => projCard(p, full)).join('')}</div>` : '');
+}
+/* 制作流水线，短视频的概览和子页面共用 */
+const vidBoard = () => VSTAGE.map(([k, name]) => { const col = videos().filter(v => v.stage === k).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+  return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
+    ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
+      ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
+      <div class="mv">${k !== 'idea' ? `<button data-act="v-left" aria-label="移到上一阶段">${ICON.left}</button>` : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到下一阶段'}">${ICON.right}</button>
+      <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
+    ${k === 'idea' ? '<input class="kadd" data-addvid placeholder="记个选题，回车保存" aria-label="记个选题">' : ''}</div>`; }).join('');
+
+const noteRows = list => list.map(n => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button type="button" class="t tedit" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="sub">${ago(n.upd || n.at)}</span></div>`).join('');
+const domHead = (dom, name, sub, btns) => `<div class="ph"><div><h1><span class="h-dot" style="--c:${esc(dom.color)}"></span>${esc(name)}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}</div><div class="hstack">${btns}</div></div>${tabsHtml('domain-' + dom.id)}`;
+const domBtn = (act, id, label, cls = '') => `<button class="btn ${cls}" type="button" data-act="${act}" data-dom="${esc(id)}">${ICON.plus}${label}</button>`;
+
+// 数据读回来会重画页面：正在打的字和光标要留住
+function keepTyping(box, draw){
+  const old = [...box.querySelectorAll('input')], cur = old.indexOf(document.activeElement), sel = cur >= 0 && old[cur].selectionStart;
+  draw();
+  const now = [...box.querySelectorAll('input')];
+  if(now.length !== old.length) return;
+  old.forEach((x, k) => { if(x.value && x.placeholder === now[k].placeholder) now[k].value = x.value; });
+  if(cur >= 0 && old[cur].placeholder === now[cur].placeholder){ now[cur].focus(); if(now[cur].type === 'text') now[cur].setSelectionRange(sel, sel); }
+}
+function renderDomainSpace(){ if($('domainView')) keepTyping($('domainView'), drawDomainSpace); }
+function drawDomainSpace(){
   const dom = findDomain(ui.dom || 'work'), box = $('domainView');
-  if(!box) return;
   if(dom.id === 'work'){
     const wTasks = domainTasks('work'), wProjs = byRecent(projects().filter(p => projDomain(p) === 'work'));
     const links = workLinks(), wNotes = notes().filter(n => noteDomain(n) === 'work');
-    box.innerHTML = `<div><a class="crumb" href="#overview">← 返回今天总览</a>
-      <div class="ph"><div><h1>${esc(dom.name)}</h1><p>${esc(dom.sub)}</p></div>
-        <div class="hstack"><button class="btn" type="button" data-act="wlink-add">${ICON.plus}工作链接</button><button class="btn" type="button" data-act="dom-note" data-dom="work">${ICON.plus}工作笔记</button><button class="btn primary" type="button" data-act="dom-proj" data-dom="work">${ICON.plus}工作项目</button></div></div></div>
+    box.innerHTML = `${domHead(dom, dom.name, '', domBtn('wlink-add', 'work', '链接') + domBtn('dom-note', 'work', '笔记') + domBtn('dom-proj', 'work', '工作项目', 'primary'))}
       <div class="dash">
-        <section class="box panel s8">
-          <div class="hd"><h2>工作事项 <span class="tag">${wTasks.filter(x => !x.done).length} 项待办</span></h2><a class="more" href="#todos">全部黎记待办 →</a></div>
-          <form class="quick" data-dom-quick="work"><input placeholder="添一件工作待办，回车保存${loggedIn ? '（自动同步回黎记）' : ''}" autocomplete="off" aria-label="添一件工作待办"><button class="btn primary" type="submit">加上</button></form>
-          ${wTasks.length ? wTasks.map(x => `<div class="row todo ${x.done ? 'done' : ''}" data-dkind="${x.kind}" data-did="${esc(x.id)}" data-dpid="${esc(x.pid || '')}">
-            <button type="button" class="chk ${x.done ? 'on' : ''}" data-act="dom-chk" aria-label="${x.done ? '标为未完成' : '标为完成'}">${x.done ? ICON.tick : ''}</button>
-            <div><span>${esc(x.title)}</span>${x.sub ? `<div class="meta"><span>${esc(x.sub)}</span></div>` : ''}</div>
-            <span></span></div>`).join('') : '<div class="empty">手头没有待办工作事项</div>'}
-        </section>
-        <section class="box panel s4">
-          <div class="hd"><h2>常用工作链接</h2><button type="button" class="more" data-act="wlink-add">+ 添加</button></div>
-          ${links.length ? links.map(l => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
-            <a href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none;font-weight:500">${esc(l.title)} ${ICON.ext}</a>
-            ${l.auto ? '<span class="sub">项目</span>' : `<div class="acts" style="opacity:1"><button type="button" data-act="wlink-del" data-lid="${esc(l.id)}" aria-label="删除链接">${ICON.del}</button></div>`}</div>`).join('')
-            : '<div class="empty" style="padding:18px">把平时常开的文档、看板或后台链接钉在这里</div>'}
-        </section>
-        <div class="vstack s8" style="gap:12px">
-          <div class="section-heading"><h2>正在推进的工作项目 <span class="tag">${wProjs.length}</span></h2></div>
-          ${wProjs.length ? `<div class="grid grid-bare">${wProjs.map(p => { const s = ST[p.status] || ST.dev, prog = projProg(p);
-            return `<article class="proj"><div class="top"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span><span class="num">${prog}%</span></div>
-              <a class="name" href="#proj-${esc(p.id)}" style="text-decoration:none">${esc(p.name)}</a>
-              <div class="bar"><i style="width:${prog}%;background:var(--strong)"></i></div>
-              ${p.next ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : ''}
-              ${p.logs?.[0] ? `<div class="meta"><span>最近记录 ${md(p.logs[0].date)}：${esc(p.logs[0].text)}</span></div>` : ''}</article>`; }).join('')}</div>`
-            : '<div class="box empty">还没有工作项目，点右上角「工作项目」可以建一个跟进进度与日志</div>'}
+        <div class="vstack s8">
+          <section class="box panel">
+            <div class="hd"><h2>工作事项 <span class="tag">${wTasks.filter(x => !x.done).length} 件待办</span></h2><a class="more" href="#todos">黎记里的全部待办</a></div>
+            <form class="quick" data-dom-quick="work"><input placeholder="加一件工作待办，回车保存" autocomplete="off" aria-label="加一件工作待办"><button class="btn primary" type="submit">加上</button></form>
+            ${wTasks.length ? wTasks.map(x => `<div class="row todo ${x.done ? 'done' : ''}" data-dkind="${x.kind}" data-did="${esc(x.id)}" data-dpid="${esc(x.pid || '')}">
+              <button type="button" class="chk ${x.done ? 'on' : ''}" data-act="dom-chk" aria-label="${x.done ? '标为未完成' : '标为完成'}">${x.done ? ICON.tick : ''}</button>
+              <div><span class="t">${esc(x.title)}</span></div><span class="sub">${esc(x.sub)}</span></div>`).join('') : '<div class="empty">手头没有待办，想到什么就在上面加一条</div>'}
+          </section>
+          <section class="box panel">
+            <div class="hd"><h2>工作项目 <span class="tag">${wProjs.length || ''}</span></h2></div>
+            ${wProjs.length ? `<div class="plist">${wProjs.map(p => { const s = ST[p.status] || ST.dev, prog = projProg(p);
+              return `<a href="#proj-${esc(p.id)}"><div><b>${esc(p.name)}</b><div class="meta"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span>${p.next ? `<span>下一步：${esc(p.next)}</span>` : p.logs?.[0] ? `<span>${md(p.logs[0].date)}：${esc(p.logs[0].text)}</span>` : ''}</div></div>
+                <div class="bar"><i style="width:${prog}%;background:var(--strong)"></i></div><span class="num">${prog}%</span></a>`; }).join('')}</div>`
+              : '<div class="empty">还没有工作项目。建一个，就能记进度和日志</div>'}
+          </section>
         </div>
-        <section class="box panel s4">
-          <div class="hd"><h2>工作备忘与笔记</h2><button type="button" class="more" data-act="dom-note" data-dom="work">+ 新笔记</button></div>
-          ${wNotes.length ? wNotes.map(n => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button type="button" class="t tedit" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="sub">${ago(n.upd || n.at)}</span></div>`).join('')
-            : '<div class="empty" style="padding:18px">会议重点、常用流程或口径可以记在这里</div>'}
-        </section>
+        <div class="vstack s4">
+          <section class="box panel">
+            <div class="hd"><h2>常用链接</h2></div>
+            ${links.length ? links.map(l => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center">
+              <a class="t" href="${esc(l.url)}" target="_blank" rel="noopener" style="text-decoration:none">${esc(l.title)}</a>
+              ${l.auto ? '<span class="sub">来自项目</span>' : `<div class="acts" style="opacity:1"><button type="button" data-act="wlink-del" data-lid="${esc(l.id)}" aria-label="删除链接">${ICON.del}</button></div>`}</div>`).join('')
+              : '<div class="empty">把常开的文档、看板或后台钉在这里</div>'}
+          </section>
+          <section class="box panel">
+            <div class="hd"><h2>工作笔记</h2></div>
+            ${wNotes.length ? noteRows(wNotes) : '<div class="empty">会议重点、常用流程可以记在这里</div>'}
+          </section>
+        </div>
       </div>`;
     return;
   }
@@ -1668,41 +1724,31 @@ function renderDomainSpace(){
     const iIdeas = ideas().filter(i => ideaDomain(i) === 'interest' && i.status !== 'drop');
     const pinSk = skills().filter(s => s.star).slice(0, 6), st = svcTotals();
     const iNotes = notes().filter(n => noteDomain(n) === 'interest').slice(0, 5);
-    box.innerHTML = `<div><a class="crumb" href="#overview">← 返回今天总览</a>
-      <div class="ph"><div><h1>${esc(dom.name)}</h1><p>个人开发作品、脑洞灵感箱、常用 AI Skill 与服务订阅都在这里</p></div>
-        <div class="dom-nav"><a class="btn" href="#projects">全部项目库</a><a class="btn" href="#ideas">灵感箱</a><a class="btn" href="#skills">Skill (${skills().length})</a><a class="btn" href="#notes">技术笔记</a><a class="btn" href="#services">服务 (${st.n})</a><button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">${ICON.plus}新项目</button></div></div></div>
-      <section class="vstack" style="gap:12px">
-        <div class="section-heading"><h2>我的项目与作品 <span class="tag">${iProjs.length} 个 · ${iProjs.filter(isActive).length} 个推进中</span></h2><a class="more" href="#projects">GitHub 导入与筛选 →</a></div>
-        ${iProjs.length ? `<div class="grid grid-bare">${iProjs.map(p => { const s = ST[p.status] || ST.dev, prog = projProg(p), img = covers()[p.id], url = openUrl(p);
-          return `<article class="proj pcard">${coverOk(img) ? `<img class="cover" src="${img}" alt="">` : `<span class="cover" aria-hidden="true">${esc(p.name)}</span>`}
-            <div class="in"><div class="top"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span><span class="num">${prog}%</span></div>
-            <a class="name" href="#proj-${esc(p.id)}">${esc(p.name)}</a>
-            ${p.status !== 'done' ? `<div class="bar"><i style="width:${prog}%"></i></div>` : ''}
-            ${p.next && p.status !== 'done' ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-            ${url ? `<div class="foot"><a class="btn" href="${esc(url)}" target="_blank" rel="noopener">打开${ICON.ext}</a></div>` : ''}</div></article>`; }).join('')}</div>`
-          : '<div class="box empty">还没有记录兴趣项目，点右上角「新项目」或从 GitHub 一键导入</div>'}
+    box.innerHTML = `${domHead(dom, dom.name, '', domBtn('dom-note', 'interest', '笔记') + domBtn('dom-proj', 'interest', '新项目', 'primary'))}
+      <section class="vstack" style="gap:14px">
+        <div class="section-heading"><h2>项目与作品 <span class="tag">${iProjs.length ? `${iProjs.length} 个，${iProjs.filter(isActive).length} 个在推进` : ''}</span></h2></div>
+        <div>${iProjs.length ? projWall(iProjs) : '<div class="box empty">还没有项目。点右上角「新项目」，或到「项目」页从 GitHub 加进来</div>'}</div>
       </section>
       <div class="dash">
         <section class="box panel s8">
-          <div class="hd"><h2>灵感箱 <span class="tag">${iIdeas.length}</span></h2><a class="more" href="#ideas">管理全部 →</a></div>
-          <form class="quick" data-dom-quick="interest"><input placeholder="记下一个好玩的新点子，回车保存" autocomplete="off" aria-label="记下一个新点子"><button class="btn primary" type="submit">记下</button></form>
+          <div class="hd"><h2>灵感 <span class="tag">${iIdeas.length || ''}</span></h2>${iIdeas.length > 8 ? '<a class="more" href="#ideas">全部灵感</a>' : ''}</div>
+          <form class="quick" data-dom-quick="interest"><input placeholder="记下一个新点子，回车保存" autocomplete="off" aria-label="记下一个新点子"><button class="btn primary" type="submit">记下</button></form>
           ${iIdeas.length ? iIdeas.slice(0, 8).map(i => `<div class="idea ${i.status}" data-iid="${esc(i.id)}">
-            <div><span>${esc(i.text)}</span>${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}<div class="meta"><span>${ago(i.at)}</span></div></div>
+            <div><span class="t">${esc(i.text)}</span>${i.note ? `<div class="note">${esc(i.note)}</div>` : ''}<div class="meta"><span>${ago(i.at)}</span></div></div>
             <div class="iacts"><span class="istat ${i.status}">${ISTAT[i.status]}</span>${i.status !== 'done' ? `<button type="button" class="btn" data-act="dom-iproj" data-iid="${esc(i.id)}">转成项目</button>` : ''}</div></div>`).join('')
-            : '<div class="empty">有什么想做的小工具或点子，先丢进这里</div>'}
+            : '<div class="empty">想做的小工具、突然的点子，先丢进这里</div>'}
         </section>
         <div class="vstack s4">
           <section class="box panel">
-            <div class="hd"><h2>常用 Skill</h2><a class="more" href="#skills">全部 ${skills().length} 个 →</a></div>
+            <div class="hd"><h2>${pinSk.length ? '常用 Skill' : 'Skill'}</h2></div>
             ${(pinSk.length ? pinSk : skills().slice(0, 5)).map(s => `<div class="row" style="grid-template-columns:auto minmax(0,1fr);align-items:center">
-              <button type="button" class="skn" data-act="dom-skcopy" data-sk="${esc(s.name)}"><code>/${esc(s.name)}</code></button>
-              <span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.desc || '')}</span></div>`).join('')}
+              <button type="button" class="skn" data-act="dom-skcopy" data-sk="${esc(s.name)}" title="点一下复制"><code>/${esc(s.name)}</code></button>
+              <span class="sub" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(s.desc || '')}</span></div>`).join('') || '<div class="empty">还没有 Skill</div>'}
           </section>
+          ${iNotes.length ? `<section class="box panel"><div class="hd"><h2>最近的笔记</h2></div>${noteRows(iNotes)}</section>` : ''}
           <section class="box panel">
-            <div class="hd"><h2>笔记与服务续费</h2><a class="more" href="#services">月均 ${money(st.m)} →</a></div>
-            ${st.soon.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(x.name)}</span>${daysChip(x.renew)}</div>`).join('')}
-            ${iNotes.map(n => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button type="button" class="t tedit" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="sub">${ago(n.upd || n.at)}</span></div>`).join('')}
-            ${!st.soon.length && !iNotes.length ? '<div class="empty" style="padding:16px">近期没有待续费服务</div>' : ''}
+            <div class="hd"><h2>快到续费日</h2><span class="sub">平均每月 ${money(st.m)}</span></div>
+            ${st.soon.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span class="t">${esc(x.name)}</span>${daysChip(x.renew)}</div>`).join('') || '<div class="empty">30 天内没有要续费的服务</div>'}
           </section>
         </div>
       </div>`;
@@ -1711,80 +1757,70 @@ function renderDomainSpace(){
   if(dom.id === 'industry'){
     const list = videos(), posted = list.filter(v => v.stage === 'posted').sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || ''));
     const d30 = localDate(new Date(Date.now() - 30 * 864e5)), recent = posted.filter(v => (v.postedAt || '') >= d30);
-    const views30 = recent.reduce((s, v) => s + (+v.views || 0), 0);
+    const views30 = recent.reduce((s, v) => s + (+v.views || 0), 0), subs30 = recent.reduce((s, v) => s + (+v.subs || 0), 0);
     const indNotes = notes().filter(n => noteDomain(n) === 'industry');
     const indGoals = goals().filter(g => goalDomain(g) === 'industry');
-    box.innerHTML = `<div><a class="crumb" href="#overview">← 返回今天总览</a>
-      <div class="ph"><div><h1>${esc(dom.full || dom.name)}</h1><p>把选题排期、作品播放复盘、拆片手记和入行阶段目标集中在一处推进</p></div>
-        <div class="hstack"><button class="btn" type="button" data-act="dom-note" data-dom="industry">${ICON.plus}记拆片笔记</button><button class="btn" type="button" data-act="dom-goal" data-dom="industry">${ICON.plus}入行目标</button><button class="btn primary" type="button" data-new="video">${ICON.plus}新视频选题</button></div></div></div>
-      <section class="box kpis">
-        <div class="kpi"><span class="k">制作中排期</span><span class="v num">${list.filter(v => v.stage !== 'posted').length}</span><span class="s">待发布 ${list.filter(v => v.stage === 'ready').length} 条</span></div>
-        <div class="kpi"><span class="k">已发布作品</span><span class="v num">${posted.length}</span><span class="s">一步步积累作品集</span></div>
-        <div class="kpi"><span class="k">近 30 天播放</span><span class="v num">${views30.toLocaleString('en-MY')}</span><span class="s">近 30 天发了 ${recent.length} 条</span></div>
-        <div class="kpi"><span class="k">拆片与行业笔记</span><span class="v num">${indNotes.length}</span><span class="s">持续拆解同赛道好作品</span></div>
-      </section>
+    box.innerHTML = `${domHead(dom, dom.full || dom.name, '', domBtn('dom-note', 'industry', '拆片笔记') + domBtn('dom-goal', 'industry', '目标') + `<button class="btn primary" type="button" data-new="video">${ICON.plus}新选题</button>`)}
       <section class="box panel">
-        <div class="hd"><div><h2>短视频四阶制作流水线</h2><p class="cap">点左右箭头推进阶段，点标题写脚本与分镜</p></div><a class="more" href="#videos">独立全屏视图 →</a></div>
-        <div class="kanban vk" id="domVidBoard">${VSTAGE.map(([k, name]) => { const col = list.filter(v => v.stage === k).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
-          return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
-            ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
-              ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
-              <div class="mv">${k !== 'idea' ? `<button data-act="v-left" aria-label="移到上一阶段">${ICON.left}</button>` : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到下一阶段'}">${ICON.right}</button>
-              <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
-            ${k === 'idea' ? '<input class="kadd" data-dom-addvid placeholder="＋ 记个新选题，回车保存">' : ''}</div>`; }).join('')}</div>
+        <div class="hd"><h2>制作流水线</h2><span class="sub">用箭头推进，点标题写脚本</span></div>
+        <div class="kanban vk" id="domVidBoard">${vidBoard()}</div>
+      </section>
+      <section class="box kpis">
+        ${[['制作中', list.length - posted.length, `待发布 ${list.filter(v => v.stage === 'ready').length} 条`], ['已发布', posted.length, `近 30 天 ${recent.length} 条`],
+          ['近 30 天播放', views30.toLocaleString('en-MY'), recent.length ? `平均每条 ${Math.round(views30 / recent.length).toLocaleString('en-MY')}` : '还没有发布'], ['近 30 天涨粉', subs30.toLocaleString('en-MY'), '按这些视频合计']]
+          .map(([k, v, s]) => `<div class="kpi"><span class="k">${k}</span><span class="v num">${v}</span><span class="s">${s}</span></div>`).join('')}
       </section>
       <div class="dash">
         <section class="box panel s8">
-          <div class="hd"><h2>已发布作品数据复盘</h2><span class="sub">到短视频表格页可直接改数字</span></div>
-          <div class="xscroll"><table>
-            <thead><tr><th>作品</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">涨粉</th><th class="r">互动率</th></tr></thead>
-            <tbody>${posted.length ? posted.slice(0, 8).map(v => `<tr data-vid="${esc(v.id)}">
+          <div class="hd"><h2>已发布</h2><a class="more" href="#videos">填播放数据</a></div>
+          ${posted.length ? `<div class="xscroll"><table>
+            <thead><tr><th>视频</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">涨粉</th><th class="r">互动率</th></tr></thead>
+            <tbody>${posted.slice(0, 8).map(v => `<tr data-vid="${esc(v.id)}">
               <td><button type="button" class="t tedit" data-act="v-edit">${esc(v.title)}</button></td>
-              <td class="num sub">${v.postedAt ? md(v.postedAt) : '—'}</td>
+              <td class="num sub" style="white-space:nowrap">${v.postedAt ? md(v.postedAt) : '—'}</td>
               <td class="r num">${v.views != null ? (+v.views).toLocaleString('en-MY') : '—'}</td>
-              <td class="r num hide-s">${v.likes ?? '—'}</td>
+              <td class="r num hide-s">${v.likes != null ? (+v.likes).toLocaleString('en-MY') : '—'}</td>
               <td class="r num hide-s">${v.subs != null ? '+' + v.subs : '—'}</td>
-              <td class="r num">${vRate(v) == null ? '—' : (vRate(v) * 100).toFixed(1) + '%'}</td></tr>`).join('')
-              : '<tr><td colspan="6" class="empty">发出第一条视频后，在这里复盘播放与互动率</td></tr>'}</tbody>
-          </table></div>
+              <td class="r num">${vRate(v) == null ? '—' : (vRate(v) * 100).toFixed(1) + '%'}</td></tr>`).join('')}</tbody>
+          </table></div>` : '<div class="empty">发出第一条视频后，在这里看播放和互动率</div>'}
         </section>
         <div class="vstack s4">
           <section class="box panel">
-            <div class="hd"><h2>拆片与行业笔记</h2><button type="button" class="more" data-act="dom-note" data-dom="industry">+ 记一篇</button></div>
-            ${indNotes.length ? indNotes.map(n => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button type="button" class="t tedit" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="sub">${ago(n.upd || n.at)}</span></div>`).join('')
-              : '<div class="empty" style="padding:18px">刷到好片子时，把它的前 3 秒钩子和结构记在这里</div>'}
+            <div class="hd"><h2>入行目标</h2></div>
+            ${indGoals.length ? indGoals.map(g => { const gs = goalStats(g), steps = (g.stages || []).flatMap(s => (s.steps || []).map(st => ({g, s, st}))).filter(x => !x.st.done).slice(0, 4);
+              return `<div class="ver"><div class="dproj-l1"><b>${esc(g.title)}</b><span class="num">${gs.pct}%</span></div><div class="bar"><i style="width:${gs.pct}%"></i></div></div>` + steps.map(x => stepRow(x)).join(''); }).join('')
+              : '<div class="empty">给自己定一个阶段目标，比如先发满 10 条作品</div>'}
           </section>
           <section class="box panel">
-            <div class="hd"><h2>入行目标与小步骤</h2><a class="more" href="#goals">全部目标 →</a></div>
-            ${indGoals.length ? indGoals.map(g => { const gs = goalStats(g), steps = (g.stages || []).flatMap(s => (s.steps || []).map(st => ({g, s, st}))).filter(x => !x.st.done).slice(0, 4);
-              return `<div class="ver"><b>${esc(g.title)} · ${gs.pct}%</b><div class="bar"><i style="width:${gs.pct}%"></i></div></div>` + steps.map(x => stepRow(x)).join(''); }).join('')
-              : `<div class="empty" style="padding:18px">设一个入行阶段目标（比如发满前 10 条作品）<div class="empty-act"><button type="button" class="btn" data-act="dom-goal" data-dom="industry">${ICON.plus}设入行目标</button></div></div>`}
+            <div class="hd"><h2>拆片笔记</h2></div>
+            ${indNotes.length ? noteRows(indNotes) : '<div class="empty">刷到好片子时，把前 3 秒的钩子和结构记下来</div>'}
           </section>
         </div>
       </div>`;
     return;
   }
-  // 自定义领域完整空间
+  // 自定义领域
   const cProjs = byRecent(projects().filter(p => projDomain(p) === dom.id));
   const cIdeas = ideas().filter(i => ideaDomain(i) === dom.id);
   const cNotes = notes().filter(n => noteDomain(n) === dom.id);
   const cGoals = goals().filter(g => goalDomain(g) === dom.id);
-  box.innerHTML = `<div><a class="crumb" href="#overview">← 返回今天总览</a>
-    <div class="ph"><div><h1><span class="dom-dot" style="--c:${esc(dom.color)};display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px"></span>${esc(dom.name)}</h1><p>${esc(dom.sub || '')}</p></div>
-      <div class="hstack"><button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">编辑领域</button><button class="btn" type="button" data-act="dom-del" data-dom="${esc(dom.id)}">删除</button><button class="btn" type="button" data-act="dom-note" data-dom="${esc(dom.id)}">${ICON.plus}笔记</button><button class="btn" type="button" data-act="dom-goal" data-dom="${esc(dom.id)}">${ICON.plus}目标</button><button class="btn primary" type="button" data-act="dom-proj" data-dom="${esc(dom.id)}">${ICON.plus}新项目</button></div></div></div>
-    <section class="box panel">
-      <form class="quick" data-dom-quick="${esc(dom.id)}"><input placeholder="在「${esc(dom.name)}」随手记一条事项或想法，回车保存" autocomplete="off"><button class="btn primary" type="submit">记下</button></form>
-      ${cIdeas.map(i => `<div class="idea ${i.status}" data-iid="${esc(i.id)}"><div><span>${esc(i.text)}</span><div class="meta"><span>${ago(i.at)}</span></div></div><div class="iacts"><button type="button" class="btn" data-act="dom-iproj" data-iid="${esc(i.id)}">转成项目</button></div></div>`).join('')}
-    </section>
+  box.innerHTML = `${domHead(dom, dom.name, dom.sub, `<button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">编辑领域</button><button class="btn" type="button" data-act="dom-del" data-dom="${esc(dom.id)}">删除</button>` + domBtn('dom-note', dom.id, '笔记') + domBtn('dom-goal', dom.id, '目标') + domBtn('dom-proj', dom.id, '新项目', 'primary'))}
     <div class="dash">
-      <div class="vstack s8" style="gap:12px"><div class="section-heading"><h2>项目 · ${cProjs.length}</h2></div>
-        ${cProjs.length ? `<div class="grid grid-bare">${cProjs.map(p => `<article class="proj"><a class="name" href="#proj-${esc(p.id)}" style="text-decoration:none">${esc(p.name)}</a><div class="bar"><i style="width:${projProg(p)}%"></i></div>${p.next ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : ''}</article>`).join('')}</div>` : '<div class="box empty">这个领域还没有项目</div>'}
+      <div class="vstack s8">
+        <section class="box panel">
+          <div class="hd"><h2>随手记 <span class="tag">${cIdeas.length || ''}</span></h2></div>
+          <form class="quick" data-dom-quick="${esc(dom.id)}"><input placeholder="记一件事或一个想法，回车保存" autocomplete="off" aria-label="记一件事或一个想法"><button class="btn primary" type="submit">记下</button></form>
+          ${cIdeas.map(i => `<div class="idea ${i.status}" data-iid="${esc(i.id)}"><div><span class="t">${esc(i.text)}</span><div class="meta"><span>${ago(i.at)}</span></div></div><div class="iacts">${i.status !== 'done' ? `<button type="button" class="btn" data-act="dom-iproj" data-iid="${esc(i.id)}">转成项目</button>` : `<span class="istat done">${ISTAT.done}</span>`}</div></div>`).join('')}
+        </section>
+        <section class="vstack" style="gap:14px"><div class="section-heading"><h2>项目 <span class="tag">${cProjs.length || ''}</span></h2></div>
+          <div>${cProjs.length ? projWall(cProjs) : '<div class="box empty">这个领域还没有项目</div>'}</div></section>
       </div>
-      <section class="box panel s4"><div class="hd"><h2>笔记与目标 · ${cNotes.length + cGoals.length}</h2></div>
-        ${cGoals.map(g => `<div class="ver"><b>目标：${esc(g.title)} (${goalStats(g).pct}%)</b></div>`).join('')}
-        ${cNotes.map(n => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><button type="button" class="t tedit" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="sub">${ago(n.upd || n.at)}</span></div>`).join('')}
-        ${!cNotes.length && !cGoals.length ? '<div class="empty" style="padding:18px">还没有笔记或目标</div>' : ''}
-      </section>
+      <div class="vstack s4">
+        <section class="box panel"><div class="hd"><h2>目标</h2></div>
+          ${cGoals.map(g => `<div class="ver"><div class="dproj-l1"><b>${esc(g.title)}</b><span class="num">${goalStats(g).pct}%</span></div><div class="bar"><i style="width:${goalStats(g).pct}%"></i></div></div>`).join('') || '<div class="empty">还没有目标</div>'}
+        </section>
+        <section class="box panel"><div class="hd"><h2>笔记</h2></div>${noteRows(cNotes) || '<div class="empty">还没有笔记</div>'}</section>
+      </div>
     </div>`;
 }
 
@@ -1956,12 +1992,12 @@ async function copyDir(dir){ try{ await navigator.clipboard.writeText(dir); toas
 /* ---------- 渲染：项目列表 ---------- */
 function logPanel(p){
   const logs = p.logs || [];
-  return `<section class="box panel s4"><div class="hd"><h2>进度记录</h2><span class="sub">${logs.length ? logs.length + ' 条' : ''}</span></div>
+  return `<section class="box panel"><div class="hd"><h2>进度记录</h2><span class="sub">${logs.length ? logs.length + ' 条' : ''}</span></div>
     <form class="inl" data-form="log" style="display:grid;gap:8px"><input name="date" type="date" value="${todayStr()}" aria-label="日期">
       <textarea name="text" placeholder="做了什么" style="min-height:70px" required></textarea>
       <input name="next" placeholder="下一步要做什么" value="">
       <div><button class="btn primary" type="submit">记录进度</button></div></form>
-    ${logs.map(l => `<div class="ver" data-lid="${esc(l.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.date ? md(l.date) : '')}</b><span><button class="sub" data-act="l-edit">修改</button><button class="sub" data-act="l-del" style="color:var(--faint)">删除</button></span></div><p><button type="button" class="tedit" data-act="l-edit" title="点击修改">${esc(l.text)}</button></p>${l.next ? `<p style="color:var(--faint)">→ 下一步：${esc(l.next)}</p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有进度记录</div>'}
+    ${logs.map(l => `<div class="ver" data-lid="${esc(l.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(l.date ? md(l.date) : '')}</b><span><button class="sub" data-act="l-edit">修改</button><button class="sub" data-act="l-del" style="color:var(--faint)">删除</button></span></div><p><button type="button" class="tedit" data-act="l-edit" title="点击修改">${esc(l.text)}</button></p>${l.next ? `<p style="color:var(--faint)">→ 下一步：${esc(l.next)}</p>` : ''}</div>`).join('') || '<div class="empty">还没有进度记录</div>'}
   </section>`;
 }
 function projSummary(p){
@@ -1977,7 +2013,7 @@ function renderProjects(){
   const all = every.filter(p => !ui.pcat || catOf(p) === ui.pcat);
   $('projKind').hidden = cats.length < 2;
   $('projKind').innerHTML = '<span class="seg-l">分类</span>' + [['', every.length], ...cats].map(([c, k]) => `<button data-k="${esc(c)}" class="${ui.pcat === c ? 'on' : ''}">${esc(c) || '全部'} ${k}</button>`).join('');
-  $('projSub').textContent = all.length ? `${all.length} 个项目 · ${all.filter(isActive).length} 个正在推进` : '';
+  $('projSub').textContent = all.length ? `${all.length} 个项目，${all.filter(isActive).length} 个在推进` : '';
   // 状态筛选：只显示有项目的状态（当前选中的除外）
   $('projSeg').innerHTML = '<span class="seg-l">状态</span>' + [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
     .filter(([k, , c]) => k === 'all' || c || ui.proj === k)
@@ -1992,17 +2028,8 @@ function renderProjects(){
         `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>`
     : hidden ? `<span class="sub">没有新仓库${oldNote}</span>` : '';
   const list = byRecent(all.filter(p => ui.proj === 'all' || p.status === ui.proj)).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
-  $('projList').innerHTML = list.length ? list.map(p => {
-    const s = ST[p.status] || ST.dev, prog = projProg(p);
-    const img = covers()[p.id], url = openUrl(p), day = lastDay(p), done = p.status === 'done', going = !done && (prog > 0 || p.tasks?.length);
-    return `<article class="proj pcard">${coverOk(img) ? `<img class="cover" src="${img}" alt="">` : `<span class="cover" aria-hidden="true">${esc(p.name)}</span>`}
-      <div class="in"><div class="top"><span class="pill" style="--c:${s[2]}">${stName(p, s)}</span><span class="cat">${esc(catOf(p))}</span></div>
-      <a class="name" href="#proj-${esc(p.id)}">${esc(p.name)}</a>
-      ${going ? `<div class="bar"><i style="width:${prog}%"></i></div>` : ''}
-      ${p.next && !done ? `<div class="next"><b>下一步 </b>${esc(p.next)}</div>` : p.note ? `<div class="note">${esc(p.note)}</div>` : ''}
-      ${done ? '' : projSummary(p)}${day ? `<div class="chips"><span>${done ? '' : '最后更新 '}${md(day)}</span></div>` : ''}
-      ${url || p.dir ? `<div class="foot">${url ? `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}${p.dir ? `<button type="button" class="btn" data-pcopy="${esc(p.id)}" title="${esc(p.dir)}">复制路径</button>` : ''}</div>` : ''}</div></article>`;
-  }).join('') : `<div class="box empty" style="grid-column:1/-1">${all.length ? '这个状态下没有项目' : `还没有项目<div class="empty-act"><button class="btn primary" data-new="proj">${ICON.plus}新项目</button></div>`}</div>`;
+  $('projList').innerHTML = list.length ? projWall(list, true)
+    : `<div class="box empty">${all.length ? '这个状态下没有项目' : `还没有项目<div class="empty-act"><button class="btn primary" data-new="proj">${ICON.plus}新项目</button></div>`}</div>`;
 }
 
 /* ---------- 渲染：项目详情 ---------- */
@@ -2028,7 +2055,7 @@ function fitTextareas(root){
 }
 function renderProjDetail(){
   const p = findProj(ui.pid), box = $('projDetail');
-  if(!p){ box.innerHTML = '<a class="back" href="#projects">← 全部项目</a><div class="box empty">这个项目不存在或已删除</div>'; return; }
+  if(!p){ box.innerHTML = '<div class="box empty">这个项目不存在或已删除</div>'; return; }
   p.tasks = p.tasks || []; p.bugs = p.bugs || []; p.versions = p.versions || [];
   const s = ST[p.status] || ST.dev, prog = projProg(p), t = p.tasks, gh = p.repo && GH[p.repo];
   const openTasks = t.filter(x => x.status !== 'done').sort((a, b) => (a.status === 'doing' ? -1 : 0) - (b.status === 'doing' ? -1 : 0));
@@ -2050,8 +2077,8 @@ function renderProjDetail(){
     <div class="acts" style="opacity:1"><button data-act="b-edit" aria-label="修改">${ICON.edit}</button><button data-act="b-del" aria-label="删除">${ICON.del}</button></div></div>`;
   const svc = services().filter(x => x.project === p.id), nts = notes().filter(x => x.project === p.id);
   const commitRow = c => `<a class="commit" href="${esc(c.url)}" target="_blank" rel="noopener"><span class="m">${esc(c.msg)}</span><span class="sub">${agoIso(c.at)}</span><small>${esc(c.sha)} · ${esc(c.author)}</small></a>`;
-  box.innerHTML = `<a class="back" href="#projects">← 全部项目</a>
-    <section class="box phead">
+  box.innerHTML = `
+    <section class="phead">
       <div class="ph"><h1>${esc(p.name)} <span class="pill" style="--c:${s[2]};font-size:14px">${stName(p, s)}</span></h1>
         <div class="hstack">${svc.length ? '' : `<button class="btn" data-act="svc-add">${ICON.plus}服务</button>`}${nts.length ? '' : `<button class="btn" data-act="note-add">${ICON.plus}笔记</button>`}<button class="btn" data-act="p-edit">编辑</button><button class="btn" data-act="p-del">删除</button></div></div>
       <div class="links">${p.repo ? `<a class="btn" href="https://github.com/${esc(p.repo)}" target="_blank" rel="noopener">GitHub${ICON.ext}</a>` : ''}
@@ -2062,36 +2089,37 @@ function renderProjDetail(){
         <div class="bar" style="height:6px"><i style="width:${prog}%"></i></div></div>
       <form class="next nextf" data-form="next"><b>下一步</b><input name="next" value="${esc(p.next || '')}" placeholder="写下一步要做什么，回车保存" aria-label="下一步要做">${p.next ? `<button type="button" class="btn" data-act="next-done">${ICON.tick}做完了</button>` : ''}</form>${p.note ? `<button type="button" class="note tedit" data-act="p-edit" title="点击修改备注">${esc(p.note)}</button>` : ''}
     </section>
-    <div class="dash">
-      <section class="box panel s8"><div class="hd"><h2>任务清单 <span class="tag">${openTasks.length ? openTasks.length + ' 项待做' : t.length ? '全部完成' : ''}</span></h2><span class="sub">点文字直接改</span></div>
+    <div class="dash"><div class="vstack s8">
+      <section class="box panel"><div class="hd"><h2>任务清单 <span class="tag">${openTasks.length ? openTasks.length + ' 项待做' : t.length ? '全部完成' : ''}</span></h2><span class="sub">点文字直接改</span></div>
         <form class="inl tform" data-form="task"><textarea name="title" class="tadd" data-addtask rows="1" placeholder="添加任务，回车保存（粘贴多行或 1. 2. 3. 自动拆条）" aria-label="添加任务"></textarea><button class="btn primary" type="submit">添加</button></form>
-        ${openTasks.length ? openTasks.map(taskRow).join('') : `<div class="empty" style="padding:18px">${t.length ? '待做的都完成了' : '还没有任务，在上面输入或粘贴清单'}</div>`}
+        ${openTasks.length ? openTasks.map(taskRow).join('') : `<div class="empty">${t.length ? '待做的都完成了' : '还没有任务，在上面输入或粘贴清单'}</div>`}
         ${doneTasks.length ? `<details class="tdone" ${ui.tdone === p.id ? 'open' : ''}><summary class="grp"><span class="chev" aria-hidden="true">${ICON.right}</span>已完成 ${doneTasks.length} 项</summary>${doneTasks.map(taskRow).join('')}</details>` : ''}
       </section>
-      ${p.kind === 'work' || !p.repo ? logPanel(p) : `<section class="box panel s4"><div class="hd"><h2>GitHub</h2>${p.repo ? '<button class="btn" data-act="gh-refresh">刷新</button>' : ''}</div>
-        ${!gh ? '<div class="empty">读取中…</div>'
-          : `${gh.err ? `<div class="notice" style="color:var(--red)">${esc(gh.err)}</div>` : ''}
-            ${gh.info ? `<div class="chips" style="padding:0 20px 10px"><span>最后提交 <b>${agoIso(gh.info.pushed)}</b></span><span>未关闭 issue <b>${gh.info.issues}</b></span><span>分支 ${esc(gh.info.branch)}</span></div>` : ''}
-            ${(gh.commits || []).slice(0, 3).map(commitRow).join('')}${(gh.commits || []).length > 3 ? `<details class="more-commits"><summary class="grp">再看 ${gh.commits.length - 3} 条提交</summary>${gh.commits.slice(3).map(commitRow).join('')}</details>` : ''}`}
-      </section>`}
-      ${p.kind === 'work' ? '' : `<section class="box panel s4"><div class="hd"><h2>Bug <span class="tag">${openBugs.length} 个未修</span></h2></div>
+      ${p.kind === 'work' ? '' : `<section class="box panel"><div class="hd"><h2>Bug <span class="tag">${openBugs.length} 个未修</span></h2></div>
         <form class="inl" data-form="bug"><input name="title" placeholder="描述问题，回车保存" required aria-label="新 bug"><select name="sev"><option value="high">严重</option><option value="mid" selected>一般</option><option value="low">轻微</option></select></form>
-        ${openBugs.sort((a, b) => (sevOrder[a.sev] ?? 1) - (sevOrder[b.sev] ?? 1)).map(bugRow).join('') || '<div class="empty" style="padding:14px">没有未修的 bug</div>'}
+        ${openBugs.sort((a, b) => (sevOrder[a.sev] ?? 1) - (sevOrder[b.sev] ?? 1)).map(bugRow).join('') || '<div class="empty">没有未修的 bug</div>'}
         ${fixedBugs.length ? `<details style="border-top:1px solid var(--line)"><summary class="grp" style="cursor:pointer;border:0">已修好 ${fixedBugs.length} 个</summary>${fixedBugs.map(bugRow).join('')}</details>` : ''}
       </section>
-      <section class="box panel s4"><div class="hd"><h2>版本记录</h2></div>
+      <section class="box panel"><div class="hd"><h2>版本记录</h2></div>
         <form class="inl" data-form="ver" style="display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)"><input name="ver" placeholder="版本号" required aria-label="版本号" style="min-width:0"><input name="date" type="date" value="${todayStr()}" aria-label="发布日期" style="min-width:0">
           <textarea name="notes" placeholder="这个版本改了什么" style="grid-column:1/-1;min-height:60px"></textarea><div style="grid-column:1/-1"><button class="btn primary" type="submit">记录版本</button></div></form>
-        ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><span><button class="sub" data-act="v-edit">修改</button><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></span></div>${v.notes ? `<p><button type="button" class="tedit" data-act="v-edit" title="点击修改">${esc(v.notes)}</button></p>` : ''}</div>`).join('') || '<div class="empty" style="padding:14px">还没有发布记录</div>'}
+        ${p.versions.map(v => `<div class="ver" data-vid="${esc(v.id)}"><div style="display:flex;justify-content:space-between;gap:8px"><span><b>${esc(v.ver)}</b> <span class="sub" style="display:inline">${esc(v.date || '')}</span></span><span><button class="sub" data-act="v-edit">修改</button><button class="sub" data-act="v-del" style="color:var(--faint)">删除</button></span></div>${v.notes ? `<p><button type="button" class="tedit" data-act="v-edit" title="点击修改">${esc(v.notes)}</button></p>` : ''}</div>`).join('') || '<div class="empty">还没有发布记录</div>'}
       </section>
       `}
-      ${svc.length ? `<section class="box panel s4"><div class="hd"><h2>用到的服务</h2><button class="btn" data-act="svc-add">${ICON.plus}添加</button></div>
+      </div><div class="vstack s4">
+      ${p.kind === 'work' || !p.repo ? logPanel(p) : `<section class="box panel"><div class="hd"><h2>GitHub</h2>${p.repo ? '<button class="btn" data-act="gh-refresh">刷新</button>' : ''}</div>
+        ${!gh ? '<div class="empty">读取中…</div>'
+          : `${gh.err ? `<div class="notice" style="color:var(--red)">${esc(gh.err)}</div>` : ''}
+            ${gh.info ? `<div class="chips" style="padding:0 0 10px"><span>最后提交 <b>${agoIso(gh.info.pushed)}</b></span><span>未关闭 issue <b>${gh.info.issues}</b></span><span>分支 ${esc(gh.info.branch)}</span></div>` : ''}
+            ${(gh.commits || []).slice(0, 3).map(commitRow).join('')}${(gh.commits || []).length > 3 ? `<details class="more-commits"><summary class="grp">再看 ${gh.commits.length - 3} 条提交</summary>${gh.commits.slice(3).map(commitRow).join('')}</details>` : ''}`}
+      </section>`}
+      ${svc.length ? `<section class="box panel"><div class="hd"><h2>用到的服务</h2><button class="btn" data-act="svc-add">${ICON.plus}添加</button></div>
         ${svc.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><div><button type="button" class="t tedit" data-act="svc-edit" data-sid="${esc(x.id)}" title="点击修改">${esc(x.name)}</button><div class="meta"><span>${esc(x.cat || '')}</span>${x.renew ? `<span>${esc(x.renew)} 续费</span>` : ''}</div></div><span class="num">${svcCost(x)}</span></div>`).join('') }
       </section>` : ''}
-      ${nts.length ? `<section class="box panel s4"><div class="hd"><h2>相关笔记</h2><button class="btn" data-act="note-add">${ICON.plus}新笔记</button></div>
+      ${nts.length ? `<section class="box panel"><div class="hd"><h2>相关笔记</h2><button class="btn" data-act="note-add">${ICON.plus}新笔记</button></div>
         ${nts.map(x => `<div class="row" style="grid-template-columns:minmax(0,1fr) auto;align-items:center"><button type="button" class="t tedit" data-act="note-open" data-nid="${esc(x.id)}" title="打开查看">${esc(x.title)}</button><span class="hstack" style="align-items:center"><span class="sub">${ago(x.upd || x.at)}</span><button type="button" class="sub" data-act="note-edit" data-nid="${esc(x.id)}">修改</button></span></div>`).join('') }
       </section>` : ''}
-    </div>`;
+    </div></div>`;
   fitTextareas(box);
   if(p.repo && !gh) ghLoad(p.repo).then(renderProjDetail);
 }
@@ -2266,7 +2294,7 @@ function renderSkills(){
   $('skCats').innerHTML = ['all'].concat(allCats).map(c => `<button data-c="${esc(c)}" class="${(ui.skcat || 'all') === c ? 'on' : ''}">${c === 'all' ? '全部' : esc(c)}</button>`).join('');
   const shown = all.filter(s => (ui.skcat === 'all' || !ui.skcat || (s.cat || '其他') === ui.skcat) && (!q || [s.name, s.desc, s.remark, s.cat].join(' ').toLowerCase().includes(q)))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const none = `<div class="empty" style="padding:18px 22px">${all.length ? '没有匹配的 skill' : `这里还没有 skill<div class="empty-act"><button class="btn primary" data-new="skill">${ICON.plus}添加 skill</button></div>`}</div>`;
+  const none = `<div class="empty" >${all.length ? '没有匹配的 skill' : `这里还没有 skill<div class="empty-act"><button class="btn primary" data-new="skill">${ICON.plus}添加 skill</button></div>`}</div>`;
   const pins = shown.filter(s => s.star);
   $('skPinBox').hidden = !pins.length;
   $('skPin').innerHTML = `<div class="sk-cat">${pins.map(s => skRow(s, true)).join('')}</div>`;
@@ -2321,7 +2349,7 @@ function renderIdeas(){
   const list = all.filter(i => ui.idea === 'all' || i.status === ui.idea).sort((a, b) => (order[a.status] - order[b.status]) || b.at - a.at);
   $('ideaList').innerHTML = list.length ? list.map(i => { const p = i.projectId && findProj(i.projectId);
     return `<div class="idea ${i.status}" data-iid="${esc(i.id)}"><div><button type="button" class="t tedit" data-act="i-edit" title="点击修改">${esc(i.text)}</button>${i.note ? `<button type="button" class="note tedit" data-act="i-edit" title="点击修改补充说明">${esc(i.note)}</button>` : ''}
-      <div class="meta"><span>${ago(i.at)}</span>${p ? `<a href="#proj-${esc(p.id)}">已转成项目「${esc(p.name)}」→</a>` : ''}</div></div>
+      <div class="meta"><span>${ago(i.at)}</span>${p ? `<a href="#proj-${esc(p.id)}">已转成项目「${esc(p.name)}」</a>` : ''}</div></div>
       <div class="iacts"><button class="istat ${i.status}" data-act="i-cycle" title="点击切换状态">${ISTAT[i.status]}</button>
         ${i.status !== 'done' ? '<button class="btn" data-act="i-proj">转成项目</button>' : ''}
         <button class="btn" data-act="i-edit">编辑</button><button class="btn" data-act="i-del" aria-label="删除">${ICON.del}</button></div></div>`; }).join('')
@@ -2346,7 +2374,7 @@ function ideaToProject(i){
 function renderGoals(){
   $('goalList').innerHTML = goals().length ? goals().map(g => {
     const gs = goalStats(g);
-    return `<section class="box goal" data-g="${esc(g.id)}">
+    return `<section class="goal" data-g="${esc(g.id)}">
       <div class="gt"><div><h2><button type="button" class="tedit" data-act="g-edit" title="点击修改目标">${esc(g.title)}</button></h2>${g.why ? `<button type="button" class="why tedit" data-act="g-edit" title="点击修改">${esc(g.why)}</button>` : ''}
         <div class="meta" style="margin-top:4px">${g.start ? `<span>${esc(g.start)} 开始</span>` : ''}${g.deadline ? `<span>${esc(g.deadline)} 截止</span>` : ''}${gs.months !== null ? `<span>还剩 ${gs.months} 个月</span>` : ''}${gs.state[0] ? `<span class="state ${gs.state[1]}">${gs.state[0]}</span>` : ''}</div></div>
         <div class="acts"><button data-act="g-edit" aria-label="编辑目标">${ICON.edit}</button><button data-act="g-del" aria-label="删除目标">${ICON.del}</button></div></div>
@@ -2360,7 +2388,7 @@ function renderGoals(){
           <div class="addstep"><input data-add="${esc(s.id)}" placeholder="＋ 添加小步骤，回车保存"></div></div>`;
       }).join('')}
       <div><button class="btn" data-act="s-add">${ICON.plus}添加阶段</button></div></section>`;
-  }).join('') : `<section class="box"><div class="empty" style="padding:48px 20px">
+  }).join('') : `<section class="box empty"><div>
       <p style="margin:0 0 6px;color:var(--ink);font-size:17px">还没有目标</p>
       <p style="margin:0 0 16px">例如“两年内做出一款有 1000 个用户的 App”。先写下大目标，再拆成几个阶段，每个阶段列出能一步完成的小事。</p>
       <button class="btn primary" data-new="goal">${ICON.plus}新目标</button></div></section>`;
@@ -2443,43 +2471,150 @@ function renderAll(){
   syncNavActive();
 }
 
-/* ---------- 路由 ---------- */
+/* ---------- 路由与返回 ---------- */
+/* 返回-开始（dev/test-nav.js 会抠这一段出来跑） */
 const PAGES = ['overview', 'domain', 'goals', 'todos', 'projects', 'proj', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
-function navTargetOf(p){
-  if(p === 'domain') return 'domain-' + (ui.dom || 'work');
-  if(p === 'proj'){ const pr = findProj(ui.pid); return 'domain-' + (pr ? projDomain(pr) : 'interest'); }
-  if(p === 'todos') return 'domain-work';
-  if(['projects', 'ideas', 'skills', 'services', 'notes'].includes(p)) return 'domain-interest';
-  if(['videos', 'goals'].includes(p)) return 'domain-industry';
-  return p;
+// 领域里的子页面：标签行、侧栏高亮、上一层都看这张表
+const TABS = {
+  work: [['domain-work', '概览'], ['todos', '待办']],
+  interest: [['domain-interest', '概览'], ['projects', '项目'], ['ideas', '灵感'], ['skills', 'Skill'], ['notes', '笔记'], ['services', '服务']],
+  industry: [['domain-industry', '概览'], ['videos', '短视频'], ['goals', '目标']]
+};
+const SUB_OF = Object.fromEntries(Object.entries(TABS).flatMap(([d, list]) => list.slice(1).map(([h]) => [h, d])));
+const PAGE_NAME = {overview: '今天', todos: '待办', projects: '项目', services: '服务与费用', notes: '笔记', skills: 'Skill', ideas: '灵感箱', videos: '短视频', goals: '目标', review: '每周回顾', prefs: '设置'};
+const hasDomain = id => allDomains().some(d => d.id === id);
+// 网址里的 # 换成一定存在的页面；works 是旧书签
+function pageHash(h){
+  if(h.startsWith('proj-')) return h;
+  if(h.startsWith('domain-')) return hasDomain(h.slice(7)) ? h : 'domain-work';
+  if(h === 'works' || h === 'proj') return 'projects';
+  if(h === 'domain') return 'domain-work';
+  return PAGES.includes(h) ? h : 'overview';
+}
+function pageName(h){
+  if(h.startsWith('proj-')) return findProj(h.slice(5))?.name || '项目';
+  if(h.startsWith('domain-')) return allDomains().find(d => d.id === h.slice(7))?.name || '领域';
+  return PAGE_NAME[h] || '';
+}
+const pageAlive = h => h.startsWith('proj-') ? !!findProj(h.slice(5)) : h.startsWith('domain-') ? hasDomain(h.slice(7)) : true;
+// 没有来路时（直接打开网址）回上一层
+function parentOf(h){
+  if(h.startsWith('proj-')){
+    const p = findProj(h.slice(5)), d = p ? projDomain(p) : 'interest';
+    return d === 'interest' ? 'projects' : 'domain-' + d;
+  }
+  return SUB_OF[h] ? 'domain-' + SUB_OF[h] : 'overview';
+}
+// trail 是一路走过来的页面。往回找第一个还在、又不是当前页的；n 是要退几步
+function backStep(trail, here){
+  for(let n = 1; n <= trail.length; n++){
+    const h = trail[trail.length - n];
+    if(h === here || !pageAlive(h)) continue;
+    while(trail[trail.length - n - 1] === h) n++; // 连着两格一样，后一格是弹窗留下的，直接退到真的那格
+    return {h, n};
+  }
+  return null;
+}
+/* 返回-结束 */
+
+// 每一格浏览器历史都带着自己的编号和来路，所以刷新、前进、后退都认得路
+let here = null, at = 0, swapping = false; // at 是现在站在第几格，用来分辨前进还是后退
+const scrollAt = (() => { try{ return JSON.parse(sessionStorage.getItem('station-scroll')) || {}; }catch(e){ return {}; } })();
+const saveScroll = () => { try{ sessionStorage.setItem('station-scroll', JSON.stringify(Object.fromEntries(Object.entries(scrollAt).slice(-60)))); }catch(e){} };
+history.scrollRestoration = 'manual';
+function enterPage(h){
+  const st = history.state;
+  if(st?.wb && (here || !st.sheet)) here = st;
+  else{
+    const trail = st?.wb ? st.trail : !here ? [] : swapping ? here.trail : [...here.trail, here.h].slice(-40);
+    here = {wb: st?.wb || uid(), h, trail, i: st?.wb ? st.i : !here ? 0 : swapping ? here.i : here.i + 1};
+    history.replaceState(here, '');
+  }
+  at = here.i;
+  swapping = false;
+}
+function renderBack(){
+  if(!here) return;
+  const to = here.h === 'overview' ? '' : backStep(here.trail, here.h)?.h || parentOf(here.h);
+  $('topbar').hidden = !to;
+  if(!to) return;
+  $('backBtn').href = '#' + to; $('backBtn').setAttribute('aria-label', '返回' + pageName(to));
+  $('backTo').textContent = pageName(to); $('topbarT').textContent = pageName(here.h);
+}
+$('backBtn').addEventListener('click', e => {
+  if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // 想在新标签页打开就照常
+  e.preventDefault();
+  const step = backStep(here.trail, here.h);
+  if(step) history.go(-step.n);
+  else{ swapping = true; location.replace('#' + parentOf(here.h)); }
+});
+window.addEventListener('scroll', () => {
+  if(here) scrollAt[here.wb] = Math.round(window.scrollY);
+  $('topbar').classList.toggle('scrolled', window.scrollY > 72);
+}, {passive: true});
+window.addEventListener('pagehide', saveScroll);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') saveScroll(); });
+// 点的就是当前页：回到顶部，不多记一步。「跳到主要内容」不是换页
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]'); if(!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+  const h = a.getAttribute('href').slice(1);
+  if(h === 'main'){ e.preventDefault(); $('main').focus(); }
+  else if(h === here?.h){ e.preventDefault(); window.scrollTo(0, 0); }
+});
+
+/* 弹窗开着时按返回，先关弹窗：打开时多记一格，关掉时退掉 */
+const openDialogs = () => [...document.querySelectorAll('dialog[open]')];
+document.querySelectorAll('dialog').forEach(d => {
+  const show = d.showModal;
+  d.showModal = function(){
+    show.call(d);
+    if(here && !here.sheet){ here = {...here, trail: [...here.trail, here.h], i: here.i + 1, sheet: true}; at = here.i; history.pushState(here, ''); }
+  };
+  d.addEventListener('close', () => { if(history.state?.sheet && !openDialogs().length) history.back(); });
+});
+window.addEventListener('popstate', () => {
+  const st = history.state;
+  if(st?.sheet && !openDialogs().length){ // 路过弹窗留下的那格：照原来的方向接着走
+    const ahead = st.i > at; at = st.i; here = st;
+    if(ahead) history.forward(); else history.back();
+    return;
+  }
+  if(st?.wb) at = st.i;
+  if(here?.sheet && st?.wb === here.wb) here = st;
+  openDialogs().forEach(d => d.close());
+});
+
+function tabsHtml(h){
+  const d = h.startsWith('domain-') ? h.slice(7) : SUB_OF[h];
+  return TABS[d] ? `<nav class="tabs" aria-label="${esc(pageName('domain-' + d))}">${TABS[d].map(([k, l]) => `<a href="#${k}" ${k === h ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>` : '';
+}
+function navTargetOf(h){
+  if(h.startsWith('proj-')){ const p = findProj(h.slice(5)); return 'domain-' + (p ? projDomain(p) : 'interest'); }
+  return SUB_OF[h] ? 'domain-' + SUB_OF[h] : h;
 }
 function syncNavActive(){
-  const cur = PAGES.find(x => $('p-' + x)?.classList.contains('on')) || 'overview';
-  const navP = navTargetOf(cur);
+  const navP = navTargetOf(here?.h || 'overview');
   document.querySelectorAll('#side a[data-p], #morePanel a[data-p]').forEach(a => {
     const on = a.dataset.p === navP; a.classList.toggle('on', on);
     if(on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   $('moreBtn').classList.toggle('on', !!document.querySelector('#morePanel a.on'));
+  $('main').style.setProperty('--dom', navP.startsWith('domain-') ? findDomain(navP.slice(7)).color : 'var(--ink)');
+  document.querySelectorAll('[data-tabs]').forEach(el => { el.innerHTML = tabsHtml(el.dataset.tabs); });
+  renderBack();
 }
 function route(){
-  const h = location.hash.slice(1).replace(/^works$/, 'projects'); // 旧书签
-  let p = PAGES.includes(h) ? h : 'overview';
-  if(h.startsWith('domain-')){
-    const did = h.slice(7);
-    ui.dom = allDomains().some(d => d.id === did) ? did : 'work';
-    p = 'domain'; renderDomainSpace();
-  }else if(h.startsWith('proj-')){
-    p = 'proj'; ui.pid = h.slice(5); renderProjDetail();
-  }
-  if(p === 'proj' && !h.startsWith('proj-')) p = 'projects';
-  if(p === 'domain' && !h.startsWith('domain-')){ ui.dom = 'work'; renderDomainSpace(); }
+  const h = pageHash(location.hash.slice(1));
+  enterPage(h); here.h = h;
+  const p = h.startsWith('domain-') ? 'domain' : h.startsWith('proj-') ? 'proj' : h;
+  if(p === 'domain'){ ui.dom = h.slice(7); renderDomainSpace(); }
+  if(p === 'proj'){ ui.pid = h.slice(5); renderProjDetail(); }
   PAGES.forEach(x => $('p-' + x).classList.toggle('on', x === p));
   syncNavActive();
   $('morePanel').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false');
   if(p === 'review'){ delete $('rvForm').dataset.key; renderReview(); }
   if(p === 'notes') renderNotes();
-  window.scrollTo(0, 0);
+  window.scrollTo(0, scrollAt[here.wb] || 0);
 }
 window.addEventListener('hashchange', route);
 
@@ -2799,20 +2934,14 @@ function renderVideos(){
     ['近 30 天播放', views30.toLocaleString('en-MY'), `${recent.length} 条视频`],
     ['平均每条播放', recent.length ? Math.round(views30 / recent.length).toLocaleString('en-MY') : '–', '近 30 天发布的']]
     .map(([k, v, sub]) => `<div class="kpi"><span class="k">${k}</span><span class="v num" style="font-size:26px">${v}</span><span class="s">${esc(sub)}</span></div>`).join('');
-  $('vidBoard').innerHTML = VSTAGE.map(([k, name]) => { const col = list.filter(v => v.stage === k).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
-    return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
-      ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
-        ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
-        <div class="mv">${k !== 'idea' ? `<button data-act="v-left" aria-label="移到左边一栏">${ICON.left}</button>` : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到右边一栏'}">${ICON.right}</button>
-        <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
-      ${k === 'idea' ? '<input class="kadd" data-addvid placeholder="＋ 记个选题，回车保存">' : ''}</div>`; }).join('');
+  keepTyping($('vidBoard'), () => { $('vidBoard').innerHTML = vidBoard(); });
   $('vidList').innerHTML = posted.length ? posted.slice().sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || '')).map(v => `<tr data-vid="${esc(v.id)}">
       <td><button type="button" class="t tedit" data-act="v-edit" title="点击修改">${esc(v.title)}</button><div class="meta">${needsData(v) ? '<span class="days soon">待填数据</span>' : ''}${safeUrl(v.link) ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">打开${ICON.ext}</a>` : ''}</div></td>
       <td class="num" style="font-size:14px;white-space:nowrap">${v.postedAt ? md(v.postedAt) : ''}</td>
       ${VNUM.map((k, j) => `<td class="r${j ? ' hide-s' : ''}"><input class="vn" data-vk="${k}" type="number" min="0" inputmode="numeric" value="${v[k] ?? ''}" placeholder="—" aria-label="${['播放', '点赞', '评论', '涨粉'][j]}"></td>`).join('')}
       <td class="r num hide-s">${vRate(v) == null ? '<span class="sub">—</span>' : (vRate(v) * 100).toFixed(1) + '%'}</td>
       <td><div class="acts" style="opacity:1"><button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-left" aria-label="撤回到待发布" title="撤回到待发布">${ICON.renew}</button></div></td></tr>`).join('')
-    : '<tr><td colspan="8" class="empty">还没有发布的视频。待发布栏里点 → 就会移到这里</td></tr>';
+    : '<tr><td colspan="8" class="empty">还没有发布的视频。在待发布那一栏点右箭头，就会移到这里</td></tr>';
   const todo = posted.filter(needsData).length;
   $('vidHint').textContent = todo ? `${todo} 条发布两天以上还没填播放` : '数字直接在表格里改，自动保存';
 }
@@ -2853,11 +2982,13 @@ $('vidList').addEventListener('change', e => {
     if(k) $('vidList').querySelector(`[data-vid="${vid}"] [data-vk="${k}"]`)?.focus();
   });
 });
-$('vidBoard').addEventListener('keydown', e => {
-  const i = e.target.closest('[data-addvid]'); if(!i || e.key !== 'Enter' || e.isComposing) return;
-  const title = i.value.trim(); if(!title) return;
+document.addEventListener('keydown', e => {
+  const i = e.target.closest?.('[data-addvid]'); if(!i || e.key !== 'Enter' || e.isComposing) return;
+  e.preventDefault();
+  const title = i.value.trim(), board = i.closest('.vk').id; if(!title) return;
+  i.value = '';
   videos().unshift({id: uid(), title, stage: 'idea', at: todayStr()});
-  persist('station-videos'); $('vidBoard').querySelector('[data-addvid]')?.focus();
+  persist('station-videos'); $(board).querySelector('[data-addvid]')?.focus();
 });
 function vidAct(e){
   const b = e.target.closest('button[data-act]'); if(!b) return;
@@ -2966,14 +3097,10 @@ document.addEventListener('submit', e => {
   const qf = e.target.closest('form[data-dom-quick]'); if(!qf) return;
   e.preventDefault();
   const inp = qf.querySelector('input');
-  if(inp && addDomainQuickItem(qf.dataset.domQuick, inp.value)) inp.value = '';
-});
-document.addEventListener('keydown', e => {
-  const vi = e.target.closest('[data-dom-addvid]'); if(!vi || e.key !== 'Enter' || e.isComposing) return;
-  e.preventDefault();
-  const title = vi.value.trim(); if(!title) return;
-  videos().unshift({id: uid(), title, stage: 'idea', at: todayStr()});
-  persist('station-videos'); document.querySelector('[data-dom-addvid]')?.focus();
+  if(!inp) return;
+  const text = inp.value; inp.value = '';
+  addDomainQuickItem(qf.dataset.domQuick, text);
+  $('domainView').querySelector('form[data-dom-quick] input')?.focus(); // 页面重画过，把光标放回去好接着记
 });
 document.addEventListener('click', async e => {
   if(e.target.closest('#domainView [data-vid] button[data-act]')){ vidAct(e); return; }
@@ -3044,6 +3171,7 @@ $('rvForm').addEventListener('submit', e => {
 $('acctOut').hidden = !!session; $('acctIn').hidden = !session;
 route();
 renderAll();
+window.scrollTo(0, scrollAt[here.wb] || 0); // 刷新后内容都画好了，再回到原来的位置
 sync().finally(() => { seedAgSkills(); moveWorks(); });
 ghRefreshAll(false); ghLoadRepos(false); checkAllSites();
 setInterval(() => { if(document.visibilityState === 'visible'){ ghRefreshAll(false); ghLoadRepos(false); } }, 10 * 60e3);
