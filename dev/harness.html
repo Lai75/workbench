@@ -29,7 +29,7 @@
 const PAGES = ['overview','domain-work','domain-interest','domain-industry','todos','projects','services','notes','ideas','videos','goals','review','prefs','proj-w1','proj-p1','proj-o1','proj-m0'];
 const WIDTHS = [1440, 1100, 900, 760, 600, 390];
 const q = new URLSearchParams(location.search);
-let state = {data: q.get('data') || 'seed.js', page: q.get('page') || 'overview', width: +(q.get('width') || 1440), theme: q.get('theme') || 'light'};
+let state = {data: q.get('data') || 'seed.js', page: q.get('page') || 'overview', width: +(q.get('width') || 1440), theme: q.get('theme') || 'dark'};
 
 page.innerHTML = PAGES.map(p => `<option value="${p}">#${p}</option>`).join('');
 width.innerHTML = WIDTHS.map(w => `<option value="${w}">${w}px</option>`).join('');
