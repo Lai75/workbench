@@ -24,6 +24,12 @@ assert.equal(run('projDomain', {name: 'Pace Cafe 转盘', kind: 'dev', domain: '
 // BTS、SharePoint 的名字，或分类写着「工作」的，也不进兴趣；自己选过学业的归学业
 for(const p of [{name: 'BTS 官网', kind: 'dev'}, {name: '官网', repo: 'Lai75/btsresources', kind: 'dev'}, {name: 'SharePoint 首页', kind: 'dev'}, {name: '报表', kind: 'dev', cat: '工作'}]) assert.equal(run('projDomain', p), 'work', p.name);
 assert.equal(run('projDomain', {name: '毕业论文', kind: 'dev', domain: 'study', picked: true}), 'study');
+// 学业的项目不进兴趣：状态是作业、分类或名字写着的都算；旧版选过兴趣的也算，新版选的照选的
+for(const p of [{name: '租金预测', kind: 'dev', status: 'hw'}, {name: '租金预测', kind: 'dev', cat: '学校作业'}, {name: '毕业论文', kind: 'work'}, {name: 'x', repo: 'Lai75/fyp-app', kind: 'dev'}, {name: '租金预测', kind: 'dev', status: 'hw', domain: 'interest', picked: true}]) assert.equal(run('projDomain', p), 'study', p.name);
+assert.equal(run('projDomain', {name: '租金预测', status: 'hw', domain: 'interest', picked: 2}), 'interest');
+assert.equal(run('projDomain', {name: '跑步作业', status: 'hw', domain: 'd-1'}), 'd-1');
+assert.equal(run('projDomain', {name: 'BTS 作业', kind: 'work'}), 'work');
+assert.equal(run('projDomain', {name: '机器学习小玩具', kind: 'dev'}), 'interest');
 assert.equal(run('findDomain', '没有的').id, 'interest');
 // 选过的领域后来删了：别让项目消失
 assert.equal(run('projDomain', {name: 'x', kind: 'dev', domain: 'd-没了', picked: true}), 'interest');

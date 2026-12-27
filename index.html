@@ -1364,12 +1364,18 @@ const allDomains = () => [
 const findDomain = id => allDomains().find(d => d.id === String(id).split(':')[0]) || CORE_DOMAINS.find(d => d.id === 'interest');
 const domainHue = d => d.hue ?? DOM_HUES[d.color] ?? 240;
 const domainAlive = id => allDomains().some(d => d.id === id);
-// picked = 在编辑表单里亲手选过。旧版会把编辑过的工作项目错存成兴趣，所以没有 picked 的先看类型
+// 看得出是学业的：状态选了「作业」，或分类、名字写着
+const isStudy = p => p?.status === 'hw' || /学业|学校|学习|课程|作业|功课/.test(p?.cat || '')
+  || /作业(?!指导|流程|系统)|功课|论文|毕业|\b(assignment|coursework|thesis|dissertation|fyp)\b/i.test(`${p?.name || ''} ${p?.repo || ''}`.replace(/[-_]/g, ' '));
+// picked = 在编辑表单里亲手选过。旧版会把编辑过的工作项目错存成兴趣，所以没有 picked 的先看类型。
+// picked 是 true 的，选的时候还没有「学业」，所以选了兴趣也再看一眼；2 是有了之后选的，照选的
 function projDomain(p){
-  if(p?.picked && domainAlive(p.domain)) return p.domain;
+  if(p?.picked && domainAlive(p.domain)) return p.picked === true && p.domain === 'interest' && isStudy(p) ? 'study' : p.domain;
+  const other = p?.domain && !['interest', 'work'].includes(p.domain) && domainAlive(p.domain), work = p?.cat === '工作' || /\b(s?pace|bts\w*|share ?point)\b/i.test(`${p?.name || ''} ${p?.repo || ''}`);
+  if(!other && !work && isStudy(p)) return 'study';
   if(p?.kind === 'work' || p?.domain === 'work' || p?.cat === '工作') return 'work';
   if(p?.domain && p.domain !== 'interest' && domainAlive(p.domain)) return p.domain;
-  return /\b(s?pace|bts\w*|share ?point)\b/i.test(`${p?.name || ''} ${p?.repo || ''}`) ? 'work' : 'interest'; // 名字里有 Space、Pace、BTS、SharePoint 的是工作
+  return work ? 'work' : 'interest'; // 名字里有 Space、Pace、BTS、SharePoint 的是工作
 }
 // 工作分两边：BTS 和 Space。自己选过的照选的，没选过的看名字，认不出就算 BTS
 const SIDES = [['bts', 'BTS'], ['space', 'Space']];
@@ -1499,6 +1505,13 @@ function openWorkLinkForm(side){
     settings().workLinks = [...(settings().workLinks || []), {id: uid(), title: v.title, url: u, side: v.side}];
     persist('station-settings'); toast('已添加工作链接');
   });
+}
+// 兴趣 ⇄ 学业
+function moveProjDom(id, to){
+  const p = findProj(id); if(!p) return;
+  const old = {domain: p.domain, picked: p.picked};
+  Object.assign(p, {domain: to, picked: 2}); persist('station-projects');
+  toast(`已移到「${findDomain(to).name}」`, () => { for(const k in old) if(old[k] === undefined) delete p[k]; else p[k] = old[k]; persist('station-projects'); });
 }
 // 换到另一边。k：todo 黎记待办，ptask 没登录时记的，proj 项目，link 链接
 function moveSide(k, id, to, pid){
@@ -1631,8 +1644,10 @@ function pbox({title, n, all, allText = '看全部', add, addText = '新增', fo
 }
 const quickForm = (dom, ph) => `<form class="quick" data-dom-quick="${esc(dom)}"><input placeholder="${ph}" aria-label="${ph}" autocomplete="off"><button class="btn primary" type="submit">记下</button></form>`;
 const sideBtn = (k, id, now, pid = '') => { const [to, n] = SIDES.find(x => x[0] !== now); return `<button type="button" class="swap" data-act="side" data-k="${k}" data-id="${esc(id)}" data-pid="${esc(pid)}" data-to="${to}" title="移到 ${n}" aria-label="移到 ${n}">${ICON.swap}</button>`; };
+const domBtn = (id, to) => { const n = esc('移到「' + findDomain(to).name + '」'); return `<button type="button" class="swap" data-act="pdom" data-id="${esc(id)}" data-to="${to}" title="${n}" aria-label="${n}">${ICON.swap}</button>`; };
+// swap：true 换 BTS/Space，写领域就是移到那个领域
 const projLine = (p, swap) => { const st = ST[p.status] || ST.dev;
-  return `<div class="lrow"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a><span class="side-t"><span class="pill" style="--c:${st[2]}">${stName(p, st)}</span><span class="pc">${projProg(p)}%</span>${swap ? sideBtn('proj', p.id, projSide(p)) : ''}</span></div>`; };
+  return `<div class="lrow"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a><span class="side-t"><span class="pill" style="--c:${st[2]}">${stName(p, st)}</span><span class="pc">${projProg(p)}%</span>${swap === true ? sideBtn('proj', p.id, projSide(p)) : swap ? domBtn(p.id, swap) : ''}</span></div>`; };
 const noteLine = n => `<div class="lrow"><button type="button" class="t" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="side-t">${ago(n.upd || n.at)}</span></div>`;
 const ideaLine = i => `<div class="lrow" data-iid="${esc(i.id)}"><span class="t">${esc(i.text)}</span><span class="side-t"><button type="button" class="more" data-act="dom-iproj" data-iid="${esc(i.id)}">转成项目</button></span></div>`;
 const goalLine = g => { const k = goalStats(g).pct; return `<a class="lrow" href="#goals"><span class="t">${esc(g.title)}<span class="bar" style="display:block;margin:8px 0 4px"><i style="width:${k}%"></i></span></span><span class="side-t"><span class="pc">${k}%</span></span></a>`; };
@@ -1659,7 +1674,7 @@ function drawDomainSpace(){
     const ps = projLines(byRecent(projects().filter(p => projDomain(p) === 'interest'))), is = ideas().filter(i => ideaDomain(i) === 'interest' && (i.status === 'new' || i.status === 'think'));
     const sk = [...skills().filter(x => x.star), ...skills().filter(x => !x.star)];
     box.innerHTML = `${domHead(dom)}<div class="cols"><div>
-      ${pbox({title: '项目', n: ps.length, all: 'href="#projects" data-pdom="interest"', add: 'data-act="dom-proj" data-dom="interest"', rows: ps.slice(0, 6).map(p => projLine(p)).join(''), empty: '还没有项目，可以到「看全部」从 GitHub 加进来'})}
+      ${pbox({title: '项目', n: ps.length, all: 'href="#projects" data-pdom="interest"', add: 'data-act="dom-proj" data-dom="interest"', rows: ps.slice(0, 6).map(p => projLine(p, 'study')).join(''), empty: '还没有项目，可以到「看全部」从 GitHub 加进来'})}
       ${pbox({title: '灵感', n: is.length, all: 'href="#ideas"', form: quickForm('interest', '记下一个想法，回车保存'), rows: is.slice(0, 5).map(ideaLine).join(''), empty: '有想法时先丢进来'})}
       </div><div>
       ${notesBox('interest', true)}
@@ -1714,7 +1729,7 @@ function drawDomainSpace(){
       : pbox({title: '学业待办', empty: '<a href="#prefs">登录黎记</a>后，「学习」清单会显示在这里'})}
     ${study && !is.length ? '' : pbox({title: study ? '灵感' : '记下的事', n: is.length, form: study ? '' : quickForm(dom.id, '记一条事项或想法，回车保存'), rows: is.map(ideaLine).join(''), empty: '还没有记下什么'})}
     ${pbox({title: '目标', n: gs.length, all: 'href="#goals"', add: `data-act="dom-goal" data-dom="${id}"`, rows: gs.map(goalLine).join(''), empty: '还没有目标'})}</div><div>
-    ${pbox({title: '项目', n: ps.length, all: `href="#projects" data-pdom="${id}"`, add: `data-act="dom-proj" data-dom="${id}"`, rows: ps.slice(0, 8).map(p => projLine(p)).join(''), empty: '还没有项目'})}
+    ${pbox({title: '项目', n: ps.length, all: `href="#projects" data-pdom="${id}"`, add: `data-act="dom-proj" data-dom="${id}"`, rows: ps.slice(0, 8).map(p => projLine(p, study && 'interest')).join(''), empty: '还没有项目'})}
     ${notesBox(dom.id, true)}</div></div>`;
 }
 
@@ -2643,12 +2658,13 @@ function openProj(p, defaultDomain){
   open('projSheet');
 }
 $('p-dom').onchange = () => { if($('p-dom').value.startsWith('work')) $('p-kind').value = 'work'; else if($('p-kind').value === 'work') $('p-kind').value = 'dev'; };
+$('p-status').onchange = () => { if($('p-status').value === 'hw' && $('p-dom').value === 'interest') $('p-dom').value = 'study'; };
 $('projForm').addEventListener('submit', e => {
   e.preventDefault();
   const repoIn = $('p-repo').value.trim(), repo = normRepo(repoIn);
   if(repoIn && !repo){ toast('GitHub 仓库请写成 用户名/仓库名，例如 Lai75/liji-app'); return; }
   const [domain, side] = ($('p-dom').value || 'interest').split(':');
-  const rec = {name: $('p-name').value.trim(), domain, picked: true, status: $('p-status').value, progress: +$('p-prog').value || 0, repo, site: $('p-site').value.trim(),
+  const rec = {name: $('p-name').value.trim(), domain, picked: 2, status: $('p-status').value, progress: +$('p-prog').value || 0, repo, site: $('p-site').value.trim(),
     next: $('p-next').value.trim(), link: $('p-link').value.trim(), start: $('p-start').value, note: $('p-note').value.trim(), kind: $('p-kind').value, cat: $('p-cat').value.trim(), dir: $('p-dir').value.trim()};
   if(side) rec.side = side;
   if(!rec.name) return;
@@ -3074,6 +3090,7 @@ document.addEventListener('click', async e => {
     }
   }
   if(act === 'wlink-add') openWorkLinkForm(b.dataset.side);
+  if(act === 'pdom') moveProjDom(b.dataset.id, b.dataset.to);
   if(act === 'side') moveSide(b.dataset.k, b.dataset.id, b.dataset.to, b.dataset.pid);
   if(act === 'wlink-del'){
     const id = b.dataset.lid, prev = settings().workLinks || [];
