@@ -120,6 +120,13 @@ input,textarea{caret-color:var(--ink)}
 .side .cnt{margin-left:auto;font-size:12px;color:var(--rail-dim);font-weight:400;display:flex;align-items:center;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .side .done-mark svg{width:13px;height:13px;color:var(--acc)}
 .side .rv-due{color:var(--acc);font-weight:600}
+.srow{position:relative}
+#sideDomains a{padding-right:36px}
+.fold{position:absolute;right:2px;top:4px;width:32px;height:32px;display:grid;place-items:center;border-radius:var(--r-xs);color:var(--rail-dim)}
+.fold svg{width:12px;height:12px;transform:rotate(90deg);transition:transform .15s}.fold[aria-expanded=false] svg{transform:none}
+.fold:hover{background:var(--rail-hover);color:var(--rail-ink-on)}
+.side .shut a.open{background:var(--rail-on)}
+@media(prefers-reduced-motion:reduce){.fold svg{transition:none}}
 .side .add-dom{color:var(--rail-dim);font-size:13px;margin-top:2px}
 .side-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--rail-line);display:grid;gap:2px}
 .side .foot2{min-height:38px;font-size:13px;color:var(--rail-dim)}
@@ -644,8 +651,9 @@ details.rv b{font-weight:500;color:var(--muted)}
 @media(max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   .side{position:fixed;top:auto;bottom:0;left:0;right:0;width:100%;height:auto;z-index:30;flex-direction:row;border-right:0;border-top:1px solid var(--rail-line);padding:4px 6px calc(4px + env(safe-area-inset-bottom));overflow:hidden}
-  .brand-row,.side-foot,.side .cnt,.gt2,.side a.mx,.side .add-dom{display:none}
-  #sideDomains{display:contents}
+  .brand-row,.side-foot,.side .cnt,.gt2,.side a.mx,.side .add-dom,.fold{display:none}
+  .srow{display:contents}
+  #sideDomains{display:contents}#sideDomains a{padding-right:2px}
   .side a,.morebtn{flex:1 1 auto;width:auto;white-space:nowrap;flex-direction:column;gap:3px;justify-content:center;padding:0 2px;min-height:52px;font-size:11px;min-width:0;overflow:hidden;text-align:center}
   .side a span.lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
   .morebtn{display:flex;align-items:center;color:var(--rail-ink)}.morebtn svg{width:18px;height:18px}
@@ -2402,14 +2410,24 @@ function renderReview(){
   }
 }
 
+// 侧栏里收起了子页的领域，只记在这台设备
+const folded = () => { const v = store.get('wb-fold', []); return Array.isArray(v) ? v : []; };
+$('sideDomains').addEventListener('click', e => {
+  const b = e.target.closest('[data-fold]'); if(!b) return;
+  const id = b.dataset.fold, now = folded();
+  store.set('wb-fold', now.includes(id) ? now.filter(x => x !== id) : [...now, id]);
+  renderSide(); syncNavActive(); document.querySelector(`[data-fold="${id}"]`)?.focus();
+});
 function renderSide(){
   const n = numbers(), doms = allDomains();
   $('sideDomains').innerHTML = doms.map((d, idx) => {
     const cnt = domainCount(d.id);
     const icon = `<span class="dom-dot" style="--c:${dotColor(d)}"></span>`;
-    return `<a href="#domain-${esc(d.id)}" data-p="domain-${esc(d.id)}" class="${idx >= 5 ? 'mx' : ''}">${icon}<span class="lbl">${esc(d.name)}</span><span class="cnt">${cnt || ''}</span></a>`
-      + (d.id === 'work' ? SIDES.map(([k, n]) => `<a href="#domain-work:${k}" data-p="domain-work:${k}" class="sub mx"><span class="lbl">${n}</span><span class="cnt">${openTodos('work').filter(x => x.ws === k).length || ''}</span></a>`).join('') : '')
-      + (d.id === 'industry' ? devSubs().map(([k, n, href, c]) => `<a href="${esc(href)}" data-p="domain-industry:${esc(k)}" class="sub mx"><span class="lbl">${esc(n)}</span><span class="cnt">${c || ''}</span></a>`).join('') + `<button type="button" class="add-dom sub" data-act="track-add">${ICON.plus}加一个方向</button>` : '');
+    const has = d.id === 'work' || d.id === 'industry', shut = has && folded().includes(d.id);
+    const fold = has ? `<button type="button" class="fold" data-fold="${d.id}" aria-expanded="${!shut}" aria-label="${esc(d.name)}的子页">${ICON.right}</button>` : '';
+    return `<div class="srow ${shut ? 'shut' : ''}">` + `<a href="#domain-${esc(d.id)}" data-p="domain-${esc(d.id)}" class="${idx >= 5 ? 'mx' : ''}">${icon}<span class="lbl">${esc(d.name)}</span><span class="cnt">${cnt || ''}</span></a>${fold}</div>`
+      + (shut ? '' : d.id === 'work' ? SIDES.map(([k, n]) => `<a href="#domain-work:${k}" data-p="domain-work:${k}" class="sub mx"><span class="lbl">${n}</span><span class="cnt">${openTodos('work').filter(x => x.ws === k).length || ''}</span></a>`).join('') : '')
+      + (!shut && d.id === 'industry' ? devSubs().map(([k, n, href, c]) => `<a href="${esc(href)}" data-p="domain-industry:${esc(k)}" class="sub mx"><span class="lbl">${esc(n)}</span><span class="cnt">${c || ''}</span></a>`).join('') + `<button type="button" class="add-dom sub" data-act="track-add">${ICON.plus}加一个方向</button>` : '');
   }).join('');
   $('sideDot')?.classList.toggle('ok', loggedIn);
   $('c-goals').textContent = goals().length || '';
