@@ -115,6 +115,10 @@
   ]);
 
   set('station-feed', []);
+  set('station-blocks', [
+    {id: 'bk1', page: 'life', title: '<script>alert(1)</script>一个名字特别长的板块_no_break_really_long_title_20261227_final_v12', type: 'list', items: [{id: 'k1', t: 'https://example.com/a/very/long/unbreakable/path/that/keeps/going/and/going/index.html?x=1', done: false}, {id: 'k2', t: '一', done: true}], at: 1},
+    {id: 'bk2', page: 'd-没了', title: '领域删掉的', type: 'text', text: '<b>原样</b>\n第二行', at: 2}
+  ]);
   set('station-waits', [
     {id: 'ww1', what: '<script>alert(1)</script>等一份名字特别特别特别长而且还带着不可断行文件名的附件_final_v12_really_final_20261227_signed_copy.pdf', who: '某某集团华南区域信息技术与数字化转型支持中心', side: 'bts', since: '2020-01-01', at: 1},
     {id: 'ww2', what: '签', who: '', side: 'bts', since: '', at: 2}

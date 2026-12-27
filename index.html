@@ -201,6 +201,15 @@ a.lrow.more{color:var(--muted);font-size:14px}
 /* 领域页：左右两栏，每格一类东西 */
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
 .cols>div{display:grid;gap:16px;min-width:0}
+.vside{display:grid;gap:16px;min-width:0}.lrow.done .t{color:var(--faint);text-decoration:line-through}.btext{padding:14px 20px 18px;border-top:1px solid var(--line)}
+/* 编辑板块 */
+.bdbar{display:flex;flex-wrap:wrap;gap:8px;padding:12px}
+.blk{border:1px dashed var(--line2);border-radius:var(--r-lg);padding:8px;display:grid;gap:8px;min-width:0}
+.bbar{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:0 6px;font-size:14px}.bbar b{overflow-wrap:anywhere}
+.bbar .hstack{gap:4px;align-items:center}.bbar .hstack>button{min-height:34px;padding:0 9px;font-size:13px;color:var(--muted);border-radius:var(--r-xs)}.bbar .hstack>button:hover{background:var(--soft);color:var(--ink)}
+.bbar .seg button{padding:0 9px;min-height:30px}
+.blk [inert]{opacity:.55;min-width:0}
+.bdadd{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}.bdadd .btn{min-height:34px;font-size:13px;max-width:100%;overflow-wrap:anywhere}.bdadd svg{width:14px;height:14px;flex:none}
 .sideh{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0}.sideh h2{margin:0;font-size:20px;font-weight:700;color:var(--ink)}.sideh h2 a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}.sideh h2 a:hover{text-decoration:underline;text-underline-offset:4px}.sideh svg{width:16px;height:16px;color:var(--muted)}
 .panel.pbox .hd{padding:14px 12px 12px 20px}
 .panel.pbox h2{font-size:18px;font-weight:700;color:var(--ink)}
@@ -1051,13 +1060,13 @@ const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => s[1];
 // 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
 const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers', 'station-worklog', 'station-dates', 'station-classes', 'station-waits'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers', 'station-worklog', 'station-dates', 'station-classes', 'station-waits', 'station-blocks'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {}),
   'station-covers': store.get('station-covers', {})}; // 截图：项目 id → 缩小过的图。单独放，改项目时不用跟着传
 const projects = () => data['station-projects'], settings = () => data['station-settings'];
 const goals = () => data['station-goals'], reviews = () => data['station-reviews'];
-['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works', 'station-worklog', 'station-dates', 'station-classes', 'station-waits'].forEach(k => data[k] = store.get(k, []));
+['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works', 'station-worklog', 'station-dates', 'station-classes', 'station-waits', 'station-blocks'].forEach(k => data[k] = store.get(k, []));
 const videos = () => data['station-videos'], works = () => data['station-works'], covers = () => data['station-covers'];
 data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
 // 工作记录、倒数和重要日子、课表、等别人回复的
@@ -1066,7 +1075,7 @@ const services = () => data['station-services'], notes = () => data['station-not
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let tasks = [], loggedIn = false;
-let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', tf: '', logw: 0};
+let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', tf: '', logw: 0, board: ''};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -1695,7 +1704,7 @@ function weekHtml(){
 // 重画时留住写到一半的字和光标。key 变了（换了一页）就不留
 function keepTyping(box, draw, key = ''){
   const fields = () => [...box.querySelectorAll('input:not([type]),input[type=text],textarea')].filter(x => x.placeholder || x.dataset.tinp != null);
-  const id = x => x.dataset.tinp != null ? 't|' + x.closest('[data-tid]')?.dataset.tid : x.placeholder + '|' + (x.dataset.add || x.closest('form')?.dataset.domQuick || x.closest('form')?.dataset.log || '');
+  const id = x => x.dataset.tinp != null ? 't|' + x.closest('[data-tid]')?.dataset.tid : x.placeholder + '|' + (x.dataset.add || x.closest('form')?.dataset.domQuick || x.closest('form')?.dataset.log || x.closest('form')?.dataset.blk || '');
   const same = box.dataset.keep === key, at = document.activeElement;
   const old = same ? fields().filter(x => x === at || (x.placeholder && x.value !== x.defaultValue)).map(x => [id(x), x, x === at && x.selectionStart]) : [];
   draw(); box.dataset.keep = key;
@@ -1818,60 +1827,160 @@ function wallCard(p){
     <div class="wf"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a>${domBtn(p.id, 'study')}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span></div></article>`;
 }
 const domHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${btns}</div></div>`;
+/* 板块-开始（dev/test-board.js 会抠这一段出来跑） */
+const WIDTHS = ['l', 'r', 'full'];
+// 排过的照排的；没排过的、后来新加的，跟在它原本前一块的后面
+function layoutOf(defs, saved){
+  const by = new Map(defs.map(d => [d.id, d])), out = [], has = id => out.some(x => x.id === id);
+  (Array.isArray(saved) ? saved : []).forEach(x => { const d = by.get(x?.id); if(d && !has(d.id)) out.push({id: d.id, w: WIDTHS.includes(x.w) ? x.w : d.w, off: !!x.off}); });
+  defs.forEach((d, i) => { if(!has(d.id)) out.splice(i ? out.findIndex(x => x.id === defs[i - 1].id) + 1 : 0, 0, {id: d.id, w: d.w, off: !!d.off}); });
+  return out;
+}
+// 整排的单独一行，中间的分成左右两栏
+function runsOf(list){
+  const out = [];
+  for(const x of list){
+    if(x.w === 'full'){ out.push({full: x}); continue; }
+    if(!out.length || out[out.length - 1].full) out.push({l: [], r: []});
+    out[out.length - 1][x.w].push(x);
+  }
+  return out;
+}
+// 和同一栏（或整排）的上一块、下一块换；另一栏的、删掉的跳过，不然按了看不出变化
+function moveBlock(list, id, dir){
+  const i = list.findIndex(x => x.id === id), me = list[i], out = [...list];
+  let j = i + dir;
+  while(list[j] && (list[j].off || me.w !== 'full' && list[j].w !== 'full' && list[j].w !== me.w)) j += dir;
+  if(!me || !list[j]) return out;
+  out.splice(i, 1); out.splice(j, 0, me);
+  return out;
+}
+/* 板块-结束 */
+const blocks = () => data['station-blocks'];
+const blockPage = b => hasDomain(b.page || '') ? b.page : 'life'; // 领域删掉了，板块还找得到
+const myBlocks = page => blocks().filter(b => blockPage(b) === page);
+function blockBox(b){
+  const id = esc(b.id), edit = `data-act="blk-edit" data-id="${id}"`;
+  if(b.type === 'text') return pbox({title: esc(b.title), add: edit, addText: '编辑', rows: b.text ? `<div class="nbody btext">${noteBody(b.text)}</div>` : '', empty: '还没写'});
+  const list = b.items || [], done = list.filter(x => x.done).length;
+  return pbox({title: esc(b.title), n: list.length - done, add: done ? `data-act="blk-clear" data-id="${id}"` : '', addText: '清掉打勾的',
+    form: `<form class="quick" data-blk="${id}"><input placeholder="加一项" aria-label="加到「${esc(b.title)}」" autocomplete="off"><button class="btn primary" type="submit">加上</button></form>`,
+    rows: [...list.filter(x => !x.done), ...list.filter(x => x.done)].map(x => `<div class="lrow chkd ${x.done ? 'done' : ''}"><button type="button" class="chk ${x.done ? 'on' : ''}" data-act="blk-tick" data-id="${id}" data-item="${esc(x.id)}" aria-label="${x.done ? '取消打勾' : '打勾'}：${esc(x.t)}">${x.done ? ICON.tick : ''}</button><button type="button" class="t" data-act="blk-item" data-id="${id}" data-item="${esc(x.id)}">${esc(x.t)}</button><span></span></div>`).join('')});
+}
+function openBlock(b, page){
+  openForm(b ? '编辑板块' : '新增板块', [
+    {k: 'title', label: '名字', value: b?.title, req: true},
+    ...(b ? [] : [{k: 'type', label: '放什么', type: 'select', value: 'list', opts: [['list', '清单（可以打勾）'], ['text', '一段文字']]},
+      {k: 'w', label: '放哪里', type: 'select', value: 'l', opts: [['l', '左栏'], ['r', '右栏'], ['full', '整排']]}]),
+    ...(b?.type === 'text' ? [{k: 'text', label: '内容', type: 'textarea', tall: true, value: b.text}] : [])
+  ], v => {
+    if(b){ Object.assign(b, v); persist('station-blocks'); return; }
+    const {w, ...rest} = v, id = uid();
+    settings()['board-' + page] = [...boardNow, {id, w, off: false}];
+    blocks().push({id, page, ...rest, items: [], text: '', at: Date.now()});
+    persist('station-settings'); persist('station-blocks');
+    toast(v.type === 'text' ? '已新增，点「编辑」写内容' : '已新增板块');
+  }, b && (() => dropRow('station-blocks', b, `已删除「${b.title}」`)));
+}
+let boardNow = []; // 这一页现在的排列
+const saveBoard = list => { settings()['board-' + ui.dom] = list.map(({id, w, off}) => ({id, w, off})); persist('station-settings'); };
+function boardAct(act, b){
+  const id = b.dataset.id, at = boardNow.find(x => x.id === id), own = blocks().find(x => x.id === id), item = own?.items?.find(x => x.id === b.dataset.item);
+  if(act === 'bd-edit'){ ui.board = ui.board ? '' : ui.dom; renderDomainSpace(); document.querySelector('.bdbar button, [data-act=bd-edit]')?.focus(); }
+  if(act === 'bd-new') openBlock(null, ui.dom);
+  if(act === 'bd-reset'){ const k = 'board-' + ui.dom, old = settings()[k]; delete settings()[k]; persist('station-settings'); toast('已恢复原来的排列', () => { settings()[k] = old; persist('station-settings'); }); }
+  if(at && (act === 'bd-off' || act === 'bd-back')){ // 原有的板块：删掉只是拿走，资料都在
+    const old = boardNow, name = b.dataset.name;
+    saveBoard(old.map(x => x.id === id ? {...x, off: act === 'bd-off'} : x));
+    if(act === 'bd-off') toast(`已删除「${name}」，资料还在，可以加回来`, () => saveBoard(old));
+    else [...document.querySelectorAll('.blk')].find(x => x.dataset.id === id)?.scrollIntoView({block: 'nearest'});
+    document.querySelector('.bdbar button')?.focus({preventScroll: true});
+  }
+  if(at && ['bd-up', 'bd-down', 'bd-w'].includes(act)){
+    const list = act === 'bd-up' || act === 'bd-down' ? moveBlock(boardNow, id, act === 'bd-up' ? -1 : 1) : boardNow.map(x => x.id !== id ? x : {...x, w: b.dataset.w});
+    saveBoard(list);
+    const again = [...document.querySelectorAll(`.bbar [data-act="${act}"]`)].find(x => x.dataset.id === id && x.dataset.w === b.dataset.w);
+    again?.focus({preventScroll: true}); again?.closest('.blk')?.scrollIntoView({block: 'nearest'});
+  }
+  if(!own) return;
+  if(act === 'blk-edit') openBlock(own);
+  if(act === 'blk-del') dropRow('station-blocks', own, `已删除「${own.title}」`);
+  if(act === 'blk-tick' && item){ item.done = !item.done; persist('station-blocks'); }
+  if(act === 'blk-item' && item) openForm('修改', [{k: 't', label: '内容', value: item.t, req: true}], v => { item.t = v.t; persist('station-blocks'); }, () => { own.items = own.items.filter(x => x !== item); persist('station-blocks'); });
+  if(act === 'blk-clear'){ const old = own.items; own.items = old.filter(x => !x.done); persist('station-blocks'); toast('已清掉打勾的', () => { own.items = old; persist('station-blocks'); }); }
+}
+// defs：[id, 编辑时显示的名字, 内容, 原本放哪里, 原本藏起来]
+function board(defs, dom){
+  const all = [...defs.map(([id, name, html, w, off]) => ({id, name, html, w, off})), ...myBlocks(ui.dom).map(b => ({id: b.id, name: b.title, html: blockBox(b), w: 'l', own: true}))];
+  const by = Object.fromEntries(all.map(x => [x.id, x])), on = ui.board === ui.dom;
+  boardNow = layoutOf(all, settings()['board-' + ui.dom]);
+  const btn = (x, act, body, more = '') => `<button type="button" data-act="${act}" data-id="${esc(x.id)}" ${more}>${body}</button>`;
+  const one = x => { const d = by[x.id]; if(!on) return d.html;
+    return `<div class="blk" data-id="${esc(x.id)}"><div class="bbar"><b>${esc(d.name)}</b><div class="hstack">
+      ${btn(x, 'bd-up', '上移', `aria-label="上移 ${esc(d.name)}"`)}${btn(x, 'bd-down', '下移', `aria-label="下移 ${esc(d.name)}"`)}
+      <span class="seg" role="group" aria-label="${esc(d.name)}放哪里">${[['l', '左栏'], ['r', '右栏'], ['full', '整排']].map(([w, t]) => btn(x, 'bd-w', t, `data-w="${w}" class="${x.w === w ? 'on' : ''}" aria-pressed="${x.w === w}"`)).join('')}</span>
+      ${d.own ? btn(x, 'blk-edit', '改名') + btn(x, 'blk-del', '删除') : btn(x, 'bd-off', '删除', `data-name="${esc(d.name)}"`)}</div></div>
+      <div inert>${d.html}</div></div>`; };
+  const col = l => `<div>${l.map(one).join('')}</div>`, gone = boardNow.filter(x => x.off), show = boardNow.filter(x => !x.off && (on || by[x.id].html));
+  return (on ? `<div class="bdbar box"><button type="button" class="btn primary" data-act="bd-new">新增板块</button><button type="button" class="btn" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${settings()['board-' + ui.dom] ? '<button type="button" class="btn" data-act="bd-reset">恢复原样</button>' : ''}${dom.core ? '' : `<button type="button" class="btn" data-act="dom-del" data-dom="${esc(dom.id)}">删除领域</button>`}${gone.length ? `<div class="bdadd"><span>可以加的</span>${gone.map(x => btn(x, 'bd-back', ICON.plus + esc(by[x.id].name), 'class="btn"')).join('')}</div>` : ''}</div>` : '')
+    + (show.length ? runsOf(show).map(r => r.full ? one(r.full) : `<div class="cols">${col(r.l)}${col(r.r)}</div>`).join('') : '<div class="box empty">这一页没有板块了，点「编辑板块」加回来</div>');
+}
+const boardHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="bd-edit" aria-pressed="${ui.board === ui.dom}">${ui.board === ui.dom ? '完成' : '编辑板块'}</button>${btns}</div></div>`;
 function drawDomainSpace(){
-  const dom = findDomain(ui.dom || 'work'), box = $('domainView'), id = esc(dom.id), mine = key => projLines(byRecent(projects().filter(p => domKey(p) === key && !isDaily(p))));
-  if(dom.id === 'work' && !(ui.dom || '').includes(':')){ // 工作主页：两边各一栏
-    const o = ui.logw, side = ([k, name]) => { const key = 'work:' + k, ps = mine(key).filter(isActive), td = allTodos().filter(x => x.key === key).length;
-      return `<div><div class="sideh"><h2><a href="#domain-work:${k}">${name}${ICON.right}</a></h2>${td ? `<a class="more" href="#overview" data-gotf="${key}">${td} 件待办</a>` : ''}</div>
+  const dom = findDomain(ui.dom || 'work'), box = $('domainView'), id = dom.id, mine = key => projLines(byRecent(projects().filter(p => domKey(p) === key && !isDaily(p))));
+  ui.dom = ui.dom || 'work';
+  const goalsB = (off, w = 'full') => ['goals', '目标', goalBox(id), w, off], notesB = ['notes', '笔记', recentNotes(id), 'r', true];
+  if(ui.dom === 'work'){ // 工作主页：两边各一栏
+    const o = ui.logw, side = ([k, name], i) => { const key = 'work:' + k, ps = mine(key).filter(isActive), td = allTodos().filter(x => x.key === key).length;
+      return [k, name, `<div class="vside"><div class="sideh"><h2><a href="#domain-work:${k}">${name}${ICON.right}</a></h2>${td ? `<a class="more" href="#overview" data-gotf="${key}">${td} 件待办</a>` : ''}</div>
         ${pbox({title: '在推进的项目', n: ps.length, add: `data-act="dom-proj" data-dom="${key}"`, rows: ps.slice(0, 5).map(p => barLine(p, true)).join('') + (ps.length > 5 ? `<a class="lrow more" href="#projects:${key}">还有 ${ps.length - 5} 个</a>` : ''), empty: '没有在推进的项目'})}
-        ${waitBox(k)}${logBox(k)}</div>`; };
-    box.innerHTML = `${domHead(dom, allReport(o) ? `<button class="btn primary" type="button" data-act="log-copy" data-side="">复制${o === 0 || o === -1 ? weekName(o) : '那一周'}的整份汇报</button>` : '')}
+        ${waitBox(k)}${logBox(k)}</div>`, i ? 'r' : 'l']; };
+    box.innerHTML = `${boardHead(dom, allReport(o) ? `<button class="btn primary" type="button" data-act="log-copy" data-side="">复制${o === 0 || o === -1 ? weekName(o) : '那一周'}的整份汇报</button>` : '')}
       ${subTabs(dom.name, [['#domain-work', '总览', true], ...SIDES.map(([x, t]) => ['#domain-work:' + x, t, false])])}
-      <div class="cols">${SIDES.map(side).join('')}</div>`;
+      ${board(SIDES.map(side), dom)}`;
     return;
   }
-  if(dom.id === 'industry'){ // 想发展的主页：短视频和每个方向各一格
+  if(id === 'work'){
+    const k = ui.dom.slice(5), key = ui.dom, links = workLinks().filter(l => linkSide(l) === k), td = allTodos().filter(x => x.key === key).length;
+    box.innerHTML = `${boardHead({...dom, name: Object.fromEntries(SIDES)[k]})}
+      ${subTabs(dom.name, [['#domain-work', '总览', false], ...SIDES.map(([x, t]) => ['#domain-work:' + x, t, x === k])])}
+      ${td ? `<nav class="entries" aria-label="待办"><a class="btn" href="#overview" data-gotf="${key}">${td} 件待办${ICON.right}</a></nav>` : ''}
+      ${board([['proj', '项目', projBox(key, mine(key), true), 'l'], ['wait', '等回复', waitBox(k), 'l'], ['log', '工作记录', logBox(k), 'r'], ['notes', '笔记', recentNotes(key), 'r'],
+        ['links', '常用链接', pbox({title: '常用链接', n: links.length, add: `data-act="wlink-add" data-side="${k}"`, rows: links.map(linkLine).join(''), empty: '还没有链接'}), 'r']], dom)}`;
+    return;
+  }
+  if(id === 'industry'){ // 想发展的主页：短视频和每个方向各一格
     const vs = videos().filter(v => v.stage !== 'posted').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), stage = Object.fromEntries(VSTAGE);
     const vrow = v => { const due = dueLabel(v.due); return `<div class="lrow"><a class="t" href="#domain-industry:video">${esc(v.title)}</a><span class="side-t"><span>${stage[v.stage] || ''}</span>${due ? `<span style="color:${due[1]}">${due[0]}</span>` : ''}</span></div>`; };
     const more = (n, href, unit) => n > 0 ? `<a class="lrow more" href="${esc(href)}">还有 ${n} ${unit}</a>` : '';
-    const track = p => { const ts = (p.tasks || []).filter(t => t.status !== 'done'), href = '#proj-' + p.id, link = t => `<a class="lrow" href="${esc(href)}"><span class="t">${t}</span></a>`;
-      return pbox({title: esc(p.name), n: ts.length, all: `href="${esc(href)}"`, allText: '打开', empty: '还没有下一步', rows: (p.next && isActive(p) ? link('下一步：' + esc(p.next)) : '') + ts.slice(0, 4).map(t => link(esc(t.title))).join('') + more(ts.length - 4, href, '件')}); };
-    box.innerHTML = `${domHead(dom, '<button class="btn primary" type="button" data-act="track-add">加一个方向</button>')}${devTabs('')}
-      <div class="cols">${pbox({title: '短视频', n: vs.length, all: 'href="#domain-industry:video"', allText: '打开', add: 'data-new="video"', rows: vs.slice(0, 5).map(vrow).join('') + more(vs.length - 5, '#domain-industry:video', '条'), empty: '没有在做的视频'})}${tracks().map(track).join('')}</div>
-      ${entries([notesLink('industry')])}`;
+    const track = (p, i) => { const ts = (p.tasks || []).filter(t => t.status !== 'done'), href = '#proj-' + p.id, link = t => `<a class="lrow" href="${esc(href)}"><span class="t">${t}</span></a>`;
+      return ['proj-' + p.id, p.name, pbox({title: esc(p.name), n: ts.length, all: `href="${esc(href)}"`, allText: '打开', empty: '还没有下一步', rows: (p.next && isActive(p) ? link('下一步：' + esc(p.next)) : '') + ts.slice(0, 4).map(t => link(esc(t.title))).join('') + more(ts.length - 4, href, '件')}), i % 2 ? 'l' : 'r']; };
+    box.innerHTML = `${boardHead(dom, '<button class="btn primary" type="button" data-act="track-add">加一个方向</button>')}${devTabs('')}
+      ${board([['video', '短视频', pbox({title: '短视频', n: vs.length, all: 'href="#domain-industry:video"', allText: '打开', add: 'data-new="video"', rows: vs.slice(0, 5).map(vrow).join('') + more(vs.length - 5, '#domain-industry:video', '条'), empty: '没有在做的视频'}), 'l'],
+        ...tracks().map(track), notesB, ['more', '入口按钮', entries([notesLink('industry')]), 'full']], dom)}`;
     return;
   }
-  if(dom.id === 'work'){
-    const k = ui.dom.slice(5), key = 'work:' + k, links = workLinks().filter(l => linkSide(l) === k), td = allTodos().filter(x => x.key === key).length;
-    box.innerHTML = `${domHead({...dom, name: Object.fromEntries(SIDES)[k]})}
-      ${subTabs(dom.name, [['#domain-work', '总览', false], ...SIDES.map(([x, t]) => ['#domain-work:' + x, t, x === k])])}
-      ${td ? `<nav class="entries" aria-label="待办"><a class="btn" href="#overview" data-gotf="${key}">${td} 件待办${ICON.right}</a></nav>` : ''}
-      <div class="cols"><div>${projBox(key, mine(key), true)}${waitBox(k)}</div><div>
-      ${logBox(k)}${recentNotes(key)}
-      ${pbox({title: '常用链接', n: links.length, add: `data-act="wlink-add" data-side="${k}"`, rows: links.map(linkLine).join(''), empty: '还没有链接'})}</div></div>`;
+  if(id === 'study'){
+    box.innerHTML = boardHead(dom) + board([['proj', '项目', projBox('study', mine('study'), 'interest'), 'l'], ['count', '倒数', countBox(), 'r'], ['class', '课表', classBox(), 'r'], goalsB(true), notesB,
+      ['more', '入口按钮', entries([goalsLink('study'), notesLink('study')]), 'full']], dom);
     return;
   }
-  if(dom.id === 'study'){
-    box.innerHTML = `${domHead(dom)}<div class="cols"><div>${projBox('study', mine('study'), 'interest')}</div><div>${countBox()}${classBox()}</div></div>
-      ${entries([goalsLink('study'), notesLink('study')])}`;
-    return;
-  }
-  if(dom.id === 'interest'){
+  if(id === 'interest'){
     const ps = mine('interest'), has = p => coverOk(covers()[p.id]), wall = [...ps.filter(has), ...ps.filter(p => !has(p))], is = ideas().filter(i => i.status === 'new' || i.status === 'think');
-    box.innerHTML = `${domHead(dom, '<button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">新项目</button>')}
-      ${entries([['#projects:interest', '项目清单', ps.length], ['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')])}
-      ${wall.length ? `<div class="wall">${wall.slice(0, 24).map(wallCard).join('')}</div>` : '<div class="box empty">还没有项目</div>'}`;
+    box.innerHTML = boardHead(dom, '<button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">新项目</button>') + board([
+      ['more', '入口按钮', entries([['#projects:interest', '项目清单', ps.length], ['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')]), 'full'],
+      ['wall', '作品墙', wall.length ? `<div class="wall">${wall.slice(0, 24).map(wallCard).join('')}</div>` : '<div class="box empty">还没有项目</div>', 'full'], notesB], dom);
     return;
   }
-  if(dom.id === 'life'){
-    box.innerHTML = `${domHead(dom)}${goalBox('life')}<div class="cols"><div>${costBox()}</div><div>${dayBox()}</div></div>${entries([notesLink('life')])}`;
+  if(id === 'life'){
+    box.innerHTML = boardHead(dom) + board([goalsB(false), ['cost', '固定花费', costBox(), 'l'], ['day', '重要日子', dayBox(), 'r'], notesB, ['more', '入口按钮', entries([notesLink('life')]), 'full']], dom);
     return;
   }
   // 自己加的领域
-  const is = ideas().filter(i => ideaDomain(i) === dom.id);
-  box.innerHTML = `${domHead(dom, `<button class="btn" type="button" data-act="dom-del" data-dom="${id}">删除</button>`)}<div class="cols"><div>${projBox(dom.id, mine(dom.id))}</div><div>
-    ${pbox({title: '记下的事', n: is.length, form: quickForm(dom.id, '记一条'), rows: is.map(ideaLine).join('')})}</div></div>
-    ${entries([goalsLink(dom.id), notesLink(dom.id)])}`;
+  const is = ideas().filter(i => ideaDomain(i) === id);
+  box.innerHTML = boardHead(dom) + board([['proj', '项目', projBox(id, mine(id)), 'l'],
+    ['ideas', '记下的事', pbox({title: '记下的事', n: is.length, form: quickForm(id, '记一条'), rows: is.map(ideaLine).join('')}), 'r'], goalsB(true), notesB,
+    ['more', '入口按钮', entries([goalsLink(id), notesLink(id)]), 'full']], dom);
 }
 
 // 提示：鼠标悬停或键盘聚焦都能看到
@@ -2728,7 +2837,7 @@ function route(){
   const h = pageHash(location.hash.slice(1));
   enterPage(h); here.h = h;
   const p = h === 'domain-industry:video' ? 'videos' : h.startsWith('domain-') ? 'domain' : h.startsWith('proj-') ? 'proj' : h.split(':')[0];
-  if(p === 'domain'){ ui.dom = h.slice(7); ui.logw = 0; renderDomainSpace(); }
+  if(p === 'domain'){ ui.dom = h.slice(7); ui.logw = 0; if(ui.board !== ui.dom) ui.board = ''; renderDomainSpace(); }
   if(p === 'proj'){ ui.pid = h.slice(5); renderProjDetail(); }
   PAGES.forEach(x => $('p-' + x).classList.toggle('on', x === p));
   syncNavActive();
@@ -3265,6 +3374,13 @@ document.addEventListener('submit', e => {
   worklog().push({id: uid(), text, side, date: todayStr(), at: Date.now()}); persist('station-worklog');
   document.querySelector(`form[data-log="${side}"] input`)?.focus();
 });
+document.addEventListener('submit', e => {
+  const f = e.target.closest('form[data-blk]'); if(!f) return;
+  e.preventDefault();
+  const inp = f.querySelector('input'), t = inp.value.trim(), b = blocks().find(x => x.id === f.dataset.blk); if(!t || !b) return;
+  inp.value = ''; (b.items = b.items || []).push({id: uid(), t, done: false}); persist('station-blocks');
+  [...document.querySelectorAll('form[data-blk]')].find(x => x.dataset.blk === b.id)?.querySelector('input').focus();
+});
 $('ovTodos').addEventListener('click', e => {
   const b = e.target.closest('[data-tf]'); if(!b) return;
   setTf(b.dataset.tf);
@@ -3316,6 +3432,7 @@ document.addEventListener('click', async e => {
   if(act === 'cls-add') openClass(null);
   if(act === 'cls-edit'){ const x = classes().find(x => x.id === b.dataset.id); if(x) openClass(x); }
   if(act === 'svc-open'){ const x = services().find(x => x.id === b.dataset.id); if(x) openSvc(x); }
+  if(/^(bd|blk)-/.test(act)) boardAct(act, b);
   if(act === 'wait-add') openWait(null, b.dataset.side);
   if(act === 'wait-edit' || act === 'wait-done'){ const x = waits().find(x => x.id === b.dataset.id); if(x) act === 'wait-edit' ? openWait(x) : dropRow('station-waits', x, `收到了「${x.what}」`); }
   if(act === 'dom-goal') openGoal(null, b.dataset.dom);
