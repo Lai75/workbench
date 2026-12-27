@@ -8,17 +8,19 @@ const ctx = vm.createContext({
   projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}],
   doms: [{id: 'work', name: '工作'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
 });
-vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms;
+vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, lastSide = () => 'bts', SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
 
 // 网址认不得时落到一个真的页面
-for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work'], ['domain', 'domain-work'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes']])
+for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work:bts'], ['domain', 'domain-work:bts'], ['domain-work', 'domain-work:bts'], ['domain-work:space', 'domain-work:space'], ['domain-work:乱写', 'domain-work:bts'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes']])
   assert.equal(run('pageHash', h), want, h);
 
 // 没有来路：回上一层。每一页一直往上都能走到「今天」，不会绕圈
 assert.equal(run('parentOf', 'proj-a'), 'projects');
-assert.equal(run('parentOf', 'proj-w'), 'domain-work');
+assert.equal(run('parentOf', 'proj-w'), 'domain-work:space');
+assert.equal(run('parentOf', 'domain-work:space'), 'overview');
+assert.equal(run('pageName', 'domain-work:space'), 'Space');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
 assert.equal(run('parentOf', 'proj-删了'), 'projects');
 for(const [h, want] of [['todos', 'domain-life'], ['projects', 'domain-interest'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'domain-interest'], ['services', 'domain-life'], ['videos', 'domain-industry'], ['goals', 'domain-life'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])

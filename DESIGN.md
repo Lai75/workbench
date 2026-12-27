@@ -90,7 +90,7 @@ The user sorts life into areas, so colour is the map. Each area owns one hue, an
 - The rail lists areas only. Tools live inside their area.
 
 **What goes where:**
-- `工作`: work todos (黎记 `工作` list), projects and links, in two columns: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Project tasks stay inside the project and never appear in the todo list.
+- `工作`: work todos (黎记 `工作` list), projects and links, split into two sub pages, never side by side: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Project tasks stay inside the project and never appear in the todo list.
 - `学业`: todos from the 黎记 `学习` list, projects, goals and notes the user files under it (hue 300).
 - `自己的兴趣`: projects, ideas, notes, skills.
 - `想发展的`: short videos, plus any direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
