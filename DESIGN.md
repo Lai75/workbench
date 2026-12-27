@@ -1,11 +1,12 @@
 ---
 name: 我的工作台 (My Workbench)
-description: 按四个人生领域（工作、自己的兴趣、想发展的、生活）组织的个人工作台，每个领域一种颜色。
+description: 按五个人生领域（工作、学业、自己的兴趣、想发展的、生活）组织的个人工作台，每个领域一种颜色。
 colors:
   domain-work: "oklch(0.47 0.12 250)"
   domain-interest: "oklch(0.46 0.085 158)"
   domain-industry: "oklch(0.51 0.11 65)"
   domain-life: "oklch(0.5 0.11 12)"
+  domain-study: "oklch(0.48 0.13 300)"
   ground: "oklch(0.875 0.026 245)"
   card: "oklch(0.945 0.013 245)"
   block: "oklch(0.8 0.052 245)"
@@ -77,7 +78,7 @@ components:
 
 ## Overview
 
-**Creative North Star: "Four rooms, four colours"**
+**Creative North Star: "Five rooms, five colours"**
 
 The user sorts life into areas, so colour is the map. Each area owns one hue, and opening an area turns the whole page (rail, ground, cards, buttons, progress) to that hue. The user knows where they are before reading a word. No surface is pure white or pure black.
 
@@ -89,6 +90,7 @@ The user sorts life into areas, so colour is the map. Each area owns one hue, an
 
 **What goes where:**
 - `工作`: work todos (黎记 `工作` list), SharePoint and Pace/Space projects, links. Project tasks stay inside the project and never appear in the todo list.
+- `学业`: todos from the 黎记 `学习` list, projects, goals and notes the user files under it (hue 300).
 - `自己的兴趣`: projects, ideas, notes, skills.
 - `想发展的`: short videos, plus any direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
 - `生活`: every other 黎记 list, goals, services and costs.
@@ -136,7 +138,7 @@ Custom areas map their stored colour to a hue in `DOM_HUES`.
 Desktop uses a `232px` sticky left rail beside a fluid main workspace (`max-width: 1380px`, `clamp(22px, 3vw, 36px)` vertical and `clamp(20px, 3.6vw, 48px)` horizontal padding).
 - `今天`: date and quick capture, the 7-day strip, then a 2-column grid of area blocks (`16px` gap).
 - Area pages: two columns of panels, `16px` gap.
-- At `<=900px` both become one column. At `<=760px` the rail becomes a fixed bottom bar (`今天`, four areas, `更多`), with no horizontal scroll at `390px`.
+- At `<=900px` both become one column. At `<=760px` the rail becomes a fixed bottom bar (`今天`, five areas, `更多`), with no horizontal scroll at `390px`.
 - Every page except `今天` has a sticky back link at the top. It returns to the page the user came from, or to the parent area.
 
 ## Elevation & Depth
