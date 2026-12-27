@@ -4,8 +4,8 @@ const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, '找不到 ' + a); return src.slice(i, j); };
 const at = iso => { // 假装今天是 iso
   class D extends Date{ constructor(...a){ if(a.length) super(...a); else super(iso + 'T10:00:00'); } }
-  const ctx = vm.createContext({Date: D, ds: [], ws: []});
-  vm.runInContext(`const SIDES = [['bts', 'BTS'], ['space', 'Space']], dates = () => ds, worklog = () => ws;
+  const ctx = vm.createContext({Date: D, ds: [], ws: [], wt: []});
+  vm.runInContext(`const SIDES = [['bts', 'BTS'], ['space', 'Space']], dates = () => ds, worklog = () => ws, waits = () => wt;
 ${cut('const localDate', '\nfunction ') /* localDate、todayStr、daysFromToday */}
 ${cut('function weekStart', 'function weekKey')}${cut('function weekRange', 'function allSteps')}${cut('/* 日子-开始', '/* 日子-结束 */')}`, ctx);
   return {ctx, run: (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)))};
@@ -31,5 +31,12 @@ ctx.ws.push({text: '改导航', side: 'bts', date: '2026-12-21', at: 1}, {text: 
 assert.equal(run('logReport', 'bts', 0), 'BTS 工作汇报（12月21日–12月27日）\n\n周一\n- 改导航\n- 修链接\n\n周二\n- 加审批');
 assert.equal(run('logReport', 'space', 0), 'Space 工作汇报（12月21日–12月27日）\n\n周三\n- 订位表');
 assert.equal(run('weekLogs', 'bts', -1).length, 1);
+// 两边一起的汇报：没记录的那边不写
+assert.equal(run('allReport', 0), run('logReport', 'bts', 0) + '\n\n\n' + run('logReport', 'space', 0));
+assert.equal(run('allReport', -1), run('logReport', 'bts', -1)); assert.equal(run('allReport', -5), '');
 assert.deepEqual([0, -1, -2].map(o => run('weekName', o)), ['这周', '上周', '12月7日–12月13日']);
+// 等回复：等得久的在前，两边分开；日期填了将来的不出现负数
+ctx.wt.push({id: 1, what: '权限', who: 'IT', side: 'bts', since: '2026-12-26'}, {id: 2, what: '报价', who: '供应商', side: 'bts', since: '2026-12-17'}, {id: 3, what: '菜单', side: 'space', since: '2026-12-27'}, {id: 4, what: '填错', side: 'bts', since: '2027-01-03'});
+assert.deepEqual(run('waitList', 'bts').map(({x, n}) => [x.what, run('waitText', n)]), [['报价', '等了 10 天'], ['权限', '等了 1 天'], ['填错', '今天']]);
+assert.deepEqual(run('waitList', 'space').map(({x, n}) => [x.what, run('waitText', n)]), [['菜单', '今天']]);
 console.log('日子和工作记录全过');

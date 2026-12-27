@@ -28,7 +28,9 @@
             {id: 'l2', text: '整理了数据集说明', date: d(-9)}],
      tasks: [{id: 't5', title: '第三章初稿', status: 'doing', at: d(-5)}, {id: 't6', title: '图表重做', status: 'todo', at: d(-1)}]},
     {id: 'p3', name: 'Pace Cafe 转盘', kind: 'dev', status: 'idea', start: d(-12), progress: 10,
-     next: '想清楚要不要做成小程序', repo: 'Lai75/pace-cafe-wheel', tasks: []}
+     next: '想清楚要不要做成小程序', repo: 'Lai75/pace-cafe-wheel', tasks: []},
+    {id: 'p5', name: '学日文', kind: 'dev', domain: 'industry', picked: 2, status: 'dev', start: d(-30), next: '背完五十音', tasks: [{id: 't8', title: '找一本 N5 课本', status: 'todo'}]},
+    {id: 'p4', name: 'SharePoint 首页改版', kind: 'work', domain: 'work', side: 'bts', status: 'dev', start: d(-20), progress: 35, next: '把导航的分类定下来', tasks: []}
   ]);
 
   set('station-settings', {budget: 120});
@@ -72,7 +74,9 @@
     {id: 'n1', at: Date.now() - 864e5 * 5, upd: Date.now() - 864e5 * 5, title: 'GitHub Pages 部署步骤', tags: ['git', '部署'], project: 'p1',
      body: '把 index.html 放到仓库根目录，然后：\n\n```\ngit add -A\ngit commit -m "update"\ngit push\n```\n\nSettings → Pages → 选 main 分支根目录，等一分钟就好了。'},
     {id: 'n2', at: Date.now() - 864e5 * 30, upd: Date.now() - 864e5 * 12, title: 'light-dark() 用法', tags: ['css'], project: '',
-     body: '一行写两套颜色，不用写 media query：\n\n```\n--bg: light-dark(#fff, #111);\n```\n\n前提是 :root 上有 color-scheme: light dark。'}
+     body: '一行写两套颜色，不用写 media query：\n\n```\n--bg: light-dark(#fff, #111);\n```\n\n前提是 :root 上有 color-scheme: light dark。'},
+    {id: 'n3', at: Date.now() - 864e5, upd: Date.now() - 864e5, title: 'SharePoint 权限怎么设', tags: ['sharepoint'], project: '', domain: 'work', side: 'bts', body: '先建群组，再给网站权限。'},
+    {id: 'n4', at: Date.now() - 864e5 * 3, upd: Date.now() - 864e5 * 3, title: '论文格式要求', tags: ['论文'], project: 'p2', domain: 'study', body: '行距 1.5，引用用 APA。'}
   ]);
 
   set('station-ideas', [
@@ -96,6 +100,16 @@
     {text: '项目「黎记 App」进度更新到 80%', color: 'var(--acc)', at: Date.now() - 864e5},
     {text: '完成了小步骤「接入 Supabase 登录」', color: 'var(--good)', at: Date.now() - 864e5 * 3},
     {text: '项目「Pace Cafe 转盘」创建了', color: 'var(--blue)', at: Date.now() - 864e5 * 12}
+  ]);
+
+  set('station-worklog', [
+    {id: 'wl1', text: '首页导航改成三栏', side: 'bts', date: d(0), at: 1},
+    {id: 'wl2', text: '和店长对了新菜单', side: 'space', date: d(0), at: 2}
+  ]);
+  set('station-waits', [
+    {id: 'wt1', what: 'SharePoint 权限', who: 'IT', side: 'bts', since: d(-6), at: 1},
+    {id: 'wt2', what: '首页横幅的文案', who: '市场部', side: 'bts', since: d(-1), at: 2},
+    {id: 'wt3', what: '新菜单的价格', who: '店长', side: 'space', since: d(0), at: 3}
   ]);
 
   localStorage.removeItem('station-sync-meta');

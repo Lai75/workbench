@@ -105,6 +105,12 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     assert.equal(again.get("store.get('station-todo-queue', [])").length, 0); assert.ok(!again.ls.has('station-dirty'));
     const n = again.pushes; await again.sync(); assert.equal(again.pushes, n); await b.sync(); assert.ok(b.get("tasks.find(t => t.id === 'n1')"));
   }
+  { // 等回复的也同步、也进备份
+    const c = copy(mine), a = device(c), b = device(c); await a.open(); await b.open();
+    await a.do("waits().push({id: 'w1', what: '权限', side: 'bts'}); persist('station-waits')"); await b.do("waits().push({id: 'w2', what: '报价', side: 'space'}); persist('station-waits')"); await a.sync();
+    for(const d of [a, b]) assert.deepEqual(d.get('waits().map(x => x.id)').sort(), ['w1', 'w2']);
+    assert.ok(a.get(`parseBackup('{"projects":[],"waits":[{"id":"w"}]}')`)['station-waits']);
+  }
   { // 恢复备份：另一台也跟着变，撤销能回来，乱贴的不收
     const c = copy(mine), a = device(c), b = device(c); await a.open(); await b.open();
     const text = JSON.stringify({projects: a.get('projects()'), settings: a.get('settings()'), notes: [], exportedAt: '2026-12-25T00:00:00Z'});
