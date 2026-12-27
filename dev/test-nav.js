@@ -8,23 +8,25 @@ const ctx = vm.createContext({
   projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}, {id: 'e', name: '英文', d: 'industry'}],
   doms: [{id: 'work', name: '工作'}, {id: 'study', name: '学业'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
 });
-vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, lastSide = () => 'bts', devPage = () => 'proj-e', SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
+vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
 
 // 网址认不得时落到一个真的页面
-for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work:bts'], ['domain', 'domain-work:bts'], ['domain-work', 'domain-work:bts'], ['domain-work:space', 'domain-work:space'], ['domain-work:乱写', 'domain-work:bts'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes'], ['videos', 'domain-industry:video']])
+for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work'], ['domain', 'domain-work'], ['domain-work', 'domain-work'], ['domain-work:space', 'domain-work:space'], ['domain-work:乱写', 'domain-work'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes'], ['videos', 'domain-industry:video']])
   assert.equal(run('pageHash', h), want, h);
 
 // 没有来路：回上一层。每一页一直往上都能走到「今天」，不会绕圈
 assert.equal(run('parentOf', 'proj-a'), 'projects:interest');
 assert.equal(run('parentOf', 'proj-w'), 'domain-work:space');
-assert.equal(run('parentOf', 'domain-work:space'), 'overview');
+// 工作和想发展的有自己的主页，子页的上一层是主页
+assert.equal(run('parentOf', 'domain-work:space'), 'domain-work'); assert.equal(run('parentOf', 'domain-work'), 'overview'); assert.equal(run('pageName', 'domain-work'), '工作');
+assert.equal(run('parentOf', 'domain-industry:video'), 'domain-industry'); assert.equal(run('parentOf', 'domain-industry'), 'overview');
 assert.equal(run('pageName', 'domain-work:space'), 'Space');
 // 想发展的：短视频和每个方向各自一页
-assert.equal(run('pageHash', 'domain-industry'), 'proj-e');
+assert.equal(run('pageHash', 'domain-industry'), 'domain-industry');
 assert.equal(run('pageHash', 'domain-industry:video'), 'domain-industry:video');
-assert.equal(run('parentOf', 'proj-e'), 'overview');
+assert.equal(run('parentOf', 'proj-e'), 'domain-industry');
 assert.equal(run('pageName', 'domain-industry:video'), '短视频');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
 assert.equal(run('parentOf', 'proj-删了'), 'projects:interest');
@@ -35,7 +37,7 @@ for(let h of ['proj-a', 'proj-w', 'proj-c', 'todos', 'goals', 'prefs', 'domain-d
 }
 
 // 笔记、目标、项目的领域写在网址里：刷新、后退都还是那个领域，不会跑去兴趣
-for(const [h, name, up] of [['notes:study', '学业笔记', 'domain-study'], ['notes:work:bts', 'BTS 笔记', 'domain-work:bts'], ['projects:work:space', 'Space 项目', 'domain-work:space'], ['goals:life', '生活目标', 'domain-life'], ['goals:d-1', '健康目标', 'domain-d-1'], ['projects:interest', '自己的兴趣项目', 'domain-interest'], ['notes:industry', '想发展的笔记', 'domain-industry:video']]){
+for(const [h, name, up] of [['notes:study', '学业笔记', 'domain-study'], ['notes:work:bts', 'BTS 笔记', 'domain-work:bts'], ['projects:work:space', 'Space 项目', 'domain-work:space'], ['goals:life', '生活目标', 'domain-life'], ['goals:d-1', '健康目标', 'domain-d-1'], ['projects:interest', '自己的兴趣项目', 'domain-interest'], ['notes:industry', '想发展的笔记', 'domain-industry']]){
   assert.equal(run('pageHash', h), h); assert.equal(run('pageName', h), name); assert.equal(run('parentOf', h), up);
   assert.equal(run('pageAlive', h), true); assert.ok(run('navTargetOf', h).startsWith('domain-'), h);
 }

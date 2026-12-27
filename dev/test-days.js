@@ -31,6 +31,9 @@ ctx.ws.push({text: '改导航', side: 'bts', date: '2026-12-21', at: 1}, {text: 
 assert.equal(run('logReport', 'bts', 0), 'BTS 工作汇报（12月21日–12月27日）\n\n周一\n- 改导航\n- 修链接\n\n周二\n- 加审批');
 assert.equal(run('logReport', 'space', 0), 'Space 工作汇报（12月21日–12月27日）\n\n周三\n- 订位表');
 assert.equal(run('weekLogs', 'bts', -1).length, 1);
+// 两边一起的汇报：没记录的那边不写
+assert.equal(run('allReport', 0), run('logReport', 'bts', 0) + '\n\n\n' + run('logReport', 'space', 0));
+assert.equal(run('allReport', -1), run('logReport', 'bts', -1)); assert.equal(run('allReport', -5), '');
 assert.deepEqual([0, -1, -2].map(o => run('weekName', o)), ['这周', '上周', '12月7日–12月13日']);
 // 等回复：等得久的在前，两边分开；日期填了将来的不出现负数
 ctx.wt.push({id: 1, what: '权限', who: 'IT', side: 'bts', since: '2026-12-26'}, {id: 2, what: '报价', who: '供应商', side: 'bts', since: '2026-12-17'}, {id: 3, what: '菜单', side: 'space', since: '2026-12-27'}, {id: 4, what: '填错', side: 'bts', since: '2027-01-03'});

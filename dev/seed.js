@@ -29,6 +29,7 @@
      tasks: [{id: 't5', title: '第三章初稿', status: 'doing', at: d(-5)}, {id: 't6', title: '图表重做', status: 'todo', at: d(-1)}]},
     {id: 'p3', name: 'Pace Cafe 转盘', kind: 'dev', status: 'idea', start: d(-12), progress: 10,
      next: '想清楚要不要做成小程序', repo: 'Lai75/pace-cafe-wheel', tasks: []},
+    {id: 'p5', name: '学日文', kind: 'dev', domain: 'industry', picked: 2, status: 'dev', start: d(-30), next: '背完五十音', tasks: [{id: 't8', title: '找一本 N5 课本', status: 'todo'}]},
     {id: 'p4', name: 'SharePoint 首页改版', kind: 'work', domain: 'work', side: 'bts', status: 'dev', start: d(-20), progress: 35, next: '把导航的分类定下来', tasks: []}
   ]);
 
@@ -101,6 +102,10 @@
     {text: '项目「Pace Cafe 转盘」创建了', color: 'var(--blue)', at: Date.now() - 864e5 * 12}
   ]);
 
+  set('station-worklog', [
+    {id: 'wl1', text: '首页导航改成三栏', side: 'bts', date: d(0), at: 1},
+    {id: 'wl2', text: '和店长对了新菜单', side: 'space', date: d(0), at: 2}
+  ]);
   set('station-waits', [
     {id: 'wt1', what: 'SharePoint 权限', who: 'IT', side: 'bts', since: d(-6), at: 1},
     {id: 'wt2', what: '首页横幅的文案', who: '市场部', side: 'bts', since: d(-1), at: 2},
