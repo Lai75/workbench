@@ -187,32 +187,16 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .wday.now .wit{font-size:14px;padding:6px 11px}
 .wmore{font-size:13px;color:var(--faint)}
 
-/* 今天的四块：每块一个领域的颜色 */
-.blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.block:last-child:nth-child(odd){grid-column:1/-1}
-.block{background:var(--block);color:var(--ink);border-radius:18px;padding:22px 24px 18px;display:flex;flex-direction:column;gap:12px;--line:color-mix(in oklab,var(--ink) 14%,transparent)}
-.block-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.block-hd h2{margin:0;font-size:22px;line-height:1.25;font-weight:700}
-.block-hd h2 a{text-decoration:none;display:inline-flex;align-items:center;gap:6px;overflow-wrap:anywhere}
-.block-hd h2 a svg{width:17px;height:17px;flex:none;transition:transform .16s ease}
-.block-hd h2 a:hover svg{transform:translateX(3px)}
-.block-hd span{font-size:13px;color:var(--muted);white-space:nowrap;flex:none}
-.bcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
-.bcols h3 a{display:inline-flex;align-items:center;gap:4px;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none}.bcols h3 a:hover{text-decoration:underline;text-underline-offset:3px}.bcols h3 svg{width:12px;height:12px}
-.bcols h3{margin:0 0 6px;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
-.bbar{grid-column:1/-1;height:4px;border-radius:2px;background:color-mix(in oklab,var(--ink) 14%,transparent);margin:-6px 0 4px;overflow:hidden}.bbar i{display:block;height:100%;background:var(--acc)}
-.badd{padding:0;display:inline-flex;align-items:center;gap:6px;min-height:42px;font-size:14px;color:var(--ink);font-weight:600}.badd svg{width:14px;height:14px}.badd:hover{text-decoration:underline;text-underline-offset:3px}
-button.brow{width:100%;text-align:left;border-width:1px 0 0;border-style:solid;border-color:var(--line)}button.brow:hover .t{text-decoration:underline;text-underline-offset:3px}
-.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:42px;padding:6px 0;border-top:1px solid var(--line);font-size:15px;text-decoration:none}
-.brow.chkd{grid-template-columns:auto minmax(0,1fr) auto}
-.brow .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-a.brow:hover .t{text-decoration:underline;text-underline-offset:3px}
-.brow .side-t{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-.block .chk{border-color:color-mix(in oklab,var(--ink) 45%,transparent)}
-.block .none{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding:11px 0}
-.stg4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border-top:1px solid var(--line);padding:12px 0 6px}
-.stg4 a{text-decoration:none;font-size:13px;color:var(--muted)}
-.stg4 b{display:block;font-size:22px;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+/* 今天：左边所有待办，右边每个领域一行 */
+.ov2{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
+.lrow.td{grid-template-columns:auto auto minmax(0,1fr) auto}
+.lrow.td button.t{cursor:pointer}
+.td .tg{max-width:9em;overflow:hidden;text-overflow:ellipsis}
+.lrow.dl{grid-template-columns:auto auto minmax(0,1fr)}.lrow.dl b{font-weight:600;overflow-wrap:anywhere}
+.lrow.dl .side-t{display:block;text-align:right;overflow:hidden;text-overflow:ellipsis}.lrow.dl:hover b{text-decoration:underline;text-underline-offset:3px}
+.pbox h3.grp{margin:0;padding:14px 20px 6px;font-weight:500;letter-spacing:0}
+
+a.lrow.more{color:var(--muted);font-size:14px}
 
 /* 领域页：左右两栏，每格一类东西 */
 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
@@ -224,10 +208,6 @@ a.brow:hover .t{text-decoration:underline;text-underline-offset:3px}
 .pbox .hd .more:hover{background:var(--soft);text-decoration:none}
 .pbox .quick{border-top:1px solid var(--line)}
 .pbox h2 a{text-decoration:none;overflow-wrap:anywhere}.pbox h2 a:hover{text-decoration:underline;text-underline-offset:3px}
-.memo textarea{display:block;width:100%;min-height:120px;border:0;border-radius:0 0 var(--r) var(--r);background:none;padding:14px 18px;resize:vertical;field-sizing:content;line-height:1.7}
-.quick select{width:auto;flex:none;max-width:38%}
-.ltag{align-self:center;margin-right:6px;font-size:13px;color:var(--muted)}
-.lrow .nx{display:block;margin-top:2px;font-size:13px;color:var(--muted)}
 .pbox .pbar{height:4px;background:var(--soft)}.pbox .pbar i{display:block;height:100%;background:var(--acc)}
 .pbox .empty .btn{margin-top:10px}
 .lrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;min-height:46px;padding:8px 20px;border-top:1px solid var(--line);font-size:15px}
@@ -242,10 +222,30 @@ a.lrow{text-decoration:none}.lrow>a.t:hover,.lrow>button.t:hover{text-decoration
 .subtabs a{display:grid;place-items:center;flex:1 0 auto;padding:0 14px;white-space:nowrap;min-height:38px;border-radius:var(--r-xs);color:var(--muted);text-decoration:none;font-size:15px}.subtabs a.on{background:var(--card);color:var(--ink);font-weight:600}
 .swap{width:28px;height:28px;border-radius:var(--r-xs);display:grid;place-items:center;color:var(--faint);flex:none}.swap svg{width:15px;height:15px}.swap:hover{background:var(--soft);color:var(--ink)}
 @media(hover:hover){.lrow .swap{opacity:.35}.lrow:hover .swap,.lrow:focus-within .swap{opacity:1}}
-.lrow.skl{grid-template-columns:auto minmax(0,1fr)}
-.lrow.skl .side-t{display:block;text-align:right;overflow:hidden;text-overflow:ellipsis}
 .pbox .empty{padding:18px 20px 20px;border-top:1px solid var(--line);text-align:left;font-size:14px}
 .pbox.wide .kanban{padding-top:0}
+
+/* 项目进度、工作记录、倒数、课表、花费 */
+.lrow.pl .bar{grid-column:1/-1;margin:-4px 0 6px}
+.pbox .wkbar span{min-width:44px;text-align:center;font-size:14px;color:var(--muted)}
+.foot-b{padding:14px 20px 18px;border-top:1px solid var(--line)}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:4px 20px 20px}
+.cd{display:grid;gap:2px;text-align:left;background:var(--soft);border-radius:var(--r);padding:14px 16px;align-content:start}
+.cd b{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.cd span{overflow-wrap:anywhere}.cd small{font-size:13px;color:var(--muted)}
+.cd:hover,.cls:hover{background:var(--block)}.cd.past b{font-size:18px;color:var(--muted)}
+.tt{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px;padding:4px 20px 20px}
+.tt>div{display:grid;gap:6px;align-content:start}.tt h3{margin:0;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0;text-align:center}.tt .now h3{color:var(--ink);font-weight:700}
+.cls{display:grid;gap:1px;text-align:left;background:var(--soft);border-radius:var(--r-sm);padding:8px 10px}.cls b{font-size:14px;font-weight:600;overflow-wrap:anywhere}.cls span{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big{padding:2px 20px 16px;display:flex;align-items:baseline;gap:8px}.big b{font-size:32px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.big span{color:var(--muted)}
+.entries{display:flex;flex-wrap:wrap;gap:8px}.entries .btn{gap:8px;text-decoration:none}.entries .num{color:var(--muted);font-weight:500}
+#genDel{margin-right:auto}
+/* 作品墙 */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.wcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
+.wcard .im{display:block;aspect-ratio:8/5;text-decoration:none;overflow:hidden}.wcard .im img{width:100%;height:100%;object-fit:cover;display:block}
+.wcard .im span{display:grid;place-items:center;height:100%;padding:0 14px;background:var(--block);color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:center}
+.wcard .im:focus-visible{outline-offset:-3px}.wcard .im:hover{opacity:.88}
+.wf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:10px 10px 12px 14px}.wf .t{text-decoration:none;font-weight:600;overflow-wrap:anywhere}.wf .t:hover{text-decoration:underline;text-underline-offset:3px}.wf .pill{grid-column:1/-1;justify-self:start}
 
 /* 独立领域空间视图 */
 .dom-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -335,6 +335,7 @@ a.lrow{text-decoration:none}.lrow>a.t:hover,.lrow>button.t:hover{text-decoration
 
 /* 筛选 */
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 20px 14px}
+.seg:empty{display:none!important}
 .seg{display:inline-flex;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:4px}
 .seg-l{font-size:12px;color:var(--faint);padding:0 8px 0 6px;align-self:center;user-select:none}
 .seg button{min-height:34px;padding:0 12px;font-size:13px;color:var(--muted);border-radius:var(--r-xs)}
@@ -646,7 +647,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 @media(max-width:900px){
   .app{grid-template-columns:208px minmax(0,1fr)}
   main{--px:22px;--pt:22px;padding-bottom:64px}
-  .blocks,.cols{grid-template-columns:minmax(0,1fr)}
+  .ov2,.cols{grid-template-columns:minmax(0,1fr)}
   .week{grid-template-columns:repeat(3,minmax(0,1fr))}.wday{min-height:0;border-left:0}.wday.now{grid-column:1/-1;border-bottom:1px solid var(--line)}
   .ov-head{flex-direction:column;align-items:stretch}
   .ov-head .cap-bar{max-width:none;width:100%}
@@ -666,11 +667,10 @@ details.rv b{font-weight:500;color:var(--muted)}
   .morepanel a,.morepanel button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:var(--r);text-decoration:none;color:var(--rail-ink-on);font-size:13px}
   .morepanel svg{width:20px;height:20px}
   .morepanel a.on{background:var(--rail-on);color:var(--rail-ink-on)}
-  .sum3,.bcols{grid-template-columns:minmax(0,1fr)}
+  .sum3{grid-template-columns:minmax(0,1fr)}
   .seg.subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
   .side a.open{background:var(--rail-on)}
-  .bcols>div+div{margin-top:16px}
-  .week{grid-template-columns:minmax(0,1fr)}.wday,.wday:first-child{padding:12px 16px}.wday+.wday{border-top:1px solid var(--line)}.wday.now{border-bottom:0}.wday.free:not(.now){display:none}
+  .week{grid-template-columns:minmax(0,1fr);order:1}.wday,.wday:first-child{padding:12px 16px}.wday+.wday{border-top:1px solid var(--line)}.wday.now{border-bottom:0}.wday.free{display:none}
   .ov-head{flex-direction:column;align-items:stretch}
   .cap-bar{max-width:100%;min-width:0;width:100%;flex-wrap:wrap;padding:8px 10px}
   .cap-bar input{flex:1 1 100%;width:100%;min-width:0}
@@ -684,7 +684,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   .kpi{padding:14px 16px}
   .s4{grid-column:span 12}
 }
-@media(max-width:600px){.vn{width:78px}#vidList td:first-child{min-width:110px}#p-videos th:last-child{width:64px!important}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}td,th{padding:9px 8px}.stats{gap:10px}.stat{padding:14px}.search{max-width:none}}
+@media(max-width:600px){.tt{grid-template-columns:minmax(0,1fr);gap:0}.tt>div{grid-template-columns:44px minmax(0,1fr);gap:0;padding:8px 0 2px;border-top:1px solid var(--line)}.tt>div:not(:has(.cls)){display:none}.tt h3{text-align:left;grid-row:1/span 9;padding-top:8px}.cls{grid-column:2;margin-bottom:6px}.wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wcard .im span{font-size:20px}.td .tg{max-width:5.5em}.vn{width:78px}#vidList td:first-child{min-width:110px}#p-videos th:last-child{width:64px!important}.two{grid-template-columns:minmax(0,1fr)}.hide-s{display:none}td,th{padding:9px 8px}.stats{gap:10px}.stat{padding:14px}.search{max-width:none}}
 @media(max-width:560px){
 }
 @media(prefers-reduced-motion:reduce){
@@ -701,7 +701,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <a class="brand" href="#overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 10h18M9 4v6"/></svg>我的工作台</a>
       <button type="button" class="kbd-btn" id="cmdBtn" title="快速捕捉或跳转 (Ctrl/Cmd + K)">⌘K</button>
     </div>
-    <a href="#overview" data-p="overview"><span class="dom-dot" style="--c:var(--ink)"></span><span class="lbl">今天</span></a>
+    <a href="#overview" data-p="overview"><span class="dom-dot" style="--c:var(--ink)"></span><span class="lbl">今天</span><span class="cnt" id="c-today"></span></a>
     <a href="#review" data-p="review" class="mx"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h5"/></svg><span class="lbl">每周回顾</span><span class="cnt" id="c-review"></span></a>
     <div class="gt2">领域</div>
     <div id="sideDomains"></div>
@@ -724,7 +724,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <a class="back" id="backBtn" href="#overview"><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3L5 8l5 5"/></svg><span id="backTo"></span></a>
       <span class="topbar-t" id="topbarT" aria-hidden="true"></span>
     </div>
-    <!-- 今天：四个领域各一块 -->
+    <!-- 今天：所有待办，和每个领域一行 -->
     <section class="page" id="p-overview">
       <div class="ov-head">
         <div class="ov-title">
@@ -739,7 +739,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       </div>
       <a class="rv-bar" id="ovReview" href="#review" hidden></a>
       <section class="week" id="ovWeek" aria-label="接下来 7 天"></section>
-      <div class="blocks" id="ovDomains"></div>
+      <div class="ov2"><div id="ovTodos"></div><div id="ovDomains"></div></div>
     </section>
 
     <!-- 独立领域空间 -->
@@ -791,6 +791,7 @@ details.rv b{font-weight:500;color:var(--muted)}
       <div class="ph"><div><h1>笔记</h1></div><button class="btn primary" data-new="note"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新笔记</button></div>
       <section class="box panel">
         <div class="hd"><input class="search" id="noteSearch" type="search" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off" spellcheck="false"><div class="seg" id="noteTags"></div></div>
+        <div class="tools"><div class="seg" id="noteDom"></div></div>
         <div id="noteList"></div>
       </section>
     </section>
@@ -817,10 +818,10 @@ details.rv b{font-weight:500;color:var(--muted)}
 
     <!-- 短视频 -->
     <section class="page" id="p-videos">
-      <div class="ph"><div><h1>短视频</h1></div><button class="btn primary" data-new="video"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新视频</button></div>
+      <div id="vidHead" class="vstack"></div>
       <section class="box kpis" id="vidStats"></section>
       <section class="box panel">
-        <div class="hd"><div><h2>制作进度</h2><p class="cap">← → 移动卡片，点标题看脚本</p></div></div>
+        <div class="hd"><h2>制作进度</h2></div>
         <div class="kanban vk" id="vidBoard"></div>
       </section>
       <section class="box panel">
@@ -830,6 +831,7 @@ details.rv b{font-weight:500;color:var(--muted)}
           <tbody id="vidList"></tbody>
         </table></div>
       </section>
+      <div id="vidMore"></div>
     </section>
 
     <!-- 目标 -->
@@ -930,7 +932,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 <dialog class="sheet" id="formSheet" aria-labelledby="genTitle"><form id="genForm" class="box">
   <h3 id="genTitle"></h3>
   <div id="genFields" style="display:grid;gap:14px"></div>
-  <div class="btns"><button type="button" class="btn" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
+  <div class="btns"><button type="button" class="btn" id="genDel" hidden>删除</button><button type="button" class="btn" data-close>取消</button><button class="btn primary" type="submit">保存</button></div>
 </form></dialog>
 
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1034,20 +1036,22 @@ const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => s[1];
 // 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
 const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers', 'station-worklog', 'station-dates', 'station-classes'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {}),
   'station-covers': store.get('station-covers', {})}; // 截图：项目 id → 缩小过的图。单独放，改项目时不用跟着传
 const projects = () => data['station-projects'], settings = () => data['station-settings'];
 const goals = () => data['station-goals'], reviews = () => data['station-reviews'];
-['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works'].forEach(k => data[k] = store.get(k, []));
+['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works', 'station-worklog', 'station-dates', 'station-classes'].forEach(k => data[k] = store.get(k, []));
 const videos = () => data['station-videos'], works = () => data['station-works'], covers = () => data['station-covers'];
 data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
+// 工作记录、倒数和重要日子、课表
+const worklog = () => data['station-worklog'], dates = () => data['station-dates'], classes = () => data['station-classes'];
 const services = () => data['station-services'], notes = () => data['station-notes'], ideas = () => data['station-ideas'];
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let tasks = [], loggedIn = false;
-let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: 'interest', pick: {}};
+let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: 'interest', ndom: '', gdom: '', tf: '', logw: 0};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -1428,12 +1432,19 @@ function openTodos(domId){
   return out;
 }
 /* 归类-结束 */
-// 「工作」和「想发展的」有自己的主页，下面再分子页：BTS / Space，短视频 / 每个方向（方向就是它的项目页）
+// 「工作」没有自己的页，点进去是上次看的那一边
+const lastSide = () => store.get('wb-side', 'bts') === 'space' ? 'space' : 'bts';
+// 「想发展的」也没有自己的页：短视频一页，每个方向就是它的项目页。点进去是上次看的那一页
+function devPage(){
+  const at = store.get('wb-dev', ''), ts = tracks();
+  if(ts.some(p => p.id === at)) return 'proj-' + at;
+  return at || videos().length || !ts.length ? 'domain-industry:video' : 'proj-' + ts[0].id;
+}
 const devSubs = () => [['video', '短视频', '#domain-industry:video', videos().filter(v => v.stage !== 'posted').length],
   ...tracks().map(p => [p.id, p.name, '#proj-' + p.id, (p.tasks || []).filter(t => t.status !== 'done').length])];
 // 手机没有侧栏，子页在页面上方切换
 const subTabs = (name, items, extra = '') => `<nav class="seg subtabs" aria-label="${esc(name)}">${items.map(([href, t, on]) => `<a href="${esc(href)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${esc(t)}</a>`).join('')}${extra}</nav>`;
-const devTabs = at => subTabs(findDomain('industry').name, [['', '主页', '#domain-industry'], ...devSubs()].map(([k, n, href]) => [href, n, k === at]), `<button type="button" data-act="track-add" aria-label="加一个方向">${ICON.plus}</button>`);
+const devTabs = at => subTabs(findDomain('industry').name, devSubs().map(([k, n, href]) => [href, n, k === at]), `<button type="button" data-act="track-add" aria-label="加一个方向">${ICON.plus}</button>`);
 // 下拉框里的领域：工作拆成两项
 const domOpts = () => allDomains().flatMap(d => d.id === 'work' ? SIDES.map(([k, n]) => ['work:' + k, `${d.name}（${n}）`]) : [[d.id, d.name]]);
 const listOpts = () => Object.entries(LISTS).flatMap(([k, v]) => k === 'work' ? SIDES.map(([x, n]) => ['work:' + x, n]) : [[k, v[0]]]);
@@ -1444,31 +1455,11 @@ const DOM_SVG = {
   clap: '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10.5" rx="1.5"/><path d="M2 6.5h12M5.5 3L4 6.5M9.5 3L8 6.5M13 3l-1.5 3.5"/></svg>'
 };
 
+const liveProjects = key => projects().filter(p => (key.includes(':') ? domKey(p) : projDomain(p)) === key && !isDaily(p) && isActive(p)).length;
 function domainCount(domId){
-  if(domId === 'work' || domId === 'life' || domId === 'study') return openTodos(domId).length;
-  if(domId === 'interest') return projects().filter(p => projDomain(p) === 'interest' && isActive(p)).length;
+  if(domId === 'life') return 0;
   if(domId === 'industry') return devSubs().reduce((n, x) => n + x[3], 0);
-  return projects().filter(p => projDomain(p) === domId && isActive(p)).length + notes().filter(n => noteDomain(n) === domId).length + ideas().filter(i => ideaDomain(i) === domId && i.status !== 'done' && i.status !== 'drop').length;
-}
-
-// 这周每个领域推进了几次
-function weekDomainCounts(){
-  const [w0, w1] = weekRange(0), n = Object.fromEntries(allDomains().map(d => [d.id, 0]));
-  const bump = (dom, day) => { if(day && day >= w0 && day <= w1 && dom in n) n[dom]++; };
-  const dayOf = t => t ? localDate(new Date(t)) : '';
-  if(loggedIn) tasks.forEach(t => { if(t.completed) bump(todoDomain(t), dayOf(t.u)); });
-  projects().forEach(p => {
-    const dom = projDomain(p);
-    bump(dom, p.last);
-    (p.tasks || []).forEach(t => { if(t.status === 'done') bump(dom, t.doneAt || t.at); });
-    (p.logs || []).forEach(l => bump(dom, l.date));
-    (p.versions || []).forEach(v => bump(dom, v.date));
-  });
-  ideas().forEach(i => bump(ideaDomain(i), dayOf(i.at)));
-  notes().forEach(x => bump(noteDomain(x), dayOf(x.upd || x.at)));
-  videos().forEach(v => bump('industry', v.postedAt || v.at));
-  allSteps().forEach(({g, st}) => { if(st.done) bump(goalDomain(g), st.doneAt); });
-  return n;
+  return liveProjects(domId);
 }
 
 // 「想发展的」里的方向。就是归在这个领域的项目，任务、进度、同步都沿用项目的
@@ -1579,6 +1570,72 @@ function weekCounts(){
   return m;
 }
 
+/* 日子-开始（dev/test-days.js 会抠这一段出来跑） */
+// 每年重复的算下一次；2 月 29 日在平年算 28 日
+function nextDay(x){
+  if(!x.yearly || !x.date || x.date >= todayStr()) return x.date;
+  const [, m, d] = x.date.split('-').map(Number), y = new Date().getFullYear();
+  const on = yy => localDate(new Date(yy, m - 1, Math.min(d, new Date(yy, m, 0).getDate())));
+  return on(y) >= todayStr() ? on(y) : on(y + 1);
+}
+const dateDom = x => x.dom === 'study' ? 'study' : 'life';
+// 还没到的近的在前，过了的排最后
+const dateList = dom => dates().filter(x => dateDom(x) === dom && x.date).map(x => ({x, day: nextDay(x), n: daysFromToday(nextDay(x))}))
+  .sort((a, b) => (a.n < 0) - (b.n < 0) || (a.n < 0 ? b.n - a.n : a.n - b.n));
+const daysText = n => n < 0 ? `过了 ${-n} 天` : n === 0 ? '今天' : n >= 90 ? `${Math.round(n / 30)} 个月` : `${n} 天`;
+const DOW = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+const dowOf = day => DOW[new Date(day + 'T00:00:00').getDay()];
+const logSide = x => x.side === 'space' ? 'space' : 'bts';
+const weekLogs = (side, offset) => worklog().filter(x => logSide(x) === side && inRange(x.date, weekRange(offset))).sort((a, b) => a.date.localeCompare(b.date) || (a.at || 0) - (b.at || 0));
+function logReport(side, offset){
+  const [a, b] = weekRange(offset), by = {};
+  weekLogs(side, offset).forEach(x => (by[x.date] = by[x.date] || []).push('- ' + x.text));
+  return `${Object.fromEntries(SIDES)[side]} 工作汇报（${md(a)}–${md(b)}）\n\n` + Object.keys(by).sort().map(d => `${dowOf(d)}\n${by[d].join('\n')}`).join('\n\n');
+}
+const weekName = o => o === 0 ? '这周' : o === -1 ? '上周' : `${md(weekRange(o)[0])}–${md(weekRange(o)[1])}`;
+/* 日子-结束 */
+
+// 所有还没做完的待办，只在「今天」列出来
+function allTodos(){
+  const names = Object.fromEntries(SIDES);
+  const out = loggedIn && todoKnown ? tasks.filter(t => !t.completed).sort(byDue).map(t => { const dom = todoDomain(t), ws = dom === 'work' ? todoSide(t.id, t.title) : undefined;
+    return {kind: 'liji', id: t.id, title: t.title, due: t.dueDate || '', dom, ws, key: ws ? 'work:' + ws : dom, tag: ws ? names[ws] : findDomain(dom).name}; }) : [];
+  openTodos('work').filter(x => x.kind === 'ptask').forEach(x => out.push({...x, due: '', dom: 'work', key: 'work:' + x.ws, tag: names[x.ws]}));
+  tracks().filter(isActive).forEach(p => (p.tasks || []).filter(t => t.status !== 'done').forEach(t => out.push({kind: 'ptask', pid: p.id, id: t.id, title: t.title, due: '', dom: 'industry', key: 'industry', tag: p.name, href: '#proj-' + p.id})));
+  return out;
+}
+function todoBox(){
+  const all = allTodos(), n = k => all.filter(x => x.key === k).length;
+  const keys = [['work:bts', 'BTS'], ['work:space', 'Space'], ...['study', 'industry', 'life'].map(k => [k, findDomain(k).name])].filter(([k]) => k.startsWith('work') || n(k) || k === ui.tf);
+  const list = all.filter(x => !ui.tf || x.key === ui.tf);
+  const groups = [['今天', x => x.due && daysFromToday(x.due) <= 0], ['接下来', x => x.due && daysFromToday(x.due) > 0], ['没定日子', x => !x.due]];
+  const row = x => { const due = dueLabel(x.due), title = esc(x.title);
+    return `<div class="lrow td" data-dkind="${x.kind}" data-did="${esc(x.id)}" data-dpid="${esc(x.pid || '')}" ${x.kind === 'liji' ? `data-tdid="${esc(x.id)}"` : ''}>
+      <button type="button" class="chk" data-act="dom-chk" aria-label="标为完成：${title}"></button><span class="dom-dot" style="--c:${dotColor(findDomain(x.dom))}"></span>
+      ${x.kind === 'liji' ? `<button type="button" class="t" data-act="td-edit">${title}</button>` : x.href ? `<a class="t" href="${esc(x.href)}">${title}</a>` : `<span class="t">${title}</span>`}
+      <span class="side-t">${due ? `<span style="color:${due[1]}">${due[0]}</span>` : ''}<span class="tg">${esc(x.tag)}</span>${x.ws ? sideBtn(x.kind === 'liji' ? 'todo' : 'ptask', x.id, x.ws, x.pid) : ''}</span></div>`; };
+  const body = groups.map(([t, f]) => { const g = list.filter(f), cut = t === '今天' ? g.length : 12;
+    return g.length ? `<h3 class="grp">${t}</h3>${g.slice(0, cut).map(row).join('')}${g.length > cut ? `<a class="lrow more" href="#todos" data-tlist="all">还有 ${g.length - cut} 件</a>` : ''}` : ''; }).join('');
+  const note = !loggedIn ? '<div class="empty"><a href="#prefs">登录黎记</a>后，学业和生活的待办也在这里</div>' : !todoKnown ? '<div class="empty">还没读到待办，联网后显示</div>' : !list.length ? '<div class="empty">没有待办</div>' : '';
+  return pbox({title: '待办', n: all.length, all: loggedIn ? 'href="#todos" data-tlist="all"' : '',
+    form: `<div class="tools"><div class="seg" id="tfSeg" role="group" aria-label="只看哪个领域">${[['', '全部'], ...keys].map(([k, t]) => `<button type="button" data-tf="${k}" class="${ui.tf === k ? 'on' : ''}" aria-pressed="${ui.tf === k}">${esc(t)}${k && n(k) ? ' ' + n(k) : ''}</button>`).join('')}</div></div>`, rows: body + note});
+}
+// 每个领域一行：现在最值得知道的一件事
+function domainLines(){
+  const near = dom => dateList(dom).find(x => x.n >= 0);
+  const line = (href, d, name, text) => `<a class="lrow dl" href="${esc(href)}"><span class="dom-dot" style="--c:${dotColor(d)}"></span><b>${esc(name)}</b><span class="side-t">${esc(text)}</span></a>`;
+  return pbox({title: '领域', rows: allDomains().map(d => {
+    if(d.id === 'work') return SIDES.map(([k, n]) => { const c = weekLogs(k, 0).length; return line('#domain-work:' + k, d, n, c ? `这周记了 ${c} 条` : '这周还没记'); }).join('');
+    const live = liveProjects(d.id), href = '#domain-' + d.id;
+    if(d.id === 'study'){ const x = near('study'); return line(href, d, d.name, x ? `${x.x.title} ${daysText(x.n)}` : `${live} 个项目在推进`); }
+    if(d.id === 'industry'){ const v = videos().filter(v => v.stage !== 'posted'), next = v.filter(v => v.due).sort((a, b) => a.due.localeCompare(b.due))[0];
+      return line('#domain-industry', d, d.name, next ? `${next.title} ${dueLabel(next.due)[0]}` : `${v.length} 条视频在做`); }
+    if(d.id === 'life'){ const x = near('life'); return line(href, d, d.name, x ? `${x.x.title} ${daysText(x.n)}` : `每月 ${money(svcTotals().m)}`); }
+    if(d.id === 'interest'){ const p = byRecent(projects().filter(p => projDomain(p) === 'interest'))[0]; return line(href, d, d.name, p ? `最近在做 ${p.name}` : '还没有项目'); }
+    return line(href, d, d.name, `${live} 个项目在推进`);
+  }).join('')});
+}
+
 function renderOverview(){
   const now = new Date(), dow = now.getDay(), dows = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   $('ovDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${dows[dow]}`;
@@ -1587,10 +1644,9 @@ function renderOverview(){
   $('ovCapDom').innerHTML = doms.map(d => d.id === 'work' ? SIDES.map(([k, n]) => opt('work:' + k, n + ' 待办')).join('') : d.id === 'industry' ? opt(d.id, '短视频选题') + tracks().filter(isActive).map(p => opt('proj:' + p.id, p.name)).join('') : opt(d.id, {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] && d.name === CORE_DOMAINS.find(c => c.id === d.id).name ? {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] : d.name)).join('');
 
 
-  const n = numbers(), wk = wkOf(0);
+  const wk = wkOf(0);
   const stuck = allSteps().filter(x => x.st.week === wk && isStuck(x.st)).length;
   const pills = [];
-  if(loggedIn && todoKnown && n.due) pills.push([`${n.due} 件待办今天到期`, '#todos', ' data-tlist="all"']);
   if(stuck) pills.push([`${stuck} 个小步骤卡住了`, '#goals', '']);
   $('ovMoodWrap').innerHTML = pills.map(([t, h, a]) => `<a class="ov-pill" href="${h}"${a}>${t}</a>`).join('');
 
@@ -1603,69 +1659,31 @@ function renderOverview(){
     rb.dataset.rw = due;
     rb.innerHTML = `<span><b>${w}过得怎样？</b><span>${did.length ? `做完了 ${did.join('、')}` : ''}</span></span><span class="go">写${due ? '上' : '本'}周回顾${ICON.right}</span>`;
   }
-  const wkN = weekDomainCounts();
-  $('ovWeek').innerHTML = weekHtml();
-  $('ovDomains').innerHTML = doms.map(d => `<section class="block tone" style="--h:${domainHue(d)};--k:1">
-    <div class="block-hd"><h2><a href="#domain-${esc(d.id)}">${esc(d.name)}${ICON.right}</a></h2><span>${wkN[d.id] ? `这周推进 ${wkN[d.id]} 次` : '这周还没动'}</span></div>
-    <div class="bcols">${blockCols(d).map(([t, rows]) => `<div><h3>${t}</h3>${rows}</div>`).join('')}</div></section>`).join('');
+  $('ovWeek').innerHTML = weekHtml(); $('ovWeek').hidden = !$('ovWeek').innerHTML;
+  $('ovTodos').innerHTML = todoBox();
+  $('ovDomains').innerHTML = domainLines();
 }
 
-// 接下来 7 天：待办、视频计划日、续费、目标的最后一个月，按天排
+// 接下来 7 天：课、考试、重要日子、视频计划日、续费。待办在下面，不重复放
 function weekHtml(){
-  const by = {}, add = (day, dom, t, href) => { const n = day ? daysFromToday(day) : null; if(n === null || n > 6) return; (by[Math.max(0, n)] = by[Math.max(0, n)] || []).push({dom, t, href, late: n < 0}); };
-  if(loggedIn && todoKnown) tasks.filter(t => !t.completed).sort(byDue).forEach(t => add(t.dueDate, todoDomain(t), t.title, '#domain-' + (todoDomain(t) === 'work' ? 'work:' + todoSide(t.id, t.title) : todoDomain(t))));
-  videos().filter(v => v.stage !== 'posted').forEach(v => add(v.due, 'industry', v.title, '#domain-industry:video'));
-  svcTotals().soon.forEach(x => add(x.renew, 'life', x.name + ' 续费', '#services'));
-  const dows = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const by = {}, add = (n, x) => { if(n !== null && n <= 6) (by[Math.max(0, n)] = by[Math.max(0, n)] || []).push({...x, late: n < 0}); };
+  dates().filter(x => x.date).forEach(x => { const n = daysFromToday(nextDay(x)); if(n >= 0) add(n, {dom: dateDom(x), t: x.title, href: '#domain-' + dateDom(x)}); });
+  videos().filter(v => v.stage !== 'posted').forEach(v => add(daysFromToday(v.due), {dom: 'industry', t: v.title, href: '#domain-industry:video'}));
+  svcTotals().soon.forEach(x => add(daysFromToday(x.renew), {dom: 'life', t: x.name + ' 续费', href: '#services'}));
+  const day = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
+  for(let i = 0; i < 7; i++) classesOn(day(i).getDay() || 7).forEach(c => add(i, {dom: 'study', t: `${c.start} ${c.title}`, href: '#domain-study', cls: 1}));
+  if(!Object.keys(by).length) return '';
   return Array.from({length: 7}, (_, i) => {
-    const d = new Date(); d.setDate(d.getDate() + i);
-    const list = (by[i] || []).sort((a, b) => b.late - a.late), max = i ? 3 : 6;
-    return `<div class="wday ${i ? '' : 'now'} ${list.length ? '' : 'free'}"><h3>${i ? dows[d.getDay()] : '今天'}<span>${d.getDate()}日</span></h3>
+    const d = day(i), list = (by[i] || []).sort((a, b) => b.late - a.late || (a.cls || 0) - (b.cls || 0)), max = i ? 3 : 6;
+    return `<div class="wday ${i ? '' : 'now'} ${list.length ? '' : 'free'}"><h3>${i ? DOW[d.getDay()] : '今天'}<span>${d.getDate()}日</span></h3>
       ${list.slice(0, max).map(x => `<a class="wit tone" style="--h:${domainHue(findDomain(x.dom))};--k:1" href="${x.href}" title="${esc(x.t)}">${x.late ? '<b>逾期</b>' : ''}${esc(x.t)}</a>`).join('')}
-      ${list.length > max ? `<span class="wmore">还有 ${list.length - max} 件</span>` : ''}${list.length ? '' : '<span class="wmore">没有安排</span>'}</div>`;
+      ${list.length > max ? `<span class="wmore">还有 ${list.length - max} 件</span>` : ''}${list.length || !i ? '' : '<span class="wmore">没有安排</span>'}</div>`;
   }).join('');
 }
-const todoRowHtml = (x, cls = 'lrow') => `<div class="${cls} chkd" data-dkind="${x.kind}" data-did="${esc(x.id)}" data-dpid="${esc(x.pid || '')}">
-  <button type="button" class="chk" data-act="dom-chk" aria-label="标为完成"></button><span class="t">${esc(x.title)}</span><span class="side-t">${esc(x.side)}${x.ws && cls === 'lrow' ? sideBtn(x.kind === 'liji' ? 'todo' : 'ptask', x.id, x.ws, x.pid) : ''}</span></div>`;
-// 一行：名字、右边的小字，给了 pct 就在下面画进度
-const bRow = (href, t, side, pct) => `<a class="brow" href="${href}"><span class="t">${esc(t)}</span><span class="side-t">${esc(side)}</span>${pct == null ? '' : `<span class="bbar"><i style="width:${pct}%"></i></span>`}</a>`;
-const pRow = p => bRow('#proj-' + esc(p.id), p.name, projProg(p) + '%', projProg(p));
-const bNone = t => `<div class="none">${t}</div>`;
-const bTodos = (id, list = openTodos(id)) => { return list.slice(0, 5).map(x => todoRowHtml(x, 'brow')).join('') + (list.length > 5 ? bRow('#domain-' + id, `还有 ${list.length - 5} 件`, '') : ''); };
-// 每块两栏：[小标题, 内容]
-function blockCols(d){
-  const ps = byRecent(projects().filter(p => projDomain(p) === d.id && !isDaily(p) && isActive(p))), id = esc(d.id);
-  const is = ideas().filter(i => ideaDomain(i) === d.id && (i.status === 'new' || i.status === 'think'));
-  const ns = notes().filter(n => noteDomain(n) === d.id).sort((a, b) => (b.upd || b.at || 0) - (a.upd || a.at || 0));
-  if(d.id === 'work') return SIDES.map(([k, n]) => { const todo = openTodos('work').filter(x => x.ws === k), mine = ps.filter(p => projSide(p) === k);
-    return [`<a href="#domain-work:${k}">${n}${ICON.right}</a>`, bTodos('work:' + k, todo) + mine.slice(0, 3).map(pRow).join('') || bNone('还没有')]; });
-  if(d.id === 'study'){
-    const gs = goals().filter(g => goalDomain(g) === 'study');
-    return [['待办', loggedIn ? bTodos('study') || bNone('没有学业待办') : bRow('#prefs', '登录黎记后显示', '去登录')],
-      ['项目和目标', ps.slice(0, 3).map(pRow).join('') + gs.slice(0, 2).map(g => { const k = goalStats(g).pct; return bRow('#goals', g.title, k + '%', k); }).join('') || bNone('还没有')]];
-  }
-  if(d.id === 'life'){
-    const t = svcTotals(), gs = goals().filter(g => goalDomain(g) === 'life');
-    return [['待办', loggedIn ? bTodos('life') || bNone('没有生活待办') : bRow('#prefs', '登录黎记后显示', '去登录')],
-      ['目标和费用', gs.slice(0, 2).map(g => { const k = goalStats(g).pct; return bRow('#goals', g.title, k + '%', k); }).join('')
-        + t.soon.slice(0, 2).map(x => bRow('#services', x.name + ' 续费', dueLabel(x.renew)?.[0] || '')).join('') + bRow('#services', '每月固定花费', money(t.m))]];
-  }
-  if(d.id === 'industry'){
-    const list = videos(), next = list.filter(v => v.stage !== 'posted').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')).slice(0, 2);
-    const last = list.filter(v => v.stage === 'posted').sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || ''))[0], names = Object.fromEntries(VSTAGE), ts = tracks().filter(isActive);
-    return [[`<a href="#domain-industry:video">短视频${ICON.right}</a>`, `<div class="stg4">${VSTAGE.map(([k, l]) => `<a href="#domain-industry:video"><b>${list.filter(v => v.stage === k).length}</b>${l}</a>`).join('')}</div>`
-        + next.map(v => bRow('#domain-industry:video', v.title, names[v.stage])).join('') + (last?.views != null ? bRow('#videos', last.title, (+last.views).toLocaleString('en-MY') + ' 播放') : '')],
-      ['其他方向', ts.slice(0, 4).map(pRow).join('') + (ts.length ? '' : '') + `<button type="button" class="badd" data-act="track-add">${ICON.plus}加一个方向</button>`]];
-  }
-  return [['在推进的项目', ps.slice(0, 5).map(pRow).join('') || bNone('没有在推进的项目')],
-    ['灵感和笔记', is.slice(0, 3).map(i => bRow(d.id === 'interest' ? '#ideas' : '#domain-' + id, i.text, '灵感')).join('')
-      + ns.slice(0, 2).map(n => `<button type="button" class="brow" data-act="jump-note" data-nid="${esc(n.id)}"><span class="t">${esc(n.title)}</span><span class="side-t">笔记</span></button>`).join('') || bNone('还没有')]];
-}
-
 // 重画时留住写到一半的字和光标。key 变了（换了一页）就不留
 function keepTyping(box, draw, key = ''){
   const fields = () => [...box.querySelectorAll('input:not([type]),input[type=text],textarea')].filter(x => x.placeholder || x.dataset.tinp != null);
-  const id = x => x.dataset.tinp != null ? 't|' + x.closest('[data-tid]')?.dataset.tid : x.placeholder + '|' + (x.dataset.add || x.closest('form')?.dataset.domQuick || '');
+  const id = x => x.dataset.tinp != null ? 't|' + x.closest('[data-tid]')?.dataset.tid : x.placeholder + '|' + (x.dataset.add || x.closest('form')?.dataset.domQuick || x.closest('form')?.dataset.log || '');
   const same = box.dataset.keep === key, at = document.activeElement;
   const old = same ? fields().filter(x => x === at || (x.placeholder && x.value !== x.defaultValue)).map(x => [id(x), x, x === at && x.selectionStart]) : [];
   draw(); box.dataset.keep = key;
@@ -1674,20 +1692,6 @@ function keepTyping(box, draw, key = ''){
     if(x.value !== x.defaultValue){ y.value = x.value; y.style.height = x.style.height; }
     if(sel !== false){ y.focus({preventScroll: true}); y.setSelectionRange(sel, sel); } });
 }
-document.addEventListener('change', e => { const k = e.target.dataset?.pick; if(k) ui.pick[k] = e.target.value; });
-// 便签：停手 0.8 秒存一次。拼音还没选字时不存，免得重画打断输入
-let memoT = 0, memoNew = null; // memoNew：还没存的那份，同步换掉设置也不会丢
-function memoSave(){
-  clearTimeout(memoT); if(!memoNew) return;
-  settings()['memo-' + memoNew.k] = memoNew.v; memoNew = null; persist('station-settings');
-}
-['input', 'compositionend'].forEach(ev => document.addEventListener(ev, e => {
-  const k = e.target.dataset?.memo; if(!k || e.isComposing) return;
-  if(memoNew && memoNew.k !== k) memoSave();
-  memoNew = {k, v: e.target.value}; clearTimeout(memoT); memoT = setTimeout(memoSave, 800);
-}));
-document.addEventListener('compositionstart', e => { if(e.target.dataset?.memo) clearTimeout(memoT); });
-window.addEventListener('pagehide', memoSave);
 function renderDomainSpace(){ if($('domainView')) keepTyping($('domainView'), drawDomainSpace, ui.dom || 'work'); }
 // 一格：标题、数量、看全部、新增，下面是最近几条
 function pbox({title, n, all, allText = '看全部', add, addText = '新增', form, rows, empty, cls = ''}){
@@ -1697,112 +1701,122 @@ function pbox({title, n, all, allText = '看全部', add, addText = '新增', fo
 const quickForm = (dom, ph) => `<form class="quick" data-dom-quick="${esc(dom)}"><input placeholder="${ph}" aria-label="${ph}" autocomplete="off"><button class="btn primary" type="submit">记下</button></form>`;
 const sideBtn = (k, id, now, pid = '') => { const [to, n] = SIDES.find(x => x[0] !== now); return `<button type="button" class="swap" data-act="side" data-k="${k}" data-id="${esc(id)}" data-pid="${esc(pid)}" data-to="${to}" title="移到 ${n}" aria-label="移到 ${n}">${ICON.swap}</button>`; };
 const domBtn = (id, to) => { const n = esc('移到「' + findDomain(to).name + '」'); return `<button type="button" class="swap" data-act="pdom" data-id="${esc(id)}" data-to="${to}" title="${n}" aria-label="${n}">${ICON.swap}</button>`; };
-// swap：true 换 BTS/Space，写领域就是移到那个领域
-const projLine = (p, swap, tag) => { const st = ST[p.status] || ST.dev;
-  return `<div class="lrow"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a><span class="side-t">${tag ? `<span>${tag}</span>` : ''}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span><span class="pc">${projProg(p)}%</span>${swap === true ? sideBtn('proj', p.id, projSide(p)) : swap ? domBtn(p.id, swap) : ''}</span></div>`; };
-const linkLine = (l, tag) => `<div class="lrow"><a class="t" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.title)}</a><span class="acts">${tag ? `<span class="ltag">${Object.fromEntries(SIDES)[linkSide(l)]}</span>` : ''}${sideBtn('link', l.id, linkSide(l))}<button type="button" data-act="wlink-del" data-lid="${esc(l.id)}" aria-label="删除链接">${ICON.del}</button></span></div>`;
-const noteLine = n => `<div class="lrow"><button type="button" class="t" data-act="jump-note" data-nid="${esc(n.id)}">${esc(n.title)}</button><span class="side-t">${ago(n.upd || n.at)}</span></div>`;
 const ideaLine = i => `<div class="lrow" data-iid="${esc(i.id)}"><span class="t">${esc(i.text)}</span><span class="side-t"><button type="button" class="more" data-act="dom-iproj" data-iid="${esc(i.id)}">转成项目</button></span></div>`;
-const goalLine = g => { const k = goalStats(g).pct; return `<a class="lrow" href="#goals"><span class="t">${esc(g.title)}<span class="bar" style="display:block;margin:8px 0 4px"><i style="width:${k}%"></i></span></span><span class="side-t"><span class="pc">${k}%</span></span></a>`; };
 // 在推进的排前面，做完的排后面
 const projLines = list => [...list.filter(isActive), ...list.filter(p => !isActive(p))];
-const notesBox = (dom, always) => { const own = dom === 'industry' ? tracks().map(p => p.id) : []; const list = notes().filter(n => !own.includes(n.project) && (noteDomain(n) === 'work' ? 'work:' + noteSide(n) : noteDomain(n)) === dom).sort((a, b) => (b.upd || b.at || 0) - (a.upd || a.at || 0));
-  return list.length || always ? pbox({title: '笔记', n: list.length, all: 'href="#notes"', add: `data-act="dom-note" data-dom="${esc(dom)}"`, rows: list.slice(0, 5).map(noteLine).join(''), empty: '还没有笔记'}) : ''; };
+// 笔记、目标这些每个领域都有的，只留一个入口，带着筛选过去
+const noteKey = n => noteDomain(n) === 'work' ? 'work:' + noteSide(n) : noteDomain(n);
+const notesLink = key => ['#notes', '笔记', notes().filter(n => noteKey(n) === key).length, `data-ndom="${esc(key)}"`];
+const goalsLink = dom => ['#goals', '目标', goals().filter(g => goalDomain(g) === dom).length, `data-gdom="${esc(dom)}"`];
+const entries = list => `<nav class="entries" aria-label="这个领域的其他内容">${list.map(([href, t, n, a = '']) => `<a class="btn" href="${href}" ${a}>${t}${n ? `<span class="num">${n}</span>` : ''}</a>`).join('')}</nav>`;
+// 项目：名字、状态、进度条。swap：true 换 BTS/Space，写领域就是移到那个领域
+const barLine = (p, swap) => { const st = ST[p.status] || ST.dev, pc = projProg(p);
+  return `<div class="lrow pl"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a><span class="side-t">${p.status === 'dev' ? '' : `<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span>`}<span class="pc">${pc}%</span>${swap === true ? sideBtn('proj', p.id, projSide(p)) : swap ? domBtn(p.id, swap) : ''}</span>${isActive(p) ? `<span class="bar"><i style="width:${pc}%"></i></span>` : ''}</div>`; };
+const projBox = (key, list, swap) => pbox({title: '项目', n: list.length, all: `href="#projects" data-pdom="${esc(key)}"`, add: `data-act="dom-proj" data-dom="${esc(key)}"`, rows: list.slice(0, 10).map(p => barLine(p, swap)).join(''), empty: '还没有项目'});
+const linkLine = l => `<div class="lrow"><a class="t" href="${esc(safeUrl(l.url))}" target="_blank" rel="noopener">${esc(l.title)}</a><span class="acts">${sideBtn('link', l.id, linkSide(l))}<button type="button" data-act="wlink-del" data-lid="${esc(l.id)}" aria-label="删除链接">${ICON.del}</button></span></div>`;
+function logBox(side){
+  const o = ui.logw, list = weekLogs(side, o), by = {}, name = Object.fromEntries(SIDES)[side];
+  list.forEach(x => (by[x.date] = by[x.date] || []).push(x));
+  return `<section class="box panel pbox"><div class="hd"><h2>工作记录</h2><div class="wkbar"><button type="button" data-act="log-prev" aria-label="上一周">${ICON.left}</button><span>${weekName(o)}</span><button type="button" data-act="log-next" aria-label="下一周" ${o < 0 ? '' : 'disabled'}>${ICON.right}</button></div></div>
+    <form class="quick" data-log="${side}"><input placeholder="今天做了什么" aria-label="今天在 ${name} 做了什么" autocomplete="off"><button class="btn primary" type="submit">记下</button></form>
+    ${Object.keys(by).sort().reverse().map(d => by[d].map((x, i) => `<div class="lrow"><button type="button" class="t" data-act="log-edit" data-id="${esc(x.id)}">${esc(x.text)}</button><span class="side-t">${i ? '' : d === todayStr() ? '今天' : dowOf(d)}</span></div>`).join('')).join('')}
+    ${list.length ? `<div class="foot-b"><button type="button" class="btn" data-act="log-copy" data-side="${side}">复制${o === 0 || o === -1 ? weekName(o) : '这一周'}的汇报</button></div>` : o ? '<div class="empty">这一周没有记录</div>' : ''}</section>`;
+}
+function openLog(x){
+  openForm('修改记录', [
+    {k: 'text', label: '做了什么', value: x.text, req: true},
+    {k: 'date', label: '日期', type: 'date', value: x.date, req: true},
+    {k: 'side', label: '哪一边', type: 'select', value: logSide(x), opts: SIDES}
+  ], v => { Object.assign(x, v); persist('station-worklog'); }, () => dropRow('station-worklog', x, '已删除记录'));
+}
+// 从清单里拿掉一条，可以撤销
+function dropRow(key, x, msg){
+  const i = data[key].findIndex(y => y.id === x.id); if(i < 0) return;
+  const [old] = data[key].splice(i, 1); persist(key);
+  toast(msg, () => { data[key].splice(i, 0, old); persist(key); });
+}
+function openDate(x, dom){
+  const life = dom === 'life';
+  openForm(x ? '修改日子' : life ? '新的日子' : '新的倒数', [
+    {k: 'title', label: '名称', value: x?.title, req: true},
+    {k: 'date', label: '日期', type: 'date', value: x?.date, req: true},
+    ...(life ? [{k: 'yearly', label: '重复', type: 'select', value: x?.yearly ? '1' : '', opts: [['', '不重复'], ['1', '每年']]}] : [])
+  ], v => {
+    if(life) v.yearly = !!v.yearly;
+    if(x) Object.assign(x, v); else dates().push({id: uid(), dom, ...v});
+    persist('station-dates');
+  }, x && (() => dropRow('station-dates', x, `已删除「${x.title}」`)));
+}
+const WD = ['一', '二', '三', '四', '五', '六', '日'];
+const classesOn = day => classes().filter(c => +c.day === day).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+function openClass(c, day){
+  openForm(c ? '修改课' : '加一节课', [
+    {k: 'title', label: '课名', value: c?.title, req: true},
+    {k: 'day', label: '星期', type: 'select', value: c?.day || day || 1, opts: WD.map((n, i) => [i + 1, '周' + n])},
+    {k: 'start', label: '开始', type: 'time', value: c?.start, req: true},
+    {k: 'end', label: '结束', type: 'time', value: c?.end},
+    {k: 'room', label: '地点', value: c?.room}
+  ], v => {
+    v.day = +v.day;
+    if(c) Object.assign(c, v); else classes().push({id: uid(), ...v});
+    persist('station-classes');
+  }, c && (() => dropRow('station-classes', c, `已删除「${c.title}」`)));
+}
+function classBox(){
+  const n = classes().some(c => +c.day > 5) ? 7 : 5, today = new Date().getDay() || 7;
+  return pbox({title: '课表', add: 'data-act="cls-add"', addText: '加一节课', empty: '还没有课', rows: classes().length ? `<div class="tt" style="--n:${n}">${WD.slice(0, n).map((w, i) => `<div class="${i + 1 === today ? 'now' : ''}"><h3>周${w}</h3>${classesOn(i + 1).map(c => `<button type="button" class="cls" data-act="cls-edit" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span>${esc(c.start || '')}${c.end ? '–' + esc(c.end) : ''}</span>${c.room ? `<span>${esc(c.room)}</span>` : ''}</button>`).join('')}</div>`).join('')}</div>` : ''});
+}
+const countBox = () => { const list = dateList('study');
+  return pbox({title: '倒数', add: 'data-act="day-add" data-dom="study"', empty: '还没有考试或要交的东西', rows: list.length ? `<div class="cds">${list.map(({x, day, n}) => `<button type="button" class="cd ${n < 0 ? 'past' : ''}" data-act="day-edit" data-id="${esc(x.id)}"><b>${daysText(n)}</b><span>${esc(x.title)}</span><small>${md(day)} ${dowOf(day)}</small></button>`).join('')}</div>` : ''}); };
+const dayBox = () => { const list = dateList('life');
+  return pbox({title: '重要日子', n: list.length, add: 'data-act="day-add" data-dom="life"', empty: '还没有日子', rows: list.map(({x, day, n}) => `<div class="lrow"><button type="button" class="t" data-act="day-edit" data-id="${esc(x.id)}">${esc(x.title)}</button><span class="side-t">${md(day)}<b>${daysText(n)}</b></span></div>`).join('')}); };
+function costBox(){
+  const t = svcTotals(), list = services().filter(x => x.cycle !== 'free' && +x.cost).sort((a, b) => (a.renew || '9999').localeCompare(b.renew || '9999'));
+  return pbox({title: '固定花费', all: 'href="#services"', add: 'data-new="svc"', empty: '还没有每月要付的', rows: list.length ? `<div class="big"><b>${money(t.m)}</b><span>每月</span></div>` + list.slice(0, 8).map(x => `<div class="lrow"><button type="button" class="t" data-act="svc-open" data-id="${esc(x.id)}">${esc(x.name)}</button><span class="side-t">${svcCost(x)}${x.renew ? daysChip(x.renew) : ''}</span></div>`).join('') : ''});
+}
+// 作品墙。有截图用截图，没有就用名字开头几个字，颜色按名字固定
+const shortName = t => { const w = String(t || '').split(/[\s\-_·:：（(\/]+/).filter(Boolean)[0] || '?'; return [...w].slice(0, /[\u3400-\u9fff]/.test(w) ? ([...w].length <= 6 ? 6 : 4) : 10).join(''); };
+const nameHue = t => PALETTE[[...String(t)].reduce((n, c) => (n * 31 + c.codePointAt(0)) % 9973, 7) % PALETTE.length][0];
+function wallCard(p){
+  const img = covers()[p.id], url = openUrl(p), st = ST[p.status] || ST.dev;
+  const pic = coverOk(img) ? `<img src="${img}" alt="">` : `<span class="tone" style="--h:${nameHue(p.name)};--k:1">${esc(shortName(p.name))}</span>`;
+  return `<article class="wcard"><a class="im" href="${esc(url || '#proj-' + p.id)}" ${url ? 'target="_blank" rel="noopener"' : ''} aria-label="打开 ${esc(p.name)}">${pic}</a>
+    <div class="wf"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a>${domBtn(p.id, 'study')}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span></div></article>`;
+}
 const domHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${btns}</div></div>`;
-const workTabs = at => subTabs(findDomain('work').name, [['', '主页'], ...SIDES].map(([x, t]) => ['#domain-work' + (x && ':' + x), t, x === at]));
-// 便签：随便写，自动存，跟着设置同步
-const memoBox = id => pbox({cls: 'memo', title: '便签', form: `<textarea data-memo="${id}" placeholder="写点什么" aria-label="便签">${esc(memoNew?.k === id ? memoNew.v : settings()['memo-' + id] || '')}</textarea>`});
-// 记一条，先选放进哪个子页
-const pickForm = (id, ph, opts) => `<form class="quick" data-dom-quick="${id}"><input placeholder="${ph}" aria-label="${ph}" autocomplete="off"><select data-pick="${id}" aria-label="放进哪里">${opts.map(([k, n]) => `<option value="${esc(k)}" ${k === ui.pick[id] ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select><button class="btn primary" type="submit">记下</button></form>`;
-const tagged = (x, n) => ({...x, side: [n, x.side].filter(Boolean).join(' · ')});
-function workHome(dom){
-  const names = Object.fromEntries(SIDES), todo = openTodos('work'), ps = byRecent(projects().filter(p => projDomain(p) === 'work' && !isDaily(p) && isActive(p))), links = workLinks();
-  return `${domHead(dom)}${workTabs('')}<div class="cols"><div>
-    ${pbox({title: '待办', n: todo.length, form: pickForm('work', '加一件待办', SIDES.map(([k, n]) => ['work:' + k, n])), rows: todo.map(x => todoRowHtml(tagged(x, names[x.ws]))).join('')})}</div><div>
-    ${memoBox('work')}
-    ${pbox({title: '在推进的项目', n: ps.length, add: 'data-act="dom-proj" data-dom="work:bts"', rows: ps.slice(0, 10).map(p => projLine(p, true, names[projSide(p)])).join(''), empty: '还没有项目'})}
-    ${pbox({title: '常用链接', n: links.length, add: 'data-act="wlink-add" data-side="bts"', rows: links.map(l => linkLine(l, true)).join(''), empty: '还没有链接'})}</div></div>`;
-}
-function devHome(dom){
-  const ts = tracks(), on = ts.filter(isActive), v = devSubs()[0], todo = on.flatMap(p => (p.tasks || []).filter(t => t.status !== 'done').map(t => ({kind: 'ptask', pid: p.id, id: t.id, title: t.title, side: p.name})));
-  const line = (href, n, side, pct, next) => `<a class="lrow" href="${esc(href)}"><span class="t">${esc(n)}${next ? `<small class="nx">${esc(next)}</small>` : ''}${pct == null ? '' : `<span class="bar" style="display:block;margin:8px 0 4px"><i style="width:${pct}%"></i></span>`}</span><span class="side-t">${side}</span></a>`;
-  return `${domHead(dom)}${devTabs('')}<div class="cols"><div>
-    ${pbox({title: '待办', n: todo.length, form: on.length ? pickForm('industry', '加一件待办', on.map(p => ['proj:' + p.id, p.name])) : '', rows: todo.map(x => todoRowHtml(x)).join(''), empty: on.length ? '' : '还没有方向'})}
-    ${notesBox('industry', true)}</div><div>
-    ${memoBox('industry')}
-    ${pbox({title: '方向', add: 'data-act="track-add"', addText: '加一个方向', rows: ts.map(p => line('#proj-' + p.id, p.name, projProg(p) + '%', projProg(p), p.next)).join('') + line(v[2], v[1], v[3] ? v[3] + ' 条制作中' : '', null)})}</div></div>`;
-}
 function drawDomainSpace(){
-  const dom = findDomain(ui.dom || 'work'), box = $('domainView');
+  const dom = findDomain(ui.dom || 'work'), box = $('domainView'), id = esc(dom.id), mine = key => projLines(byRecent(projects().filter(p => domKey(p) === key && !isDaily(p))));
   if(dom.id === 'work'){
-    const k = (ui.dom || '').slice(5), n = Object.fromEntries(SIDES)[k];
-    if(!k){ box.innerHTML = workHome(dom); return; }
-    const todo = openTodos('work').filter(x => x.ws === k), ps = projLines(byRecent(projects().filter(p => domKey(p) === 'work:' + k && !isDaily(p)))), links = workLinks().filter(l => linkSide(l) === k);
-    box.innerHTML = `${domHead({...dom, name: n})}
-      ${workTabs(k)}
-      <div class="cols"><div>
-      ${pbox({title: '待办', n: todo.length, all: loggedIn ? `href="#todos" data-tlist="work:${k}"` : '', form: quickForm('work:' + k, `加一件 ${n} 待办`), rows: todo.map(x => todoRowHtml(x)).join(''), empty: ''})}
-      ${notesBox('work:' + k, true)}</div><div>
-      ${pbox({title: '项目', n: ps.length, all: `href="#projects" data-pdom="work:${k}"`, add: `data-act="dom-proj" data-dom="work:${k}"`, rows: ps.slice(0, 10).map(p => projLine(p, true)).join(''), empty: '还没有项目'})}
-      ${pbox({title: '常用链接', n: links.length, add: `data-act="wlink-add" data-side="${k}"`, rows: links.map(l => linkLine(l)).join(''), empty: '还没有链接'})}</div></div>`;
+    const k = (ui.dom || '').slice(5) || lastSide(), key = 'work:' + k, links = workLinks().filter(l => linkSide(l) === k);
+    box.innerHTML = `${domHead({...dom, name: Object.fromEntries(SIDES)[k]})}
+      ${subTabs(dom.name, SIDES.map(([x, t]) => ['#domain-work:' + x, t, x === k]))}
+      <div class="cols"><div>${projBox(key, mine(key), true)}</div><div>
+      ${logBox(k)}
+      ${pbox({title: '常用链接', n: links.length, add: `data-act="wlink-add" data-side="${k}"`, rows: links.map(linkLine).join(''), empty: '还没有链接'})}</div></div>
+      ${entries([notesLink(key)])}`;
+    return;
+  }
+  if(dom.id === 'study'){
+    box.innerHTML = `${domHead(dom)}<div class="cols"><div>${projBox('study', mine('study'), 'interest')}</div><div>${countBox()}${classBox()}</div></div>
+      ${entries([goalsLink('study'), notesLink('study')])}`;
     return;
   }
   if(dom.id === 'interest'){
-    const ps = projLines(byRecent(projects().filter(p => projDomain(p) === 'interest'))), is = ideas().filter(i => ideaDomain(i) === 'interest' && (i.status === 'new' || i.status === 'think'));
-    const sk = [...skills().filter(x => x.star), ...skills().filter(x => !x.star)];
-    box.innerHTML = `${domHead(dom)}<div class="cols"><div>
-      ${pbox({title: '项目', n: ps.length, all: 'href="#projects" data-pdom="interest"', add: 'data-act="dom-proj" data-dom="interest"', rows: ps.slice(0, 6).map(p => projLine(p, 'study')).join(''), empty: '还没有项目'})}
-      ${pbox({title: '灵感', n: is.length, all: 'href="#ideas"', form: quickForm('interest', '记下一个想法'), rows: is.slice(0, 5).map(ideaLine).join(''), empty: ''})}
-      </div><div>
-      ${notesBox('interest', true)}
-      ${pbox({title: 'Skill', n: skills().length, all: 'href="#skills"', add: 'data-new="skill"', rows: sk.slice(0, 6).map(x => `<div class="lrow skl"><button type="button" class="t" data-act="dom-skcopy" data-sk="${esc(x.name)}" title="点一下复制">/${esc(x.name)}</button><span class="side-t">${esc(x.desc || '')}</span></div>`).join(''), empty: '还没有 Skill'})}
-      </div></div>`;
+    const ps = mine('interest'), has = p => coverOk(covers()[p.id]), wall = [...ps.filter(has), ...ps.filter(p => !has(p))], is = ideas().filter(i => i.status === 'new' || i.status === 'think');
+    box.innerHTML = `${domHead(dom, '<button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">新项目</button>')}
+      ${entries([['#projects', '全部项目', ps.length, 'data-pdom="interest"'], ['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')])}
+      ${wall.length ? `<div class="wall">${wall.slice(0, 24).map(wallCard).join('')}</div>` : '<div class="box empty">还没有项目</div>'}`;
     return;
   }
   if(dom.id === 'life'){
-    const todo = openTodos('life'), gs = goals().filter(g => goalDomain(g) === 'life'), t = svcTotals();
-    const svc = [...services()].sort((a, b) => (a.renew || '9999').localeCompare(b.renew || '9999'));
-    box.innerHTML = `${domHead(dom)}<div class="cols"><div>
-      ${loggedIn ? pbox({title: '黎记待办', n: todo.length, all: 'href="#todos" data-tlist="home"', form: quickForm('life', '加一件生活待办'), rows: todo.slice(0, 12).map(x => todoRowHtml(x)).join(''), empty: todoKnown ? '没有生活待办' : '还没读到待办，联网后显示'})
-        : pbox({title: '黎记待办', rows: loginNotice})}</div><div>
-      ${pbox({title: '目标', n: gs.length, all: 'href="#goals"', add: 'data-act="dom-goal" data-dom="life"', rows: gs.map(goalLine).join(''), empty: '还没有目标'})}
-      ${pbox({title: '服务与费用', n: svc.length, all: 'href="#services"', add: 'data-new="svc"', rows: svc.slice(0, 6).map(x => `<a class="lrow" href="#services"><span class="t">${esc(x.name)}</span><span class="side-t">${x.cycle === 'free' || !+x.cost ? '免费' : money(+x.cost)}${x.renew ? daysChip(x.renew) : ''}</span></a>`).join('') + (svc.length ? `<div class="lrow"><b>每月合计</b><span class="side-t"><b>${money(t.m)}</b></span></div>` : ''), empty: '还没有服务'})}
-      </div></div>`;
+    box.innerHTML = `${domHead(dom)}<div class="cols"><div>${costBox()}</div><div>${dayBox()}</div></div>${entries([goalsLink('life'), notesLink('life')])}`;
     return;
   }
-  if(dom.id === 'industry'){
-    if(ui.dom !== 'industry:video'){ box.innerHTML = devHome(dom); return; }
-    const list = videos(), posted = list.filter(v => v.stage === 'posted').sort((a, b) => (b.postedAt || '').localeCompare(a.postedAt || ''));
-    box.innerHTML = `${domHead({...dom, name: '短视频'})}
-      ${devTabs('video')}
-      ${pbox({cls: 'wide', title: '制作中', n: list.length - posted.length, all: 'href="#videos"', add: 'data-new="video"', rows: `<div class="kanban vk" id="domVidBoard">${VSTAGE.map(([k, name]) => { const col = list.filter(v => v.stage === k).sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
-          return `<div class="kcol"><h3><span>${name}</span><span>${col.length}</span></h3>
-            ${col.map(v => `<div class="kc" data-vid="${esc(v.id)}"><button class="t" data-act="v-edit">${esc(v.title)}</button>
-              ${v.note ? `<div class="nt">${esc(v.note)}</div>` : ''}${v.due ? `<div class="meta"><span>${md(v.due)}</span>${daysChip(v.due)}</div>` : ''}
-              <div class="mv">${k !== 'idea' ? `<button data-act="v-left" aria-label="移到上一阶段">${ICON.left}</button>` : ''}<button data-act="v-right" aria-label="${k === 'ready' ? '标为已发布' : '移到下一阶段'}">${ICON.right}</button>
-              <button data-act="v-edit" aria-label="编辑">${ICON.edit}</button><button data-act="v-del" aria-label="删除">${ICON.del}</button></div></div>`).join('')}
-            ${k === 'idea' ? '<input class="kadd" data-dom-addvid placeholder="＋ 新选题">' : ''}</div>`; }).join('')}</div>`})}
-      ${posted.length ? pbox({title: '已发布', n: posted.length, all: 'href="#videos"', rows: `<div class="xscroll"><table>
-            <thead><tr><th>作品</th><th>发布</th><th class="r">播放</th><th class="r hide-s">点赞</th><th class="r hide-s">涨粉</th><th class="r">互动率</th></tr></thead>
-            <tbody>${posted.slice(0, 8).map(v => `<tr data-vid="${esc(v.id)}">
-              <td><button type="button" class="t tedit" data-act="v-edit">${esc(v.title)}</button></td>
-              <td class="num sub">${v.postedAt ? md(v.postedAt) : '—'}</td>
-              <td class="r num">${v.views != null ? (+v.views).toLocaleString('en-MY') : '—'}</td>
-              <td class="r num hide-s">${v.likes ?? '—'}</td>
-              <td class="r num hide-s">${v.subs != null ? '+' + v.subs : '—'}</td>
-              <td class="r num">${vRate(v) == null ? '—' : (vRate(v) * 100).toFixed(1) + '%'}</td></tr>`).join('')}</tbody>
-          </table></div>`}) : ''}`;
-    return;
-  }
-  // 学业，和自己加的领域
-  const ps = projLines(byRecent(projects().filter(p => projDomain(p) === dom.id))), is = ideas().filter(i => ideaDomain(i) === dom.id), gs = goals().filter(g => goalDomain(g) === dom.id), id = esc(dom.id), study = dom.id === 'study', todo = study ? openTodos('study') : [];
-  box.innerHTML = `${domHead(dom, study ? '' : `<button class="btn" type="button" data-act="dom-del" data-dom="${id}">删除</button>`)}<div class="cols"><div>
-    ${!study ? '' : loggedIn ? pbox({title: '学业待办', n: todo.length, all: 'href="#todos" data-tlist="study"', form: quickForm('study', '加一件学业待办'), rows: todo.slice(0, 12).map(x => todoRowHtml(x)).join(''), empty: todoKnown ? '' : '还没读到待办，联网后显示'})
-      : pbox({title: '学业待办', empty: '<a href="#prefs">登录黎记</a>后，「学习」清单会显示在这里'})}
-    ${study && !is.length ? '' : pbox({title: study ? '灵感' : '记下的事', n: is.length, form: study ? '' : quickForm(dom.id, '记一条'), rows: is.map(ideaLine).join(''), empty: ''})}
-    ${pbox({title: '目标', n: gs.length, all: 'href="#goals"', add: `data-act="dom-goal" data-dom="${id}"`, rows: gs.map(goalLine).join(''), empty: '还没有目标'})}</div><div>
-    ${pbox({title: '项目', n: ps.length, all: `href="#projects" data-pdom="${id}"`, add: `data-act="dom-proj" data-dom="${id}"`, rows: ps.slice(0, 8).map(p => projLine(p, study && 'interest')).join(''), empty: '还没有项目'})}
-    ${notesBox(dom.id, true)}</div></div>`;
+  // 自己加的领域
+  const is = ideas().filter(i => ideaDomain(i) === dom.id);
+  box.innerHTML = `${domHead(dom, `<button class="btn" type="button" data-act="dom-del" data-dom="${id}">删除</button>`)}<div class="cols"><div>${projBox(dom.id, mine(dom.id))}</div><div>
+    ${pbox({title: '记下的事', n: is.length, form: quickForm(dom.id, '记一条'), rows: is.map(ideaLine).join('')})}</div></div>
+    ${entries([goalsLink(dom.id), notesLink(dom.id)])}`;
 }
 
 // 提示：鼠标悬停或键盘聚焦都能看到
@@ -2192,10 +2206,13 @@ function notePreview(n){
   return raw.length > 72 ? raw.slice(0, 72) + '…' : raw;
 }
 function renderNotes(){
-  const tags = [...new Set(notes().flatMap(n => n.tags || []))];
+  const doms = domOpts().map(([k, t]) => [k, k.startsWith('work:') ? Object.fromEntries(SIDES)[k.slice(5)] : t, notes().filter(n => noteKey(n) === k).length]).filter(x => x[2] || x[0] === ui.ndom);
+  $('noteDom').innerHTML = [['', '全部', notes().length], ...doms].map(([k, t, c]) => `<button data-d="${esc(k)}" class="${ui.ndom === k ? 'on' : ''}">${esc(t)} ${c}</button>`).join('');
+  const inDom = notes().filter(n => !ui.ndom || noteKey(n) === ui.ndom), tags = [...new Set(inDom.flatMap(n => n.tags || []))];
+  if(!tags.includes(ui.ntag)) ui.ntag = 'all';
   $('noteTags').innerHTML = tags.length ? ['all'].concat(tags).map(t => `<button data-t="${esc(t)}" class="${ui.ntag === t ? 'on' : ''}">${t === 'all' ? '全部' : esc(t)}</button>`).join('') : '';
   const q = (ui.nq || '').toLowerCase();
-  const list = notes().filter(n => (ui.ntag === 'all' || (n.tags || []).includes(ui.ntag)) && (!q || (n.title + ' ' + n.body + ' ' + (n.remark || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)))
+  const list = inDom.filter(n => (ui.ntag === 'all' || (n.tags || []).includes(ui.ntag)) && (!q || (n.title + ' ' + n.body + ' ' + (n.remark || '') + ' ' + (n.tags || []).join(' ')).toLowerCase().includes(q)))
     .sort((a, b) => (b.upd || b.at) - (a.upd || a.at));
   $('noteList').innerHTML = list.length ? list.map(n => { const p = findProj(n.project), pv = notePreview(n);
     return `<details class="note-card" data-nid="${esc(n.id)}" ${ui.nopen === n.id ? 'open' : ''}><summary><span class="chev" aria-hidden="true">${ICON.right}</span><b>${esc(n.title)}</b><span class="sub" style="white-space:nowrap">${ago(n.upd || n.at)}</span>
@@ -2204,12 +2221,12 @@ function renderNotes(){
       <div class="nbody" style="padding-left:22px">${noteBody(n.body)}</div>
       ${n.remark ? `<div style="padding-left:22px;margin-bottom:8px"><button type="button" class="note tedit" data-act="n-edit">补充说明：${esc(n.remark)}</button></div>` : ''}
       <div style="display:flex;gap:8px;padding-left:22px"><button class="btn" data-act="n-edit">编辑</button><button class="btn" data-act="n-del">删除</button></div></details>`; }).join('')
-    : `<div class="empty">${notes().length ? '没有找到相关笔记' : `还没有笔记<div class="empty-act"><button class="btn primary" data-new="note">${ICON.plus}新笔记</button></div>`}</div>`;
+    : `<div class="empty">${inDom.length ? '没有找到相关笔记' : `还没有笔记<div class="empty-act"><button class="btn primary" data-new="note">${ICON.plus}新笔记</button></div>`}</div>`;
 }
 function openNote(n, projectId, defaultDomain){
   openForm(n ? '编辑笔记' : '新笔记', [
     {k: 'title', label: '标题', value: n?.title, req: true},
-    {k: 'domain', label: '所属领域', type: 'select', value: n ? (noteDomain(n) === 'work' ? 'work:' + noteSide(n) : noteDomain(n)) : (defaultDomain || 'interest'), opts: domOpts()},
+    {k: 'domain', label: '所属领域', type: 'select', value: n ? (noteDomain(n) === 'work' ? 'work:' + noteSide(n) : noteDomain(n)) : (defaultDomain || ui.ndom || 'interest'), opts: domOpts()},
     {k: 'tags', label: '标签（逗号隔开）', value: (n?.tags || []).join('，')},
     {k: 'project', label: '关联项目', type: 'select', value: n?.project ?? projectId ?? '', opts: [['', '不关联']].concat(projects().map(p => [p.id, p.name]))},
     {k: 'body', label: '内容', type: 'textarea', tall: true, value: n?.body},
@@ -2218,7 +2235,8 @@ function openNote(n, projectId, defaultDomain){
     const [domain, side] = v.domain.split(':');
     const rec = {title: v.title, domain, ...(side && {side}), body: v.body, remark: v.remark, project: v.project, tags: v.tags.split(/[,，]/).map(s => s.trim()).filter(Boolean), upd: Date.now()};
     if(n) Object.assign(n, rec); else { const id = uid(); notes().unshift({id, at: Date.now(), ...rec}); ui.nopen = id; log(`写了笔记「${v.title}」`, 'var(--blue)'); }
-    persist('station-notes');
+    if(ui.ndom && ui.ndom !== v.domain) ui.ndom = v.domain;
+    persist('station-notes'); syncNavActive();
   });
 }
 
@@ -2462,12 +2480,13 @@ function renderSide(){
     const has = d.id === 'work' || d.id === 'industry', shut = has && folded().includes(d.id);
     const fold = has ? `<button type="button" class="fold" data-fold="${d.id}" aria-expanded="${!shut}" aria-label="${esc(d.name)}的子页">${ICON.right}</button>` : '';
     return `<div class="srow ${shut ? 'shut' : ''}">` + `<a href="#domain-${esc(d.id)}" data-p="domain-${esc(d.id)}" class="${idx >= 5 ? 'mx' : ''}">${icon}<span class="lbl">${esc(d.name)}</span><span class="cnt">${cnt || ''}</span></a>${fold}</div>`
-      + (shut ? '' : d.id === 'work' ? SIDES.map(([k, n]) => `<a href="#domain-work:${k}" data-p="domain-work:${k}" class="sub mx"><span class="lbl">${n}</span><span class="cnt">${openTodos('work').filter(x => x.ws === k).length || ''}</span></a>`).join('') : '')
+      + (shut ? '' : d.id === 'work' ? SIDES.map(([k, n]) => `<a href="#domain-work:${k}" data-p="domain-work:${k}" class="sub mx"><span class="lbl">${n}</span><span class="cnt">${liveProjects('work:' + k) || ''}</span></a>`).join('') : '')
       + (!shut && d.id === 'industry' ? devSubs().map(([k, n, href, c]) => `<a href="${esc(href)}" data-p="domain-industry:${esc(k)}" class="sub mx"><span class="lbl">${esc(n)}</span><span class="cnt">${c || ''}</span></a>`).join('') + `<button type="button" class="add-dom sub" data-act="track-add">${ICON.plus}加一个方向</button>` : '');
   }).join('');
   $('sideDot')?.classList.toggle('ok', loggedIn);
   $('c-goals').textContent = goals().length || '';
   $('c-review').innerHTML = reviews()[wkOf(0)] ? `<span class="done-mark" title="本周回顾已写">${ICON.tick}</span>` : reviewDue() !== null ? '<span class="rv-due">该写了</span>' : '';
+  $('c-today').textContent = allTodos().length || '';
   $('c-todos').textContent = loggedIn && todoKnown ? n.open : '';
   $('c-projects').textContent = n.allProj || '';
   $('c-services').textContent = svcTotals().soon.length ? svcTotals().soon.length + ' 待续' : '';
@@ -2489,16 +2508,18 @@ function renderAll(){
 /* 返回-开始（dev/test-nav.js 会抠这一段出来跑） */
 const PAGES = ['overview', 'domain', 'goals', 'todos', 'projects', 'proj', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
 // 子页面属于哪个领域：侧栏高亮、颜色、上一层都看这张表
-const SUB_OF = {projects: 'interest', ideas: 'interest', skills: 'interest', notes: 'interest', videos: 'industry:video', todos: 'life', goals: 'life', services: 'life'};
+const SUB_OF = {projects: 'interest', ideas: 'interest', skills: 'interest', notes: 'interest', videos: 'industry:video', goals: 'life', services: 'life'};
 const PAGE_NAME = {overview: '今天', todos: '待办', projects: '项目', services: '服务与费用', notes: '笔记', skills: 'Skill', ideas: '灵感箱', videos: '短视频', goals: '目标', review: '每周回顾', prefs: '设置'};
 const hasDomain = id => id === 'industry:video' ? true : id.startsWith('work:') ? SIDES.some(([k]) => 'work:' + k === id) : allDomains().some(d => d.id === id);
 // 网址里的 # 换成一定存在的页面；works 是旧书签
 function pageHash(h){
   if(h.startsWith('proj-')) return h;
-  if(h.startsWith('domain-') && hasDomain(h.slice(7))) return h;
-  if(h.startsWith('domain-')) return 'domain-work';
+  if(h === 'domain-industry') return devPage();
+  if(h === 'videos') return 'domain-industry:video'; // 以前有两页短视频，合成一页
+  if(h.startsWith('domain-') && h !== 'domain-work' && hasDomain(h.slice(7))) return h;
+  if(h.startsWith('domain-')) return 'domain-work:' + lastSide();
   if(h === 'works' || h === 'proj') return 'projects';
-  if(h === 'domain') return 'domain-work';
+  if(h === 'domain') return 'domain-work:' + lastSide();
   return PAGES.includes(h) ? h : 'overview';
 }
 function pageName(h){
@@ -2513,9 +2534,8 @@ const pageAlive = h => h.startsWith('proj-') ? !!findProj(h.slice(5)) : h.starts
 function parentOf(h){
   if(h.startsWith('proj-')){
     const p = findProj(h.slice(5)), d = p ? domKey(p) : 'interest';
-    return d === 'interest' ? 'projects' : 'domain-' + d;
+    return d === 'interest' ? 'projects' : d === 'industry' ? 'overview' : 'domain-' + d; // 方向的页就是领域的子页
   }
-  if(h.startsWith('domain-work:') || h === 'domain-industry:video') return h.split(':')[0];
   return SUB_OF[h] ? 'domain-' + SUB_OF[h] : 'overview';
 }
 // trail 是一路走过来的页面。往回找第一个还在、又不是当前页的；n 是要退几步
@@ -2599,7 +2619,9 @@ window.addEventListener('popstate', () => {
 
 function navTargetOf(h){
   if(h.startsWith('proj-')){ const p = findProj(h.slice(5)); const d = p ? domKey(p) : 'interest'; return 'domain-' + (d === 'industry' ? d + ':' + p.id : d); }
-  if(h === 'todos' && (ui.list.startsWith('work:') || ui.list === 'study')) return 'domain-' + ui.list;
+  if(h === 'todos') return 'overview';
+  if(h === 'notes' && ui.ndom) return 'domain-' + (ui.ndom === 'industry' ? 'industry:video' : ui.ndom);
+  if(h === 'goals' && ui.gdom) return 'domain-' + ui.gdom;
   if(h === 'projects') return ui.pdom ? 'domain-' + ui.pdom : h;
   return SUB_OF[h] ? 'domain-' + SUB_OF[h] : h;
 }
@@ -2623,9 +2645,11 @@ function syncNavActive(){
 function route(){
   const h = pageHash(location.hash.slice(1));
   enterPage(h); here.h = h;
-  const p = h.startsWith('domain-') ? 'domain' : h.startsWith('proj-') ? 'proj' : h;
-  if(p === 'domain'){ ui.dom = h.slice(7); renderDomainSpace(); }
+  const p = h === 'domain-industry:video' ? 'videos' : h.startsWith('domain-') ? 'domain' : h.startsWith('proj-') ? 'proj' : h;
+  if(p === 'domain'){ ui.dom = h.slice(7); ui.logw = 0; if(ui.dom.startsWith('work:')) store.set('wb-side', ui.dom.slice(5)); renderDomainSpace(); }
   if(p === 'proj'){ ui.pid = h.slice(5); renderProjDetail(); }
+  const nav = navTargetOf(h);
+  if(nav.startsWith('domain-industry:')) store.set('wb-dev', nav.slice(16));
   PAGES.forEach(x => $('p-' + x).classList.toggle('on', x === p));
   syncNavActive();
   $('morePanel').hidden = true; $('moreBtn').setAttribute('aria-expanded', 'false');
@@ -2637,8 +2661,10 @@ window.addEventListener('hashchange', route);
 
 // 「看全部」带着筛选过去
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-tlist], a[data-pdom]'); if(!a) return;
+  const a = e.target.closest('a[data-tlist], a[data-pdom], a[data-ndom], a[data-gdom]'); if(!a) return;
   if(a.dataset.tlist){ ui.list = a.dataset.tlist; ui.todo = 'active'; renderTodos(); }
+  if(a.dataset.ndom){ ui.ndom = a.dataset.ndom; ui.ntag = 'all'; }
+  if(a.dataset.gdom) ui.gdom = a.dataset.gdom;
   if(a.dataset.pdom){ ui.pdom = a.dataset.pdom; ui.pcat = ''; ui.proj = 'all'; renderProjects(); }
 }, true);
 
@@ -2710,7 +2736,7 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null, ui.pdom), goal: () => openGoal(null), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null, ui.pdom), goal: () => openGoal(null, ui.gdom), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), todo: () => openTodo(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 // 截图缩成 480×300：太长或太扁的整张放进去，其余填满
@@ -2779,7 +2805,8 @@ function projAct(e){
     if(p.kind === 'work' || !p.repo) (p.logs = p.logs || []).unshift({id: uid(), date: todayStr(), text: '完成：' + old, next: ''});
     log(`项目「${p.name}」完成：${old}`, 'var(--green)'); persist('station-projects'); renderProjDetail();
     document.querySelector('#projDetail [data-form="next"] input')?.focus(); toast('做完了，写下一步吧'); }
-  if(act === 'p-del'){ const i = projects().indexOf(p); const img = covers()[p.id], up = projDomain(p) === 'industry' ? 'domain-industry' : 'projects'; projects().splice(i, 1); persist('station-projects'); location.hash = up;
+  if(act === 'p-del'){ const i = projects().indexOf(p); const img = covers()[p.id], up = projDomain(p) === 'industry' ? 'domain-industry' : parentOf('proj-' + p.id); projects().splice(i, 1); persist('station-projects');
+    if(location.hash === '#' + up) route(); else location.hash = up; // 网址没变就不会自己换页
     if(img){ delete covers()[p.id]; persist('station-covers'); }
     toast('已删除“' + p.name + '”', () => { projects().splice(i, 0, p); persist('station-projects'); if(img){ covers()[p.id] = img; persist('station-covers'); } }); }
   if(task && act === 't-toggle'){
@@ -2912,6 +2939,7 @@ $('svcList').addEventListener('click', e => {
 });
 
 /* 笔记 */
+seg('noteDom', 'd', v => { ui.ndom = v; renderNotes(); syncNavActive(); });
 seg('noteTags', 't', v => { ui.ntag = v; renderNotes(); });
 $('noteSearch').addEventListener('input', e => { ui.nq = e.target.value.trim(); renderNotes(); });
 $('rvSearch').addEventListener('input', e => { ui.rq = e.target.value.trim(); renderReview(); });
@@ -2961,6 +2989,8 @@ const vRate = v => +v.views ? ((+v.likes || 0) + (+v.comments || 0)) / v.views :
 // 发布超过 2 天还没填播放数
 const needsData = v => v.views == null && v.postedAt && daysFromToday(v.postedAt) <= -2;
 function renderVideos(){
+  $('vidHead').innerHTML = domHead({...findDomain('industry'), name: '短视频'}, '<button class="btn primary" type="button" data-new="video">新视频</button>') + devTabs('video');
+  $('vidMore').innerHTML = entries([notesLink('industry')]);
   const list = videos(), posted = list.filter(v => v.stage === 'posted');
   const wk = weekRange(0), d30 = localDate(new Date(Date.now() - 30 * 864e5));
   const recent = posted.filter(v => (v.postedAt || '') >= d30), views30 = recent.reduce((s, v) => s + (+v.views || 0), 0);
@@ -3052,7 +3082,8 @@ function huePick(f){
     <div class="hues" role="radiogroup" aria-labelledby="hueLbl">${PALETTE.map(([h, n]) => `<label class="tone" style="--h:${h};--k:1" title="${n}"><input type="radio" name="hue" value="${h}" aria-label="${n}" ${h === near ? 'checked' : ''}><span>${ICON.tick}</span></label>`).join('')}</div></div>`;
 }
 $('genFields').addEventListener('change', e => { if(e.target.name === 'hue') $('genFields').querySelector('[data-k=hue]').value = e.target.value; });
-function openForm(title, fields, onSave){
+function openForm(title, fields, onSave, onDel){
+  $('genDel').hidden = !onDel; $('genDel').onclick = () => { close('formSheet'); onDel(); };
   $('genTitle').textContent = title;
   $('genFields').innerHTML = fields.map(f => f.type === 'hue' ? huePick(f) : `<label>${f.label}${f.type === 'textarea'
     ? `<textarea data-k="${f.k}" class="${f.tall ? 'tall' : ''}" placeholder="${esc(f.ph || '')}">${esc(f.value || '')}</textarea>`
@@ -3090,7 +3121,7 @@ function openStage(g, s){
     persist('station-goals');
   });
 }
-$('addGoal').onclick = () => openGoal(null);
+$('addGoal').onclick = () => openGoal(null, ui.gdom);
 $('goalList').addEventListener('click', e => {
   const b = e.target.closest('button[data-act]'); if(!b || b.dataset.act.startsWith('st-')) return;
   const g = findGoal(b.closest('.goal').dataset.g); if(!g) return;
@@ -3142,23 +3173,28 @@ $('ovCapForm').addEventListener('submit', e => {
   }
 });
 document.addEventListener('submit', e => {
+  const lf = e.target.closest('form[data-log]'); if(!lf) return;
+  e.preventDefault();
+  const inp = lf.querySelector('input'), text = inp.value.trim(), side = lf.dataset.log; if(!text) return;
+  inp.value = ''; ui.logw = 0;
+  worklog().push({id: uid(), text, side, date: todayStr(), at: Date.now()}); persist('station-worklog');
+  document.querySelector(`form[data-log="${side}"] input`)?.focus();
+});
+$('ovTodos').addEventListener('click', e => {
+  const b = e.target.closest('[data-tf]'); if(!b) return;
+  ui.tf = b.dataset.tf; renderOverview();
+  const sel = $('ovCapDom'), k = ui.tf; if(k && k !== 'industry' && [...sel.options].some(o => o.value === k)) sel.value = k; // 接着记的就放这里
+  document.querySelector(`[data-tf="${k}"]`)?.focus();
+});
+document.addEventListener('submit', e => {
   const qf = e.target.closest('form[data-dom-quick]'); if(!qf) return;
-  const to = qf.querySelector('[data-pick]')?.value || qf.dataset.domQuick;
   e.preventDefault();
   const inp = qf.querySelector('input');
   const text = inp.value; inp.value = '';
-  if(!addDomainQuickItem(to, text)) inp.value = text;
+  if(!addDomainQuickItem(qf.dataset.domQuick, text)) inp.value = text;
   document.querySelector(`form[data-dom-quick="${qf.dataset.domQuick}"] input`)?.focus();
 });
-document.addEventListener('keydown', e => {
-  const vi = e.target.closest('[data-dom-addvid]'); if(!vi || e.key !== 'Enter' || e.isComposing) return;
-  e.preventDefault();
-  const title = vi.value.trim(); if(!title) return;
-  vi.value = ''; videos().unshift({id: uid(), title, stage: 'idea', at: todayStr()});
-  persist('station-videos'); document.querySelector('[data-dom-addvid]')?.focus();
-});
 document.addEventListener('click', async e => {
-  if(e.target.closest('#domainView [data-vid] button[data-act]')){ vidAct(e); return; }
   const b = e.target.closest('[data-act]'); if(!b) return;
   const act = b.dataset.act;
   if(act === 'dom-chk'){
@@ -3183,13 +3219,18 @@ document.addEventListener('click', async e => {
     settings().workLinks = prev.filter(x => x.id !== id);
     persist('station-settings'); toast('已移除链接', () => { settings().workLinks = prev; persist('station-settings'); });
   }
-  if(act === 'jump-note'){ ui.nopen = b.dataset.nid; location.hash = 'notes'; }
-  if(act === 'dom-note') openNote(null, '', b.dataset.dom);
+  if(act === 'log-prev'){ ui.logw--; renderDomainSpace(); document.querySelector('[data-act=log-prev]')?.focus(); }
+  if(act === 'log-next' && ui.logw < 0){ ui.logw++; renderDomainSpace(); document.querySelector('[data-act=log-prev]')?.focus(); }
+  if(act === 'log-edit'){ const x = worklog().find(x => x.id === b.dataset.id); if(x) openLog(x); }
+  if(act === 'log-copy'){ try{ await navigator.clipboard.writeText(logReport(b.dataset.side, ui.logw)); toast('已复制汇报'); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } }
+  if(act === 'day-add') openDate(null, b.dataset.dom);
+  if(act === 'day-edit'){ const x = dates().find(x => x.id === b.dataset.id); if(x) openDate(x, dateDom(x)); }
+  if(act === 'cls-add') openClass(null);
+  if(act === 'cls-edit'){ const x = classes().find(x => x.id === b.dataset.id); if(x) openClass(x); }
+  if(act === 'svc-open'){ const x = services().find(x => x.id === b.dataset.id); if(x) openSvc(x); }
   if(act === 'dom-proj') openProj(null, b.dataset.dom);
   if(act === 'track-add') openTrack();
-  if(act === 'dom-goal') openGoal(null, b.dataset.dom);
   if(act === 'dom-iproj'){ const item = ideas().find(x => x.id === b.dataset.iid); if(item) ideaToProject(item); }
-  if(act === 'dom-skcopy'){ try{ await navigator.clipboard.writeText('/' + b.dataset.sk); toast('已复制 /' + b.dataset.sk); }catch(err){ toast('复制失败'); } }
   if(act === 'dom-edit'){ const d = allDomains().find(x => x.id === b.dataset.dom); if(d) openDomainModal(d); }
   if(act === 'dom-del'){
     const id = b.dataset.dom, prev = settings().domains || [], d = prev.find(x => x.id === id); if(!d) return;
@@ -3240,9 +3281,9 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 /* ---------- 快速捕捉：Cmd+K 记一笔，或者跳到某一页 ---------- */
 // 页面清单直接从侧栏读，加了新页面不用再改这里
 const cmdPages = () => [
-  {p: 'domain-work', label: findDomain('work').name}, ...domOpts().map(([k, n]) => ({p: 'domain-' + k, label: n})),
+  ...domOpts().map(([k, n]) => ({p: 'domain-' + k, label: n})),
   {p: 'overview', label: '今天'}, {p: 'todos', label: '待办'}, {p: 'projects', label: '项目'}, {p: 'ideas', label: '灵感箱'},
-  {p: 'videos', label: '短视频排期'}, {p: 'goals', label: '目标'}, {p: 'notes', label: '笔记'},
+  {p: 'domain-industry:video', label: '短视频'}, {p: 'goals', label: '目标'}, {p: 'notes', label: '笔记'},
   {p: 'skills', label: 'Skill'}, {p: 'services', label: '服务与费用'}, {p: 'review', label: '每周回顾'}, {p: 'prefs', label: '设置'}
 ];
 let cmdItems = [], cmdAt = 0;

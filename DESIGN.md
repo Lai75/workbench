@@ -67,11 +67,6 @@ components:
     rounded: "{rounded.sm}"
     padding: "0 14px"
     height: "38px"
-  block-domain:
-    backgroundColor: "{colors.block}"
-    textColor: "{colors.text-primary}"
-    rounded: "18px"
-    padding: "22px 24px"
 ---
 
 # Design System: 我的工作台
@@ -83,19 +78,18 @@ components:
 The user sorts life into areas, so colour is the map. Each area owns one hue, and opening an area turns the whole page (rail, ground, cards, buttons, progress) to that hue. The user knows where they are before reading a word. No surface is pure white or pure black.
 
 **Key Characteristics:**
-- `今天` opens with a 7-day strip (todos, video dates and renewals, each in its area colour), then one solid colour block per area. Each block has two short lists.
+- `今天` opens with a 7-day strip (classes, dates, videos, renewals; hidden when empty), then the only todo list in the app (area dot, area name, filter) beside one status line per area.
 - Every area can take any of the 12 hues in `PALETTE`, picked in the area's edit form and stored as `hue`. The hues above are only defaults, so never hard-code an area's colour.
 - Dark is the default (`<html data-theme="dark">`). The user can pick light in 设置; it is stored per device in `localStorage["wb-look"]`, is not synced, and does not follow the system.
-- An area page has two columns of panels, one kind of thing per panel: title, count, `看全部`, `新增`, then the most recent few.
+- An area page shows only what that area needs. Things every area has (notes, goals) are a single `.entries` button that opens the shared page already filtered. Never repeat a todo or notes panel per area.
 - The rail lists areas only. Tools live inside their area.
 
 **What goes where:**
-- `工作`: work todos (黎记 `工作` list), projects and links, split into two sub pages, never side by side: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Project tasks stay inside the project and never appear in the todo list.
-- `学业`: todos from the 黎记 `学习` list, projects, goals and notes the user files under it (hue 300).
-- `自己的兴趣`: projects, ideas, notes, skills.
-- `工作` and `想发展的` each have an editable home page (todos from all sub pages, a memo, projects or directions) above their sub pages.
+- `工作`: two sub pages, never side by side: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Each has projects with progress, a work log that copies as a weekly report, and links.
+- `学业`: projects, countdowns, timetable (hue 300).
+- `自己的兴趣`: a wall of project covers. No cover: the short name on a hue picked from the name.
 - `想发展的`: sub pages, never one mixed page: short videos, and one page per direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
-- `生活`: every other 黎记 list, goals, services and costs.
+- `生活`: monthly fixed costs, important dates (can repeat yearly).
 - Never guess an area from words in a note or goal title. Use what the user picked (`picked`), then the project type.
 
 ## Colors
@@ -127,7 +121,7 @@ Custom areas map their stored colour to a hue in `DOM_HUES`.
 
 ### Hierarchy
 - **Display** (700, `clamp(24px, 2.5vw, 28px)`, 1.22): Page date header (`12月26日 周六`) and domain space titles, one per screen.
-- **Headline** (700, `18px`, 1.35): Panel titles inside an area. Area names on `今天` blocks are `22px`.
+- **Headline** (700, `18px`, 1.35): Panel titles inside an area. 
 - **Title** (600, `15px–16px`, 1.4): Project card names, and note titles.
 - **Body** (400, `15px`, 1.55): Task titles, notes, and descriptions.
 - **Label** (500–600, `12px–13px`, 1.4): Timestamps, counts, and badges.
@@ -138,7 +132,7 @@ Custom areas map their stored colour to a hue in `DOM_HUES`.
 ## Layout
 
 Desktop uses a `232px` sticky left rail beside a fluid main workspace (`max-width: 1380px`, `clamp(22px, 3vw, 36px)` vertical and `clamp(20px, 3.6vw, 48px)` horizontal padding).
-- `今天`: date and quick capture, the 7-day strip, then a 2-column grid of area blocks (`16px` gap).
+- `今天`: date and quick capture, the 7-day strip, then todos (1.75fr) beside area lines (1fr). On phones the strip comes last.
 - Area pages: two columns of panels, `16px` gap.
 - At `<=900px` both become one column. At `<=760px` the rail becomes a fixed bottom bar (`今天`, five areas, `更多`), with no horizontal scroll at `390px`.
 - Every page except `今天` has a sticky back link at the top. It returns to the page the user came from, or to the parent area.
@@ -155,7 +149,7 @@ Surfaces are strictly flat at rest. Hierarchy comes from lightness steps of one 
 
 ## Shapes
 
-`今天` blocks use `18px` corners; panels and the quick-capture bar use `12px`; nested kanban columns and project tiles use `10px`; buttons, inputs, and nav pills use `8px`; small badges use `6px`; checkboxes use crisp `4px` rounded squares (`18px × 18px`). Nested radii are always smaller than their parent container.
+The 7-day strip uses `18px` corners; panels and the quick-capture bar use `12px`; nested kanban columns and project tiles use `10px`; buttons, inputs, and nav pills use `8px`; small badges use `6px`; checkboxes use crisp `4px` rounded squares (`18px × 18px`). Nested radii are always smaller than their parent container.
 
 ## Components
 
