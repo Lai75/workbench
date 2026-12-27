@@ -32,7 +32,7 @@ web
 
 ## Brand Commitments
 - 应用名称：`我的工作台`。
-- 视觉基调偏好：克制的现代极简原生软件质感（对标 Apple macOS / Things 3、Linear、Vercel Geist / Notion Calendar），界面干净、留白得当，深灰底、颜色很少，拒绝怀旧拟物与杂乱堆砌。
+- 视觉基调偏好：克制的现代极简原生软件质感（对标 Apple macOS / Things 3、Linear、Vercel Geist / Notion Calendar），界面干净、留白得当，不用纯白底，每个领域一种颜色，拒绝怀旧拟物与杂乱堆砌。
 - 语调规范：像记性好的朋友而非企业后台；空状态直接给下一步动作；提示语说清楚结果变化；不用感叹号与 emoji；数字具体且使用等宽数字。
 
 ## Evidence on Hand
