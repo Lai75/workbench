@@ -261,6 +261,8 @@ a.lrow{text-decoration:none}.lrow>a.t:hover,.lrow>button.t:hover{text-decoration
 /* 作品墙 */
 .wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .wcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column}
+.wf .nx{grid-column:1/-1;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin-top:4px}.wf .bar{grid-column:1/-1;height:4px;margin-top:8px}.wf .bar i{display:block;height:100%}
+.wallb{display:grid;gap:16px;min-width:0}.wallb .hstack,.wallb .seg{min-width:0;max-width:100%}
 .wcard .im{display:block;aspect-ratio:8/5;text-decoration:none;overflow:hidden}.wcard .im img{width:100%;height:100%;object-fit:cover;display:block}
 .wcard .im span{display:grid;place-items:center;height:100%;padding:0 14px;background:var(--block);color:var(--ink);font-size:26px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere;text-align:center}
 .wcard .im:focus-visible{outline-offset:-3px}.wcard .im:hover{opacity:.88}
@@ -1075,7 +1077,7 @@ const services = () => data['station-services'], notes = () => data['station-not
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let tasks = [], loggedIn = false;
-let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', tf: '', logw: 0, board: ''};
+let ui = {todo: 'active', list: 'all', q: '', proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', tf: '', wcat: '', wst: '', wall: false, logw: 0, board: ''};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -1824,7 +1826,8 @@ function wallCard(p){
   const img = covers()[p.id], url = openUrl(p), st = ST[p.status] || ST.dev;
   const pic = coverOk(img) ? `<img src="${img}" alt="">` : `<span class="tone" style="--h:${nameHue(p.name)};--k:1">${esc(shortName(p.name))}</span>`;
   return `<article class="wcard"><a class="im" href="${esc(url || '#proj-' + p.id)}" ${url ? 'target="_blank" rel="noopener"' : ''} aria-label="打开 ${esc(p.name)}">${pic}</a>
-    <div class="wf"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a>${domBtn(p.id, 'study')}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span></div></article>`;
+    <div class="wf"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a>${domBtn(p.id, 'study')}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span>
+    ${isActive(p) && p.next ? `<span class="nx">下一步：${esc(p.next)}</span>` : ''}${isActive(p) && (projProg(p) || p.tasks?.length) ? `<span class="bar" role="img" aria-label="完成 ${projProg(p)}%"><i style="width:${projProg(p)}%"></i></span>` : ''}</div></article>`;
 }
 const domHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${btns}</div></div>`;
 /* 板块-开始（dev/test-board.js 会抠这一段出来跑） */
@@ -1925,6 +1928,20 @@ function board(defs, dom){
   return (on ? `<div class="bdbar box"><button type="button" class="btn primary" data-act="bd-new">新增板块</button><button type="button" class="btn" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${settings()['board-' + ui.dom] ? '<button type="button" class="btn" data-act="bd-reset">恢复原样</button>' : ''}${dom.core ? '' : `<button type="button" class="btn" data-act="dom-del" data-dom="${esc(dom.id)}">删除领域</button>`}${gone.length ? `<div class="bdadd"><span>可以加的</span>${gone.map(x => btn(x, 'bd-back', ICON.plus + esc(by[x.id].name), 'class="btn"')).join('')}</div>` : ''}</div>` : '')
     + (show.length ? runsOf(show).map(r => r.full ? one(r.full) : `<div class="cols">${col(r.l)}${col(r.r)}</div>`).join('') : '<div class="box empty">这一页没有板块了，点「编辑板块」加回来</div>');
 }
+// 兴趣的作品墙：可以按分类、状态筛，多了先收着
+function wallBox(ps){
+  if(!ps.length) return '<div class="box empty">还没有项目</div>';
+  const cats = Object.entries(ps.reduce((m, p) => (m[catOf(p)] = (m[catOf(p)] || 0) + 1, m), Object.create(null))).sort((a, b) => b[1] - a[1]);
+  if(!cats.some(([c]) => c === ui.wcat)) ui.wcat = '';
+  const inCat = ps.filter(p => !ui.wcat || catOf(p) === ui.wcat), sts = STATUS.map(([k, n]) => [k, n, inCat.filter(p => p.status === k).length]).filter(x => x[2]);
+  if(!sts.some(([k]) => k === ui.wst)) ui.wst = '';
+  const has = p => coverOk(covers()[p.id]), hit = inCat.filter(p => !ui.wst || p.status === ui.wst), list = [...hit.filter(has), ...hit.filter(p => !has(p))], cut = ui.wall ? list.length : 24;
+  const seg = (k, name, on, opts) => opts.length < 2 ? '' : `<div class="seg" role="group" aria-label="${name}"><span class="seg-l">${name}</span>${[['', '全部', opts.reduce((n, x) => n + x[2], 0)], ...opts].map(([v, t, c]) => `<button type="button" data-act="wall-f" data-k="${k}" data-v="${esc(v)}" class="${on === v ? 'on' : ''}" aria-pressed="${on === v}">${esc(t)} ${c}</button>`).join('')}</div>`;
+  const bar = seg('wcat', '分类', ui.wcat, cats.map(([c, n]) => [c, c, n])) + seg('wst', '状态', ui.wst, sts);
+  return `<div class="wallb">${bar ? `<div class="hstack">${bar}</div>` : ''}<div class="wall">${list.slice(0, cut).map(wallCard).join('')}</div>
+    ${list.length > 24 ? `<div><button type="button" class="btn" data-act="wall-all">${ui.wall ? '收起' : `显示全部 ${list.length} 个`}</button></div>` : ''}</div>`;
+}
+const ghBox = () => { const h = ghNewHtml(); return h.includes('data-repo') || ghRepos.err ? `<div class="ghnew">${h}</div>` : ''; };
 const boardHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="bd-edit" aria-pressed="${ui.board === ui.dom}">${ui.board === ui.dom ? '完成' : '编辑板块'}</button>${btns}</div></div>`;
 function drawDomainSpace(){
   const dom = findDomain(ui.dom || 'work'), box = $('domainView'), id = dom.id, mine = key => projLines(byRecent(projects().filter(p => domKey(p) === key && !isDaily(p))));
@@ -1966,10 +1983,10 @@ function drawDomainSpace(){
     return;
   }
   if(id === 'interest'){
-    const ps = mine('interest'), has = p => coverOk(covers()[p.id]), wall = [...ps.filter(has), ...ps.filter(p => !has(p))], is = ideas().filter(i => i.status === 'new' || i.status === 'think');
+    const is = ideas().filter(i => i.status === 'new' || i.status === 'think');
     box.innerHTML = boardHead(dom, '<button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">新项目</button>') + board([
-      ['more', '入口按钮', entries([['#projects:interest', '项目清单', ps.length], ['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')]), 'full'],
-      ['wall', '作品墙', wall.length ? `<div class="wall">${wall.slice(0, 24).map(wallCard).join('')}</div>` : '<div class="box empty">还没有项目</div>', 'full'], notesB], dom);
+      ['more', '入口按钮', entries([['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')]), 'full'],
+      ['wall', '作品墙', wallBox(mine('interest')), 'full'], ['gh', 'GitHub 新仓库', ghBox(), 'full'], notesB], dom);
     return;
   }
   if(id === 'life'){
@@ -2082,7 +2099,7 @@ async function ghLoadRepos(force){
       .map(r => ({full: r.full_name, name: r.name, desc: r.description || '', site: r.homepage || '', pushed: r.pushed_at}))};
   }catch(e){ ghRepos = {...ghRepos, user: u, at: Date.now(), err: e.message}; }
   store.set('station-gh-repos', ghRepos);
-  renderProjects();
+  renderProjects(); renderDomainSpace();
 }
 // 把一个仓库变成项目；已经有了就跳过
 function addRepoProject(full){
@@ -2167,6 +2184,18 @@ function projSummary(p){
     ${b ? `<span>未修 bug <b style="color:var(--red)">${b}</b></span>` : ''}${v ? `<span>版本 <b>${esc(v.ver)}</b></span>` : ''}
     ${gh?.info ? `<span>最后提交 ${agoIso(gh.info.pushed)}</span>` : ''}${p.site ? `<span>${siteLabel(p.site)}</span>` : ''}${p.logs?.[0] ? `<span>最近进度 ${md(p.logs[0].date)}</span>` : ''}</div>`;
 }
+// GitHub 上还没加进来的仓库
+function ghNewHtml(){
+  const have = new Set(projects().map(p => normRepo(p.repo)).filter(Boolean));
+  const all1 = (ghRepos.list || []).filter(r => !have.has(r.full));
+  const cut = ghDays() ? Date.now() - ghDays() * 864e5 : 0;
+  const miss = all1.filter(r => !cut || Date.parse(r.pushed) >= cut), hidden = all1.length - miss.length;
+  const oldNote = hidden ? `，另有 ${hidden} 个超过 ${ghDays()} 天没动的没列出来` : '';
+  return ghRepos.err ? `<span class="sub">GitHub：${esc(ghRepos.err)}</span>`
+    : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个${oldNote}</span>${miss.map(r =>
+        `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>`
+    : hidden ? `<span class="sub">没有新仓库${oldNote}</span>` : '';
+}
 function renderProjects(){
   if(ui.pdom && !domainAlive(ui.pdom.split(':')[0])) ui.pdom = '';
   const scope = pageScope('projects'), at = scope || ui.pdom;
@@ -2185,15 +2214,7 @@ function renderProjects(){
   $('projSeg').innerHTML = '<span class="seg-l">状态</span>' + [['all', '全部', all.length]].concat(STATUS.map(s => [s[0], s[1], all.filter(p => p.status === s[0]).length]))
     .filter(([k, , c]) => k === 'all' || c || ui.proj === k)
     .map(([k, v, c]) => `<button data-s="${k}" class="${ui.proj === k ? 'on' : ''}">${v} ${c}</button>`).join('');
-  const have = new Set(projects().map(p => normRepo(p.repo)).filter(Boolean));
-  const all1 = (ghRepos.list || []).filter(r => !have.has(r.full));
-  const cut = ghDays() ? Date.now() - ghDays() * 864e5 : 0;
-  const miss = all1.filter(r => !cut || Date.parse(r.pushed) >= cut), hidden = all1.length - miss.length;
-  const oldNote = hidden ? `，另有 ${hidden} 个超过 ${ghDays()} 天没动的没列出来` : '';
-  $('ghNew').innerHTML = at.startsWith('work') || at === 'study' ? '' : ghRepos.err ? `<span class="sub">GitHub：${esc(ghRepos.err)}</span>`
-    : miss.length ? `<span class="sub">GitHub 上还没加进来的 ${miss.length} 个${oldNote}</span>${miss.map(r =>
-        `<button type="button" class="ghchip" data-repo="${esc(r.full)}" title="${esc(r.desc || r.full)}">+ ${esc(r.name)}</button>`).join('')}<button type="button" class="ghchip all" data-ghall>全部加入</button>`
-    : hidden ? `<span class="sub">没有新仓库${oldNote}</span>` : '';
+  $('ghNew').innerHTML = at.startsWith('work') || at === 'study' ? '' : ghNewHtml();
   const list = byRecent(all.filter(p => ui.proj === 'all' || p.status === ui.proj)).sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
   const card = p => {
     const s = ST[p.status] || ST.dev, prog = projProg(p);
@@ -2698,6 +2719,7 @@ function pageHash(h){
   if(h.startsWith('domain-')) return 'domain-work';
   if(h === 'works' || h === 'proj') return 'projects';
   const page = h.split(':')[0];
+  if(h === 'projects:interest') return 'domain-interest'; // 项目清单合进了兴趣主页
   if(SCOPED.includes(page)) return scopeOk(page, scopeOf(h)) ? h : page;
   if(h === 'domain') return 'domain-work';
   return PAGES.includes(h) ? h : 'overview';
@@ -2716,7 +2738,7 @@ const pageAlive = h => h.startsWith('proj-') ? !!findProj(h.slice(5)) : h.starts
 function parentOf(h){
   if(h.startsWith('proj-')){
     const p = findProj(h.slice(5)), d = p ? domKey(p) : 'interest';
-    return d === 'interest' ? 'projects:interest' : 'domain-' + d;
+    return 'domain-' + d;
   }
   if(/^domain-(work|industry):/.test(h)) return h.split(':')[0];
   return scopeOf(h) ? keyPage(scopeOf(h)) : SUB_OF[h] ? 'domain-' + SUB_OF[h] : 'overview';
@@ -3101,13 +3123,14 @@ $('projDetail').addEventListener('submit', e => {
   if(f.dataset.form === 'bug') document.querySelector('#projDetail form[data-form="bug"] input')?.focus();
 });
 $('ghRefresh').onclick = () => { toast('正在读取 GitHub…'); ghRefreshAll(true); ghLoadRepos(true); checkAllSites(); };
-$('ghNew').onclick = e => {
-  const c = e.target.closest('.ghchip');
+document.addEventListener('click', e => {
+  const box = e.target.closest('.ghnew'); if(!box) return;
+  const c = e.target.closest('.ghchip[data-repo]');
   const added = c ? [addRepoProject(c.dataset.repo)].filter(Boolean).length
-    : e.target.closest('[data-ghall]') ? [...$('ghNew').querySelectorAll('.ghchip[data-repo]')].filter(b => addRepoProject(b.dataset.repo)).length : null;
+    : e.target.closest('[data-ghall]') ? [...box.querySelectorAll('.ghchip[data-repo]')].filter(b => addRepoProject(b.dataset.repo)).length : null;
   if(added === null) return;
   if(added){ persist('station-projects'); renderAll(); toast(added === 1 ? '已加入项目' : `已加入 ${added} 个项目`); }
-};
+});
 $('ghUserIn').value = settings().ghUser || ghUser();
 $('ghDaysIn').value = ghDays();
 $('ghUserSave').onclick = () => {
@@ -3433,6 +3456,8 @@ document.addEventListener('click', async e => {
   if(act === 'cls-edit'){ const x = classes().find(x => x.id === b.dataset.id); if(x) openClass(x); }
   if(act === 'svc-open'){ const x = services().find(x => x.id === b.dataset.id); if(x) openSvc(x); }
   if(/^(bd|blk)-/.test(act)) boardAct(act, b);
+  if(act === 'wall-f'){ ui[b.dataset.k] = b.dataset.v; renderDomainSpace(); [...document.querySelectorAll('[data-act=wall-f]')].find(x => x.dataset.k === b.dataset.k && x.dataset.v === b.dataset.v)?.focus(); }
+  if(act === 'wall-all'){ ui.wall = !ui.wall; renderDomainSpace(); document.querySelector('[data-act=wall-all]')?.focus(); }
   if(act === 'wait-add') openWait(null, b.dataset.side);
   if(act === 'wait-edit' || act === 'wait-done'){ const x = waits().find(x => x.id === b.dataset.id); if(x) act === 'wait-edit' ? openWait(x) : dropRow('station-waits', x, `收到了「${x.what}」`); }
   if(act === 'dom-goal') openGoal(null, b.dataset.dom);
