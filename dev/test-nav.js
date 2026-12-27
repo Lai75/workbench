@@ -5,10 +5,10 @@ const i = src.indexOf('/* 返回-开始'), j = src.indexOf('/* 返回-结束 */'
 assert.ok(i >= 0 && j > i, 'index.html 里找不到返回那一段');
 
 const ctx = vm.createContext({
-  projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}],
+  projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}, {id: 'e', name: '英文', d: 'industry'}],
   doms: [{id: 'work', name: '工作'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
 });
-vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, lastSide = () => 'bts', SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
+vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, lastSide = () => 'bts', devPage = () => 'proj-e', SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
 
@@ -21,9 +21,14 @@ assert.equal(run('parentOf', 'proj-a'), 'projects');
 assert.equal(run('parentOf', 'proj-w'), 'domain-work:space');
 assert.equal(run('parentOf', 'domain-work:space'), 'overview');
 assert.equal(run('pageName', 'domain-work:space'), 'Space');
+// 想发展的：短视频和每个方向各自一页
+assert.equal(run('pageHash', 'domain-industry'), 'proj-e');
+assert.equal(run('pageHash', 'domain-industry:video'), 'domain-industry:video');
+assert.equal(run('parentOf', 'proj-e'), 'overview');
+assert.equal(run('pageName', 'domain-industry:video'), '短视频');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
 assert.equal(run('parentOf', 'proj-删了'), 'projects');
-for(const [h, want] of [['todos', 'domain-life'], ['projects', 'domain-interest'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'domain-interest'], ['services', 'domain-life'], ['videos', 'domain-industry'], ['goals', 'domain-life'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
+for(const [h, want] of [['todos', 'domain-life'], ['projects', 'domain-interest'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'domain-interest'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'domain-life'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
   assert.equal(run('parentOf', h), want, h);
 for(let h of ['proj-a', 'proj-w', 'proj-c', 'todos', 'goals', 'prefs', 'domain-d-1']){
   let n = 0; while(h !== 'overview'){ h = run('parentOf', h); assert.ok(++n < 5, '绕圈了'); }
