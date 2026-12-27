@@ -62,7 +62,7 @@
   set('station-reviews', rv);
 
   set('station-services', [
-    {id: 'sv1', name: 'Supabase', cat: '数据库', cost: 0, cycle: 'month', renew: '', project: 'p1', account: 'sweekeelai0507@gmail.com', url: 'https://supabase.com/dashboard'},
+    {id: 'sv1', name: 'Supabase', cat: '数据库', cost: 0, cycle: 'month', renew: '', project: 'p1', account: 'me@example.com', url: 'https://supabase.com/dashboard'},
     {id: 'sv2', name: 'Namecheap 域名', cat: '域名', cost: 48, cycle: 'year', renew: d(21), project: 'p1', account: 'lai75', url: ''},
     {id: 'sv3', name: 'Claude Pro', cat: 'AI', cost: 92, cycle: 'month', renew: d(4), project: '', account: '', url: ''},
     {id: 'sv4', name: 'GitHub Pages', cat: '部署', cost: 0, cycle: 'month', renew: '', project: 'p3', account: '', url: ''}

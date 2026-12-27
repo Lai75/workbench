@@ -90,8 +90,8 @@ All surfaces support automatic and manual light/dark parity via CSS `light-dark(
 
 **Key Characteristics:**
 - Borderless unified shell where the left navigation rail and outer workspace share the same neutral ground (`#fafafa` light / `#0c0d0e` dark), divided only by a 1px hairline.
-- Three-domain spatial balance on the first viewport: top cross-domain quick-capture bar, 7-day `三域节奏条` dot matrix, and three parallel domain cards.
-- Flat 1px-bordered white cards at rest (`12px` radius) with zero drop shadows, paired with tabular numerals (`tabular-nums`) across every metric, date, and counter.
+- Three-domain spatial balance on the first viewport: top cross-domain quick-capture bar, the week timeline (`本周时间轨`) as the one bold element, and three open domain columns.
+- Lists sit directly on the ground, separated by hairlines. Only things that stand alone (project cards, video cards, dialogs, form controls) get a box (`12px` radius, zero shadow), paired with tabular numerals (`tabular-nums`) across every metric, date, and counter.
 
 ## Colors
 
@@ -102,8 +102,8 @@ All surfaces support automatic and manual light/dark parity via CSS `light-dark(
 - **Progress Jade** (light `#0c855d` / dark `#34d399`): Reserved for active project progress bars, sync health dots, and the `自己的兴趣` domain marker.
 
 ### Secondary
-- **Slate Work Marker** (light `#526071` / dark `#94a3b8`): Identifies `工作` in the weekly rhythm matrix and domain indicators.
-- **Warm Industry Amber** (light `#c2670a` / dark `#f59e0b`): Identifies `想从事的行业（短视频）` in the weekly rhythm matrix and published performance highlights.
+- **Slate Work Marker** (light `#526071` / dark `#94a3b8`): Identifies `工作` in the week timeline and domain indicators.
+- **Warm Industry Amber** (light `#c2670a` / dark `#f59e0b`): Identifies `想从事的行业（短视频）` in the week timeline and published performance highlights.
 
 ### Neutral
 - **Unified Whisper Ground** (light `#fafafa` / dark `#0c0d0e`): Shared background for both the navigation rail and main canvas.
@@ -126,18 +126,21 @@ All surfaces support automatic and manual light/dark parity via CSS `light-dark(
 ### Hierarchy
 - **Display** (700, `clamp(24px, 2.5vw, 28px)`, 1.22): Page date header (`12月26日 周六`) and domain space titles, one per screen.
 - **Headline** (700, `18px`, 1.35): Domain card titles (`工作`, `自己的兴趣`, `想从事的行业（短视频）`).
-- **Title** (600, `15px–16px`, 1.4): Rhythm strip heading, project card names, and note titles.
+- **Title** (600, `15px–16px`, 1.4): Project card names, and note titles.
 - **Body** (400, `15px`, 1.55): Task titles, notes, and descriptions.
-- **Label** (500–600, `12px–13px`, 1.4): Sub-panel headers (`14px` muted), timestamps, counts, and badges.
+- **Section** (650, `17px`, ink): Headings of unboxed sections; the heading and the space above it do the separating.
+- **Label** (500–600, `12px–13px`, 1.4): Timestamps, counts, and badges.
 
 ### Named Rules
-**The Quiet Container Label Rule.** Sub-panel labels inside a workspace sit at `13px–14px` in muted ink so the user's tasks and projects outrank the box title.
+**The Open Section Rule.** A list section has no container, so its heading is `17px` ink, its first row starts with a hairline, and sections are `36px` apart.
 **The Tabular Number Rule.** Every count, percentage, RM currency figure, and video metric applies `font-variant-numeric: tabular-nums`.
 
 ## Layout
 
 Desktop uses a `232px` sticky left rail beside a fluid main workspace (`max-width: 1380px`, `clamp(22px, 3vw, 36px)` vertical and `clamp(20px, 3.6vw, 48px)` horizontal padding).
-- On `#overview` ("今天"), content stacks in three clear bands: top date + quick-capture header, full-width 7-day `三域节奏条`, and a 3-column equal-width domain grid (`repeat(3, minmax(0, 1fr))`, `18px` gap).
+- On `#overview` ("今天"), content stacks in three bands: date + quick capture, the week timeline, and a 3-column domain grid with no boxes (a top hairline marks each column).
+- Each domain leads with what it is for: `工作` leads with the task list and shows projects as rows; `自己的兴趣` leads with the project wall; `想从事的行业` leads with the production pipeline.
+- Reading pages (`待办`, `笔记`, `灵感`, `Skill`, `目标`, `回顾`, `设置`) cap at `920px` so row actions stay near their text.
 - At `<=1120px`, the 3-column domain grid reflows to 2 columns; at `<=900px` it stacks to 1 column; at `<=760px`, the left rail transforms into a fixed bottom 5-slot tab bar (`今天`, 3 core domains, `更多` popover) respecting `env(safe-area-inset-bottom)` with zero horizontal scroll at `390px`.
 
 ## Elevation & Depth
@@ -153,7 +156,7 @@ Surfaces are strictly flat at rest. Hierarchy comes from tonal contrast between 
 
 ## Shapes
 
-Outer cards, rhythm banner, and the top quick-capture bar use `12px` corners; nested kanban columns and project tiles use `10px`; buttons, inputs, and nav pills use `8px`; small badges use `6px`; checkboxes use crisp `4px` rounded squares (`18px × 18px`). Nested radii are always smaller than their parent container.
+Project cards, kanban columns, and the top quick-capture bar use `12px` corners; buttons, inputs, and nav pills use `8px`; small badges use `6px`; checkboxes use crisp `4px` rounded squares (`18px × 18px`). Nested radii are always smaller than their parent container.
 
 ## Components
 
@@ -163,7 +166,8 @@ Outer cards, rhythm banner, and the top quick-capture bar use `12px` corners; ne
 - **Secondary:** Card background with `1px solid` `--line2`, shifting to `--soft` on hover.
 
 ### Cards / Containers
-- **Corner Style:** `12px` outer radius, `22px` internal padding on domain cards.
+- **Use:** Project cards, video cards and dialogs only. Projects with a screenshot show it at `8/5`; projects without one use a compact card, never a grey placeholder.
+- **Corner Style:** `12px` outer radius.
 - **Background:** `--card` (`#ffffff` / `#141618`) over `--bg` (`#fafafa` / `#0c0d0e`).
 - **Border:** `1px solid var(--line)`, zero shadow.
 
@@ -174,8 +178,16 @@ Outer cards, rhythm banner, and the top quick-capture bar use `12px` corners; ne
 ### Navigation
 - **Desktop:** `232px` borderless rail on `--bg`, `14px` items (`40px` height, `8px` radius), active item highlighted via `--rail-on` (`#ebebea` / `#1e2227`) and `600` weight, domain rows marked with `8px` semantic dots and right-aligned tabular counts, `+ 添加领域` inline action below, `每周回顾` and `设置 · 黎记同步` anchored at the bottom.
 
-### Three-Domain Rhythm Matrix (`三域节奏条`)
-- Full-width card pairing domain legend links (with weekly totals) on the left against a 7-column (`周一`–`周日`, `max-width: 620px`) dot matrix on the right; each weekday renders 3 rows of `7px` dots (`--dot-off` `#dcdce0` light / `#2e333b` dark when inactive) encoding daily activity across Work, Personal Interests, and Target Industry.
+### Back Bar
+- Every page except `今天` has a sticky `44px` bar whose first item is a chevron plus the name of the page it returns to. Going back restores the scroll position. The current page title fades in beside it once the `h1` has scrolled away.
+- The destination is where the user came from; with no history it is the parent page. Deleted projects and domains are skipped. An open dialog takes one history step, so Back closes it first.
+
+### Domain Tabs
+- Sub-pages of one domain share a tab row under the title (`概览` first). The active tab has a `2px` underline in the domain colour. Add new sub-pages to `TABS`; the rail highlight and the parent page follow from it.
+
+### Week Timeline (`本周时间轨`)
+- One horizontal track per domain, seven day columns. A day with activity shows a block in the domain colour; its thickness steps up from 1 to 4 actions. Today's column sits on `--soft`; future days are dashed.
+- The heading above it is one plain sentence that says which domain the week leans towards (`weekLine`). On phones each domain name sits above its track.
 
 ## Do's and Don'ts
 
@@ -186,5 +198,6 @@ Outer cards, rhythm banner, and the top quick-capture bar use `12px` corners; ne
 
 ### Don't:
 - **Don't** reintroduce a dark or colored left sidebar in light mode, or split the workbench back into 10+ flat tool links in primary navigation.
+- **Don't** wrap a list in a card, or add `→` to link text.
 - **Don't** use Unicode emoji as UI icons, eyebrow kickers above headings, `>1px` colored left borders, or colored `box-shadow` focus glows.
 - **Don't** use empty-state clichés like `暂无数据`; always state what the user can do next in plain, friendly Chinese.
