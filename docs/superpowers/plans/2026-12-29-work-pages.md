@@ -21,4 +21,5 @@
 - [x] 2. 汇报、等回复、工作记录认得没分页。测试 `dev/test-days.js`
 - [x] 3. 路由认得没分页的 `notes:work`、`projects:work`。测试 `dev/test-nav.js`
 - [x] 4. 页面：没分页的「工作」、加一页、改名、删除、三页以上的 ⇄
-- [x] 5. 浏览器走一遍，更新 README、PRODUCT、DESIGN、`dev/`，`sw.js` 的 `V` 加一
+- [x] 5. 「短视频」可以改名、删除、再加，新用户没有：`videoOn()`、`videoName()`。测试 `dev/test-domains.js`、`dev/test-nav.js`
+- [x] 6. 浏览器走一遍，更新 README、PRODUCT、DESIGN、`dev/`，`sw.js` 的 `V` 加一

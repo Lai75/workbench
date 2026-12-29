@@ -1452,6 +1452,9 @@ function allPages(){ // 删掉的也在，off 是 true
 const livePages = () => allPages().filter(x => !x.off);
 const sides = () => livePages().map(x => [x.id, x.name]);
 const sideName = id => livePages().find(x => x.id === id)?.name || '';
+// 「想发展的」里的视频那页也一样：以前写死叫短视频，现在加了才有，能改名、删掉，视频资料不动
+const videoOn = () => { const v = settings().videoPage; return v ? !v.off : oldUser || videos().length > 0; };
+const videoName = () => settings().videoPage?.name || '短视频';
 // 没分页时整个工作就是 work
 const workKey = side => side ? 'work:' + side : 'work';
 const workKeys = () => { const all = sides(); return all.length ? all.map(([k, n]) => [workKey(k), n]) : [['work', findDomain('work').name]]; };
@@ -1488,7 +1491,7 @@ const listOpts = () => Object.entries(LISTS).flatMap(([k, v]) => k === 'work' ? 
 // 名字夹在中文里：英文的两边空一格
 const pad = n => (/^\w/.test(n) ? ' ' : '') + n + (/[\w)]$/.test(n) ? ' ' : '');
 /* 归类-结束 */
-const devSubs = () => [['video', '短视频', '#domain-industry:video', videos().filter(v => v.stage !== 'posted').length],
+const devSubs = () => [...(videoOn() ? [['video', videoName(), '#domain-industry:video', videos().filter(v => v.stage !== 'posted').length]] : []),
   ...tracks().map(p => [p.id, p.name, '#proj-' + p.id, (p.tasks || []).filter(t => t.status !== 'done').length])];
 // 手机没有侧栏，子页在页面上方切换
 const subTabs = (name, items, extra = '') => `<nav class="seg subtabs" aria-label="${esc(name)}">${items.map(([href, t, on]) => `<a href="${esc(href)}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${esc(t)}</a>`).join('')}${extra}</nav>`;
@@ -1510,15 +1513,28 @@ function domainCount(domId){
 // 「想发展的」里的方向。就是归在这个领域的项目，任务、进度、同步都沿用项目的
 const tracks = () => projLines(projects().filter(p => projDomain(p) === 'industry').reverse());
 function openTrack(){
+  const n = videos().length, ask = !videoOn(); // 视频只有一页，有了就不问
   openForm('加一个方向', [
     {k: 'name', label: '想发展什么', req: true},
+    ...(ask ? [{k: 'type', label: '放什么', type: 'select', opts: [['', '一般（一步一步做）'], ['video', `视频（选题到发布、播放数据${n ? `，原来的 ${n} 条还在` : ''}）`]]}] : []),
     {k: 'first', label: '第一步做什么'}
   ], v => {
+    if(!v.name) return false;
+    if(v.type === 'video'){
+      if(v.first){ videos().unshift({id: uid(), title: v.first, stage: 'idea', at: todayStr()}); persist('station-videos'); }
+      putVideo({name: v.name, off: false}); location.hash = 'domain-industry:video'; toast(`已加上「${v.name}」`); return;
+    }
     const id = uid();
     projects().unshift({id, name: v.name, domain: 'industry', picked: true, kind: 'dev', cat: '发展', status: 'dev', progress: 0, next: '', start: todayStr(),
       tasks: v.first ? [{id: uid(), title: v.first, status: 'todo', at: todayStr()}] : [], bugs: [], versions: []});
     persist('station-projects'); location.hash = 'proj-' + id; toast(`已加上「${v.name}」`);
   });
+}
+function putVideo(change){ settings().videoPage = {...settings().videoPage, ...change}; persist('station-settings'); }
+const renameVideo = () => openForm('改名', [{k: 'name', label: '名字', value: videoName(), req: true}], ({name}) => { if(!name) return false; putVideo({name}); toast('已改名'); });
+function dropVideo(){
+  putVideo({off: true}); location.hash = 'domain-industry';
+  toast(`已删除「${videoName()}」，里面的视频还在`, () => { putVideo({off: false}); location.hash = 'domain-industry:video'; });
 }
 function addDomainQuickItem(domId, text){
   text = text.trim(); if(!text) return false;
@@ -1544,7 +1560,7 @@ function addDomainQuickItem(domId, text){
   }
   if(domId === 'industry'){
     videos().unshift({id: uid(), title: text, stage: 'idea', at: todayStr()});
-    log(`新短视频选题「${text}」`, 'var(--yellow)'); persist('station-videos'); toast('已加入短视频选题池');
+    log(`新${pad(videoName())}选题「${text}」`, 'var(--yellow)'); persist('station-videos'); toast(`已加入${pad(videoName())}选题池`);
     return true;
   }
   if(domId === 'life' || domId === 'study'){
@@ -1702,6 +1718,7 @@ function domainLines(){
     if(d.id === 'work') return workKeys().map(([k, n]) => { const c = weekLogs(k.slice(5), 0).length; return line('#domain-' + k, d, n, c ? `这周记了 ${c} 条` : '这周还没记'); }).join('');
     const live = liveProjects(d.id), href = '#domain-' + d.id;
     if(d.id === 'study'){ const x = near('study'); return line(href, d, d.name, x ? `${x.x.title} ${daysText(x.n)}` : `${live} 个项目在推进`); }
+    if(d.id === 'industry' && !videoOn()){ const n = tracks().filter(isActive).length; return line('#domain-industry', d, d.name, n ? `${n} 个方向在推进` : '还没有方向'); }
     if(d.id === 'industry'){ const v = videos().filter(v => v.stage !== 'posted'), next = v.filter(v => v.due).sort((a, b) => a.due.localeCompare(b.due))[0];
       return line('#domain-industry', d, d.name, next ? `${next.title} ${dueLabel(next.due)[0]}` : `${v.length} 条视频在做`); }
     if(d.id === 'life'){ const x = near('life'); return line(href, d, d.name, x ? `${x.x.title} ${daysText(x.n)}` : `每月 ${money(svcTotals().m)}`); }
@@ -1715,7 +1732,7 @@ function renderOverview(){
   $('ovDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${dows[dow]}`;
   const doms = allDomains(), prevDom = $('ovCapDom').value || workKeys()[0][0];
   const opt = (v, t) => `<option value="${esc(v)}" ${v === prevDom ? 'selected' : ''}>${esc(t)}</option>`;
-  $('ovCapDom').innerHTML = doms.map(d => d.id === 'work' ? workKeys().map(([k, n]) => opt(k, pad(n).trimStart() + '待办')).join('') : d.id === 'industry' ? opt(d.id, '短视频选题') + tracks().filter(isActive).map(p => opt('proj:' + p.id, p.name)).join('') : opt(d.id, {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] && d.name === CORE_DOMAINS.find(c => c.id === d.id).name ? {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] : d.name)).join('');
+  $('ovCapDom').innerHTML = doms.map(d => d.id === 'work' ? workKeys().map(([k, n]) => opt(k, pad(n).trimStart() + '待办')).join('') : d.id === 'industry' ? (videoOn() ? opt(d.id, pad(videoName()).trimStart() + '选题') : '') + tracks().filter(isActive).map(p => opt('proj:' + p.id, p.name)).join('') : opt(d.id, {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] && d.name === CORE_DOMAINS.find(c => c.id === d.id).name ? {study: '学业待办', life: '生活待办', interest: '灵感'}[d.id] : d.name)).join('');
 
 
   const wk = wkOf(0);
@@ -1742,7 +1759,7 @@ function renderOverview(){
 function weekHtml(){
   const by = {}, add = (n, x) => { if(n !== null && n <= 6) (by[Math.max(0, n)] = by[Math.max(0, n)] || []).push({...x, late: n < 0}); };
   dates().filter(x => x.date).forEach(x => { const n = daysFromToday(nextDay(x)); if(n >= 0) add(n, {dom: dateDom(x), t: x.title, href: '#domain-' + dateDom(x)}); });
-  videos().filter(v => v.stage !== 'posted').forEach(v => add(daysFromToday(v.due), {dom: 'industry', t: v.title, href: '#domain-industry:video'}));
+  if(videoOn()) videos().filter(v => v.stage !== 'posted').forEach(v => add(daysFromToday(v.due), {dom: 'industry', t: v.title, href: '#domain-industry:video'}));
   svcTotals().soon.forEach(x => add(daysFromToday(x.renew), {dom: 'life', t: x.name + ' 续费', href: '#services'}));
   const day = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
   for(let i = 0; i < 7; i++) classesOn(day(i).getDay() || 7).forEach(c => add(i, {dom: 'study', t: `${c.start} ${c.title}`, href: '#domain-study', cls: 1}));
@@ -1881,7 +1898,6 @@ function wallCard(p){
     <div class="wf"><a class="t" href="#proj-${esc(p.id)}">${esc(p.name)}</a>${domBtn(p.id, 'study')}<span class="pill" style="--c:${st[2]}">${stName(p, st)}</span>
     ${isActive(p) && p.next ? `<span class="nx">下一步：${esc(p.next)}</span>` : ''}${isActive(p) && (projProg(p) || p.tasks?.length) ? `<span class="bar" role="img" aria-label="完成 ${projProg(p)}%"><i style="width:${projProg(p)}%"></i></span>` : ''}</div></article>`;
 }
-const domHead = (dom, btns = '') => `<div class="ph"><div><h1>${esc(dom.name)}</h1>${!dom.core && dom.sub ? `<p>${esc(dom.sub)}</p>` : ''}</div><div class="hstack"><button class="btn" type="button" data-act="dom-edit" data-dom="${esc(dom.id)}">${dom.core ? '名字和颜色' : '编辑领域'}</button>${btns}</div></div>`;
 /* 板块-开始（dev/test-board.js 会抠这一段出来跑） */
 const WIDTHS = ['l', 'r', 'full'];
 // 排过的照排的；没排过的、后来新加的，跟在它原本前一块的后面
@@ -2019,14 +2035,14 @@ function drawDomainSpace(){
         ['links', '常用链接', pbox({title: '常用链接', n: links.length, add: `data-act="wlink-add" data-side="${esc(k)}"`, rows: links.map(linkLine).join(''), empty: '还没有链接'}), 'r']], {...dom, page: k})}`;
     return;
   }
-  if(id === 'industry'){ // 想发展的主页：短视频和每个方向各一格
+  if(id === 'industry'){ // 想发展的主页：视频和每个方向各一格
     const vs = videos().filter(v => v.stage !== 'posted').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')), stage = Object.fromEntries(VSTAGE);
     const vrow = v => { const due = dueLabel(v.due); return `<div class="lrow"><a class="t" href="#domain-industry:video">${esc(v.title)}</a><span class="side-t"><span>${stage[v.stage] || ''}</span>${due ? `<span style="color:${due[1]}">${due[0]}</span>` : ''}</span></div>`; };
     const more = (n, href, unit) => n > 0 ? `<a class="lrow more" href="${esc(href)}">还有 ${n} ${unit}</a>` : '';
     const track = (p, i) => { const ts = (p.tasks || []).filter(t => t.status !== 'done'), href = '#proj-' + p.id, link = t => `<a class="lrow" href="${esc(href)}"><span class="t">${t}</span></a>`;
-      return ['proj-' + p.id, p.name, pbox({title: esc(p.name), n: ts.length, all: `href="${esc(href)}"`, allText: '打开', empty: '还没有下一步', rows: (p.next && isActive(p) ? link('下一步：' + esc(p.next)) : '') + ts.slice(0, 4).map(t => link(esc(t.title))).join('') + more(ts.length - 4, href, '件')}), i % 2 ? 'l' : 'r']; };
-    box.innerHTML = `${boardHead(dom, '<button class="btn primary" type="button" data-act="track-add">加一个方向</button>')}${devTabs('')}
-      ${board([['video', '短视频', pbox({title: '短视频', n: vs.length, all: 'href="#domain-industry:video"', allText: '打开', add: 'data-new="video"', rows: vs.slice(0, 5).map(vrow).join('') + more(vs.length - 5, '#domain-industry:video', '条'), empty: '没有在做的视频'}), 'l'],
+      return ['proj-' + p.id, p.name, pbox({title: esc(p.name), n: ts.length, all: `href="${esc(href)}"`, allText: '打开', empty: '还没有下一步', rows: (p.next && isActive(p) ? link('下一步：' + esc(p.next)) : '') + ts.slice(0, 4).map(t => link(esc(t.title))).join('') + more(ts.length - 4, href, '件')}), (i + videoOn()) % 2 ? 'r' : 'l']; };
+    box.innerHTML = `${boardHead(dom, '<button class="btn primary" type="button" data-act="track-add">加一个方向</button>')}${devTabs('')}${devSubs().length ? '' : '<div class="box empty">还没有方向</div>'}
+      ${board([...(videoOn() ? [['video', videoName(), pbox({title: esc(videoName()), n: vs.length, all: 'href="#domain-industry:video"', allText: '打开', add: 'data-new="video"', rows: vs.slice(0, 5).map(vrow).join('') + more(vs.length - 5, '#domain-industry:video', '条'), empty: '没有在做的视频'}), 'l']] : []),
         ...tracks().map(track), notesB, ['more', '入口按钮', entries([notesLink('industry')]), 'full']], dom)}`;
     return;
   }
@@ -2766,13 +2782,13 @@ const scopeOf = h => SCOPED.includes(h.split(':')[0]) ? h.split(':').slice(1).jo
 const scopeOk = (page, key) => (key !== 'work' || !sides().length) && key !== 'industry:video' && hasDomain(key) && (page !== 'goals' || /^(life$|study$|d-)/.test(key));
 const keyPage = key => 'domain-' + key;
 const PAGE_NAME = {overview: '今天', todos: '待办', projects: '项目', services: '服务与费用', notes: '笔记', skills: 'Skill', ideas: '灵感箱', videos: '短视频', goals: '目标', review: '每周回顾', prefs: '设置'};
-const hasDomain = id => id === 'industry:video' ? true : id.startsWith('work:') ? sides().some(([k]) => 'work:' + k === id) : allDomains().some(d => d.id === id);
+const hasDomain = id => id === 'industry:video' ? videoOn() : id.startsWith('work:') ? sides().some(([k]) => 'work:' + k === id) : allDomains().some(d => d.id === id);
 // 网址里的 # 换成一定存在的页面；works 是旧书签
 function pageHash(h){
   if(h.startsWith('proj-')) return h;
-  if(h === 'videos') return 'domain-industry:video'; // 以前有两页短视频，合成一页
+  if(h === 'videos') h = 'domain-industry:video'; // 以前有两页短视频，合成一页
   if(h.startsWith('domain-') && hasDomain(h.slice(7))) return h;
-  if(h.startsWith('domain-')) return 'domain-work';
+  if(h.startsWith('domain-')) return h === 'domain-industry:video' ? 'domain-industry' : 'domain-work';
   if(h === 'works' || h === 'proj') return 'projects';
   const page = h.split(':')[0];
   if(h === 'projects:interest') return 'domain-interest'; // 项目清单合进了兴趣主页
@@ -2782,7 +2798,7 @@ function pageHash(h){
 }
 function pageName(h){
   if(h.startsWith('proj-')) return findProj(h.slice(5))?.name || '项目';
-  if(h === 'domain-industry:video') return '短视频';
+  if(h === 'domain-industry:video') return videoName();
   if(h.startsWith('domain-work:')) return sides().find(([k]) => 'domain-work:' + k === h)?.[1] || '工作';
   if(h.startsWith('domain-')) return allDomains().find(d => d.id === h.slice(7))?.name || '领域';
   const page = h.split(':')[0], name = scopeOf(h) && pageName('domain-' + scopeOf(h));
@@ -3260,7 +3276,7 @@ const vRate = v => +v.views ? ((+v.likes || 0) + (+v.comments || 0)) / v.views :
 // 发布超过 2 天还没填播放数
 const needsData = v => v.views == null && v.postedAt && daysFromToday(v.postedAt) <= -2;
 function renderVideos(){
-  $('vidHead').innerHTML = domHead({...findDomain('industry'), name: '短视频'}, '<button class="btn primary" type="button" data-new="video">新视频</button>') + devTabs('video');
+  $('vidHead').innerHTML = `<div class="ph"><h1>${esc(videoName())}</h1><div class="hstack"><button class="btn" type="button" data-act="video-edit">改名</button><button class="btn" type="button" data-act="video-del">删除</button><button class="btn primary" type="button" data-new="video">新视频</button></div></div>` + devTabs('video');
   $('vidMore').innerHTML = entries([notesLink('industry')]);
   const list = videos(), posted = list.filter(v => v.stage === 'posted');
   const wk = weekRange(0), d30 = localDate(new Date(Date.now() - 30 * 864e5));
@@ -3523,6 +3539,8 @@ document.addEventListener('click', async e => {
   if(act === 'dom-note') openNote(null, '', b.dataset.dom);
   if(act === 'dom-proj') openProj(null, b.dataset.dom);
   if(act === 'track-add') openTrack();
+  if(act === 'video-edit') renameVideo();
+  if(act === 'video-del') dropVideo();
   if(act === 'dom-iproj'){ const item = ideas().find(x => x.id === b.dataset.iid); if(item) ideaToProject(item); }
   if(act === 'dom-edit'){ const d = allDomains().find(x => x.id === b.dataset.dom); if(d) openDomainModal(d); }
   if(act === 'dom-del'){
@@ -3576,7 +3594,7 @@ document.addEventListener('visibilitychange', () => { if(document.visibilityStat
 const cmdPages = () => [
   ...domOpts().map(([k, n]) => ({p: 'domain-' + k, label: n})),
   ...(sides().length ? [{p: 'domain-work', label: findDomain('work').name}] : []), {p: 'overview', label: '今天'}, {p: 'todos', label: '待办'}, {p: 'projects', label: '全部项目'}, {p: 'ideas', label: '灵感箱'},
-  {p: 'domain-industry:video', label: '短视频'}, {p: 'goals', label: '全部目标'}, {p: 'notes', label: '全部笔记'},
+  ...(videoOn() ? [{p: 'domain-industry:video', label: videoName()}] : []), {p: 'goals', label: '全部目标'}, {p: 'notes', label: '全部笔记'},
   {p: 'skills', label: 'Skill'}, {p: 'services', label: '服务与费用'}, {p: 'review', label: '每周回顾'}, {p: 'prefs', label: '设置'}
 ];
 let cmdItems = [], cmdAt = 0;
@@ -3589,7 +3607,7 @@ function cmdBuild(q){
     out.push({w: `记成学业待办：<b>${esc(t)}</b>`, h: '学业', run: () => addDomainQuickItem('study', t)});
     out.push({w: `记成生活待办：<b>${esc(t)}</b>`, h: '生活', run: () => addDomainQuickItem('life', t)});
     tracks().filter(isActive).forEach(p => out.push({w: `加到「${esc(p.name)}」：<b>${esc(t)}</b>`, h: '下一步', run: () => addDomainQuickItem('proj:' + p.id, t)}));
-    out.push({w: `记成视频选题：<b>${esc(t)}</b>`, h: '短视频', run: () => addDomainQuickItem('industry', t)});
+    if(videoOn()) out.push({w: `记成视频选题：<b>${esc(t)}</b>`, h: esc(videoName()), run: () => addDomainQuickItem('industry', t)});
   }
   const hit = x => x.label.toLowerCase().includes(low);
   cmdPages().filter(x => !t || hit(x)).forEach(x => out.push({w: esc(x.label), h: '跳转', run: () => location.hash = x.p}));

@@ -3,8 +3,8 @@ const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const i = src.indexOf('/* 归类-开始'), j = src.indexOf('/* 归类-结束 */');
 assert.ok(i >= 0 && j > i, 'index.html 里找不到归类那一段');
-const ctx = vm.createContext({st: {domains: [{id: 'd-1', name: '健康', color: '#e11d48'}]}, ps: [], tasks: [], ns: [], is: [], wl: [], wt: [], stamps: {}, loggedIn: true, todoKnown: true});
-vm.runInContext(`const settings = () => st, projects = () => ps, notes = () => ns, ideas = () => is, worklog = () => wl, waits = () => wt, STAMPS = 'station-stamps', store = {get: (k, f) => k === STAMPS ? stamps : f}, byDue = () => 0, dueLabel = () => null;
+const ctx = vm.createContext({st: {domains: [{id: 'd-1', name: '健康', color: '#e11d48'}]}, ps: [], tasks: [], ns: [], is: [], wl: [], wt: [], vs: [], stamps: {}, loggedIn: true, todoKnown: true});
+vm.runInContext(`const settings = () => st, projects = () => ps, notes = () => ns, ideas = () => is, worklog = () => wl, waits = () => wt, videos = () => vs, STAMPS = 'station-stamps', store = {get: (k, f) => k === STAMPS ? stamps : f}, byDue = () => 0, dueLabel = () => null;
 const LISTS = {inbox: ['收件箱'], work: ['工作'], life: ['生活'], study: ['学习']};
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
@@ -36,7 +36,12 @@ for(const [box, x] of [[ctx.ps, {side: 'space'}], [ctx.wl, {side: 'bts', at: day
 for(const k of ['side-t9', 'board-work:bts']){ ctx.st[k] = k === 'side-t9' ? 'space' : []; assert.equal(look(), true, k); delete ctx.st[k]; }
 ctx.st['side-t9'] = 'w-1'; assert.equal(look(), false); delete ctx.st['side-t9'];
 ctx.st.workLinks = [{title: 'x', side: 'bts'}]; assert.equal(look(), true); delete ctx.st.workLinks;
-ctx.stamps['station-goals'] = {g: -old}; assert.equal(look(), true);
+// 短视频也一样：新用户没有，加了才有；已经记过视频的、以前就在用的照旧有
+assert.equal(look(), false); assert.equal(run('videoOn'), false); ctx.vs.push({id: 'v'}); assert.equal(run('videoOn'), true);
+ctx.st.videoPage = {name: 'Vlog', off: true}; assert.equal(run('videoOn'), false); ctx.st.videoPage.off = false; assert.deepEqual([run('videoOn'), run('videoName')], [true, 'Vlog']);
+delete ctx.st.videoPage; ctx.vs.length = 0; assert.equal(run('videoOn'), false);
+ctx.stamps['station-goals'] = {g: -old}; assert.equal(look(), true); assert.deepEqual([run('videoOn'), run('videoName')], [true, '短视频']);
+ctx.st.videoPage = {off: true}; assert.equal(run('videoOn'), false); delete ctx.st.videoPage;
 ctx.wl.length = ctx.ns.length = 0;
 assert.deepEqual(run('sides'), [['bts', 'BTS'], ['space', 'Space']]);
 // 新设备没登录时先加了一页，登录后 BTS 和 Space 还在前面；改过名、删过的盖在原来的上面
