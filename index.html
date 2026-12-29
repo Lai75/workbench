@@ -1437,8 +1437,24 @@ function dropVideo(){
   putVideo({off: true}); location.hash = 'domain-industry';
   toast(`已删除「${videoName()}」，里面的视频还在`, () => { putVideo({off: false}); location.hash = 'domain-industry:video'; });
 }
+/* 随手记-开始（dev/test-capture.js 会抠这一段出来跑） */
+// 随手记能记到哪里：[记到哪, 名字]，顺序和侧栏一样。工作记进工作记录，学业和生活记成笔记
+const captureTo = () => allDomains().flatMap(d => d.id === 'work' ? workKeys().map(([k, n]) => [k, pad(n).trimStart() + (k === 'work' ? '记录' : '工作记录')])
+  : d.id === 'study' || d.id === 'life' ? [[d.id, pad(d.name).trimStart() + '笔记']]
+  : d.id === 'industry' ? [...(videoOn() ? [[d.id, pad(videoName()).trimStart() + '选题']] : []), ...tracks().filter(isActive).map(p => ['proj:' + p.id, p.name])]
+  : [[d.id, d.id === 'interest' && d.name === CORE_DOMAINS.find(c => c.id === d.id).name ? '灵感' : d.name]]);
+function addLog(text, side){ worklog().push({id: uid(), text, side, date: todayStr(), at: Date.now()}); persist('station-worklog'); }
 function addDomainQuickItem(domId, text){
   text = text.trim(); if(!text) return false;
+  if(/^work(:|$)/.test(domId)){
+    const side = domId.slice(5);
+    addLog(text, side); toast(`已记进${pad(sideName(side))}工作记录`); return true;
+  }
+  if(domId === 'study' || domId === 'life'){
+    const at = Date.now();
+    notes().unshift({id: uid(), at, title: text, domain: domId, body: '', remark: '', project: '', tags: [], upd: at});
+    log(`写了笔记「${text}」`, 'var(--blue)'); persist('station-notes'); toast(`已记进${pad(findDomain(domId).name)}笔记`); return true;
+  }
   if(domId.startsWith('proj:')){
     const p = findProj(domId.slice(5)); if(!p) return false;
     (p.tasks = p.tasks || []).push({id: uid(), title: text, status: 'todo', at: todayStr()});
@@ -1456,6 +1472,7 @@ function addDomainQuickItem(domId, text){
   persist('station-ideas'); toast(`已记入「${findDomain(domId).name}」`);
   return true;
 }
+/* 随手记-结束 */
 
 // 两页以上才问放哪一页
 const sideField = value => sides().length > 1 ? [{k: 'side', label: '哪一页', type: 'select', value, opts: sides()}] : [];
@@ -1607,11 +1624,8 @@ function areasHtml(){
 function renderOverview(){
   const now = new Date(), dow = now.getDay(), dows = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
   $('ovDate').textContent = `${now.getMonth() + 1}月${now.getDate()}日 ${dows[dow]}`;
-  const doms = allDomains(), prevDom = $('ovCapDom').value;
-  const opt = (v, t) => `<option value="${esc(v)}" ${v === prevDom ? 'selected' : ''}>${esc(t)}</option>`;
-  $('ovCapDom').innerHTML = doms.filter(d => !['work', 'study', 'life'].includes(d.id)).map(d => d.id !== 'industry' ? opt(d.id, d.id === 'interest' && d.name === CORE_DOMAINS.find(c => c.id === d.id).name ? '灵感' : d.name)
-    : (videoOn() ? opt(d.id, pad(videoName()).trimStart() + '选题') : '') + tracks().filter(isActive).map(p => opt('proj:' + p.id, p.name)).join('')).join('');
-
+  const prevDom = $('ovCapDom').value;
+  $('ovCapDom').innerHTML = captureTo().map(([v, t]) => `<option value="${esc(v)}" ${v === prevDom ? 'selected' : ''}>${esc(t)}</option>`).join('');
 
   const wk = wkOf(0);
   const stuck = allSteps().filter(x => x.st.week === wk && isStuck(x.st)).length;
@@ -3298,7 +3312,7 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   const inp = lf.querySelector('input'), text = inp.value.trim(), side = lf.dataset.log; if(!text) return;
   inp.value = ''; ui.logw = 0;
-  worklog().push({id: uid(), text, side, date: todayStr(), at: Date.now()}); persist('station-worklog');
+  addLog(text, side);
   document.querySelector(`form[data-log="${side}"] input`)?.focus();
 });
 document.addEventListener('submit', e => {
@@ -3412,6 +3426,7 @@ function cmdBuild(q){
   const t = q.trim(), low = t.toLowerCase(), out = [];
   if(t){
     out.push({w: `记成灵感：<b>${esc(t)}</b>`, h: '兴趣', run: () => addDomainQuickItem('interest', t)});
+    captureTo().filter(([k]) => /^(work|study|life)/.test(k)).forEach(([k, n]) => out.push({w: `记进${esc(pad(n))}：<b>${esc(t)}</b>`, h: esc(findDomain(k).name), run: () => addDomainQuickItem(k, t)}));
     tracks().filter(isActive).forEach(p => out.push({w: `加到「${esc(p.name)}」：<b>${esc(t)}</b>`, h: '下一步', run: () => addDomainQuickItem('proj:' + p.id, t)}));
     if(videoOn()) out.push({w: `记成视频选题：<b>${esc(t)}</b>`, h: esc(videoName()), run: () => addDomainQuickItem('industry', t)});
   }
