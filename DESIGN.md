@@ -78,7 +78,7 @@ components:
 The user sorts life into areas, so colour is the map. Each area owns one hue, and opening an area turns the whole page (rail, ground, cards, buttons, progress) to that hue. The user knows where they are before reading a word. No surface is pure white or pure black.
 
 **Key Characteristics:**
-- `今天` opens with a 7-day strip (classes, dates, videos, renewals; hidden when empty), then one block per area in that area's own hue (`.tone`): active projects with the next step, replies being waited for, coming dates, goals, monthly cost. Each kind shows 3 or 4 rows, then `还有 N 个`. Areas with nothing share one last block, one line each. It is read-only: every row is a link.
+- `今天` opens with `先做这几件` (at most 3 urgent items picked by `urgent()`: due soon, replies waited on for 3+ days, stuck steps; hidden when empty; an item shown there is not listed again in its area block), then a 7-day strip (classes, dates, videos, renewals; hidden when empty), then one block per area in that area's own hue (`.tone`): active projects with the next step, replies being waited for, coming dates, goals, monthly cost. Each kind shows 3 or 4 rows, then `还有 N 个`. Areas with nothing share one last block, one line each. It is read-only: every row is a link.
 - Every area can take any of the 12 hues in `PALETTE`, picked in the area's edit form and stored as `hue`. The hues above are only defaults, so never hard-code an area's colour.
 - Dark is the default (`<html data-theme="dark">`). The user can pick light in 设置; it is stored per device in `localStorage["wb-look"]`, is not synced, and does not follow the system.
 - An area page shows only what that area needs. Things every area has (notes, goals) are a single `.entries` button that opens the shared page already filtered. Never repeat a notes panel per area. There are no todos anywhere in the app; those live in 黎记.
@@ -132,7 +132,7 @@ Custom areas map their stored colour to a hue in `DOM_HUES`.
 ## Layout
 
 Desktop uses a `232px` sticky left rail beside a fluid main workspace (`max-width: 1380px`, `clamp(22px, 3vw, 36px)` vertical and `clamp(20px, 3.6vw, 48px)` horizontal padding).
-- `今天`: date and quick capture, the 7-day strip, then area blocks in two equal columns (same height per row; a last block on its own takes the full row). On phones the strip comes last.
+- `今天`: date and quick capture, the urgent items, the 7-day strip, then area blocks in two columns (`.ovcol`; content height, each block goes to the shorter column). On phones the strip comes last.
 - Area pages: two columns of panels, `16px` gap.
 - At `<=900px` both become one column. At `<=760px` the rail becomes a fixed bottom bar (`今天`, five areas, `更多`), with no horizontal scroll at `390px`.
 - Every page except `今天` has a sticky back link at the top. It returns to the page the user came from, or to the parent area.

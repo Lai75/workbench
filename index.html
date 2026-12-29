@@ -187,9 +187,17 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .wday.now .wit{font-size:14px;padding:6px 11px}
 .wmore{font-size:13px;color:var(--faint)}
 
-/* 今天：每个领域一块，用自己的颜色；同一排一样高，落单的占整排 */
+/* 今天：最急的几件 */
+#ovTop h2{margin:0 0 10px;font-size:18px;font-weight:700}
+.tops{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:16px}
+.top1{display:flex;flex-direction:column;gap:8px;min-width:0;padding:14px 18px 16px;background:var(--block);color:var(--ink);border-radius:var(--r-lg);text-decoration:none}
+.top1 .fr{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);min-width:0}.top1 .fr>span:last-of-type{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top1 .dom-dot{margin:0}.top1 b{margin-left:auto;min-width:0;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}.top1 b.late{color:light-dark(#8a1408,#ffb3a6)}
+.top1 .t{font-size:16px;font-weight:600;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.top1:hover .t{text-decoration:underline;text-underline-offset:3px}
+#ovMoodWrap .ov-pill{max-width:100%}.ov-pill span{max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+/* 今天：每个领域一块，用自己的颜色；两栏，高度照内容 */
 .ovs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.ovs>*{display:grid;min-width:0;color:var(--ink)}.ovs>:last-child:nth-child(odd){grid-column:1/-1}
+.ovcol{display:grid;gap:16px;align-content:start;min-width:0}.ovcol:only-child{grid-column:1/-1}.ovcol>*{display:grid;min-width:0;color:var(--ink)}
 .ovs h2 a{display:inline-flex;align-items:center;gap:6px}.ovs h2 .dom-dot{margin:0 4px 0 0}.ovs h2 svg{width:15px;height:15px;flex:none}
 .ovs .lrow.pl{grid-template-columns:minmax(0,1fr) fit-content(50%);align-content:start}.ovs .lrow.pl .side-t{flex-wrap:wrap;justify-content:flex-end;gap:0 10px}.ovs .side-t span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .ovs .nx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -666,7 +674,7 @@ details.rv b{font-weight:500;color:var(--muted)}
 @media(max-width:900px){
   .app{grid-template-columns:208px minmax(0,1fr)}
   main{--px:22px;--pt:22px;padding-bottom:64px}
-  .ovs,.cols{grid-template-columns:minmax(0,1fr)}
+  .ovs,.cols{grid-template-columns:minmax(0,1fr)}.ovcol{display:contents}
   .week{grid-template-columns:repeat(3,minmax(0,1fr))}.wday{min-height:0;border-left:0}.wday.now{grid-column:1/-1;border-bottom:1px solid var(--line)}
   .ov-head{flex-direction:column;align-items:stretch}
   .ov-head .cap-bar{max-width:none;width:100%}
@@ -689,6 +697,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   .sum2{grid-template-columns:minmax(0,1fr)}
   .seg.subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
   .side a.open{background:var(--rail-on)}
+  .tops{grid-auto-flow:row;gap:10px}
   .week{grid-template-columns:minmax(0,1fr);order:1}.wday,.wday:first-child{padding:12px 16px}.wday+.wday{border-top:1px solid var(--line)}.wday.now{border-bottom:0}.wday.free{display:none}
   .ov-head{flex-direction:column;align-items:stretch}
   .cap-bar{max-width:100%;min-width:0;width:100%;flex-wrap:wrap;padding:8px 10px}
@@ -758,6 +767,7 @@ details.rv b{font-weight:500;color:var(--muted)}
         </form>
       </div>
       <a class="rv-bar" id="ovReview" href="#review" hidden></a>
+      <section id="ovTop" aria-label="先做这几件" hidden></section>
       <section class="week" id="ovWeek" aria-label="接下来 7 天"></section>
       <div class="ovs" id="ovAreas"></div>
     </section>
@@ -1590,12 +1600,12 @@ function areaGroups(id){
   const group = (max, unit, rows, href = page) => ({max, unit, href, rows});
   const line = p => ({t: p.name, href: '#proj-' + p.id, nx: nextOf(p), side: [projProg(p) ? projProg(p) + '%' : '', id === 'work' ? tag(projSide(p)) : '']});
   const projs = max => group(max, '个项目', byRecent(projects().filter(p => projDomain(p) === id && !isDaily(p) && isActive(p))).map(line));
-  const days = () => group(3, '个日子', dateList(id).filter(x => x.n >= 0).map(({x, n}) => ({t: x.title, href: page, side: [daysText(n)]})));
+  const days = () => group(3, '个日子', dateList(id).filter(x => x.n >= 0).map(({x, n}) => ({src: x, t: x.title, href: page, side: [daysText(n)]})));
   const aims = () => group(3, '个目标', goals().filter(g => goalDomain(g) === id).map(g => [g, goalStats(g)]).filter(([, s]) => !s.total || s.pct < 100)
-    .map(([g, s]) => ({t: g.title, href: '#goals:' + id, nx: goalNext(g)?.title, side: [s.months !== null ? `还剩 ${s.months} 个月` : '', s.state[1] === 'behind' ? [s.state[0], 1] : '']})), '#goals:' + id);
+    .map(([g, s]) => ({step: goalNext(g), t: g.title, href: '#goals:' + id, nx: goalNext(g)?.title, side: [s.months !== null ? `还剩 ${s.months} 个月` : '', s.state[1] === 'behind' ? [s.state[0], 1] : '']})), '#goals:' + id);
   if(id === 'work'){
     const ks = sides().length ? sides().map(x => x[0]) : [''], ps = projs(4);
-    const ws = ks.flatMap(k => waitList(k).map(({x, n}) => ({n, t: x.what, href: '#domain-' + workKey(k), side: [x.who, n ? waitText(n) : '今天开始等', tag(k)]}))).sort((a, b) => b.n - a.n).map(({n, ...x}) => x);
+    const ws = ks.flatMap(k => waitList(k).map(({x, n}) => ({n, src: x, t: x.what, href: '#domain-' + workKey(k), side: [x.who, n ? waitText(n) : '今天开始等', tag(k)]}))).sort((a, b) => b.n - a.n).map(({n, ...x}) => x);
     const cs = ks.map(k => [tag(k), weekLogs(k, 0).length]).filter(x => x[1]);
     return [ps, group(3, '件等回复', ws), group(1, '', cs.length || ps.rows.length || ws.length ? [{t: '这周的工作记录', href: page, side: cs.length ? cs.map(([n, c]) => `${n} ${c} 条`.trim()) : ['还没记']}] : [])];
   }
@@ -1603,22 +1613,45 @@ function areaGroups(id){
   if(id === 'industry'){
     const vs = videoOn() ? videos().filter(v => v.stage !== 'posted').sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999')) : [], stage = Object.fromEntries(VSTAGE);
     const due = d => { const t = dueLabel(d)?.[0]; return daysFromToday(d) < 0 && d ? [t, 1] : t; };
-    return [group(3, '条视频', vs.map(v => ({t: v.title, href: page + ':video', side: [stage[v.stage], due(v.due)]})), page + ':video'),
+    return [group(3, '条视频', vs.map(v => ({src: v, t: v.title, href: page + ':video', side: [stage[v.stage], due(v.due)]})), page + ':video'),
       group(4, '个方向', tracks().filter(isActive).map(line))];
   }
   if(id === 'life'){ const m = svcTotals().m; return [aims(), days(), group(1, '', m ? [{t: '固定花费', href: '#services', side: [`每月 ${money(m)}`]}] : [])]; }
   if(id === 'interest') return [projs(4)];
   return [projs(4), group(3, '件记下的事', ideas().filter(i => ideaDomain(i) === id && (i.status === 'new' || i.status === 'think')).map(i => ({t: i.text, href: page, side: []}))), aims()];
 }
+// 先做这几件：到期（视频两天内、考试和日子三天内）、等了三天以上的回复、这周挑了却卡住的小步骤。
+// 三类各拿最急的一件，不够三件再从剩下的补，免得被同一类占满
+function urgent(){
+  const due = [...(videoOn() ? videos().filter(v => v.stage !== 'posted' && v.due).map(v => ({src: v, n: daysFromToday(v.due), max: 2, dom: 'industry', t: v.title, href: '#domain-industry:video'})) : []),
+    ...['study', 'life'].flatMap(dom => dateList(dom).filter(x => x.n >= 0).map(({x, n}) => ({src: x, n, max: 3, dom, t: x.title, href: '#domain-' + dom})))]
+    .filter(x => x.n <= x.max).sort((a, b) => a.n - b.n).map(x => ({...x, late: x.n < 0, why: x.n < 0 ? `逾期 ${-x.n} 天` : ['今天', '明天', '后天'][x.n] || `${x.n} 天后`}));
+  const wait = (sides().length ? sides().map(x => x[0]) : ['']).flatMap(k => waitList(k).filter(x => x.n >= 3).map(({x, n}) => ({src: x, n, dom: 'work', t: x.what, href: '#domain-' + workKey(k), why: [waitText(n), x.who].filter(Boolean).join(' · ')})))
+    .sort((a, b) => b.n - a.n);
+  const stuck = stuckSteps().map(({g, st}) => ({src: st, dom: goalDomain(g), t: st.title, href: '#goals:' + goalDomain(g), why: `第 ${weekTimes(st)} 周还没做完`}));
+  const kinds = [due, wait, stuck], extra = kinds.flatMap(k => k.slice(1)).slice(0, 3 - kinds.filter(k => k.length).length);
+  return kinds.flatMap(k => k.filter((x, i) => !i || extra.includes(x)));
+}
+const stuckSteps = () => allSteps().filter(x => x.st.week === wkOf(0) && isStuck(x.st)).sort((a, b) => weekTimes(b.st) - weekTimes(a.st));
+// 已经放在最上面的，领域那块不再列
+const areaLeft = (id, top) => { const on = x => x && top.some(u => u.src === x);
+  return areaGroups(id).map(g => ({...g, rows: g.rows.filter(x => !on(x.src)).map(x => on(x.step) ? {...x, nx: ''} : x)})); };
 /* 总览-结束 */
-// 有东西的一个领域一块，用自己的颜色；没东西的收在最后一块，一个领域一行
-function areasHtml(){
+const urgentHtml = top => top.length ? `<h2>先做这几件</h2><div class="tops">${top.map(x => { const d = findDomain(x.dom);
+  return `<a class="top1 tone" style="--h:${domainHue(d)};--k:1" href="${esc(x.href)}"><span class="fr"><span class="dom-dot" style="--c:${dotColor(d)}"></span><span>${esc(d.name)}</span><b${x.late ? ' class="late"' : ''}>${esc(x.why)}</b></span><span class="t">${esc(x.t)}</span></a>`; }).join('')}</div>` : '';
+// 有东西的一个领域一块，用自己的颜色；没东西的收在最后一块，一个领域一行。
+// 高度照内容来：按顺序放进比较短的那一栏，窄屏时用 order 排回侧栏的顺序
+function areasHtml(top){
   const none = {industry: '还没有方向', life: '还没有目标和日子'}, dot = d => `<span class="dom-dot" style="--c:${dotColor(d)}"></span>`;
   const row = x => `<a class="lrow pl" href="${esc(x.href)}"><span class="t">${esc(x.t)}</span><span class="side-t">${x.side.filter(Boolean).map(v => Array.isArray(v) ? `<span style="color:var(--bad)">${esc(v[0])}</span>` : `<span>${esc(v)}</span>`).join('')}</span>${x.nx ? `<span class="nx">下一步：${esc(x.nx)}</span>` : ''}</a>`;
-  const all = allDomains().map(d => ({d, gs: areaGroups(d.id).filter(g => g.rows.length)})), empty = all.filter(x => !x.gs.length);
-  return all.filter(x => x.gs.length).map(({d, gs}) => `<div class="tone" style="--h:${domainHue(d)};--k:1">${pbox({title: `<a href="#domain-${esc(d.id)}">${dot(d)}${esc(d.name)}${ICON.right}</a>`,
-      rows: gs.map(g => g.rows.slice(0, g.max).map(row).join('') + (g.rows.length > g.max ? `<a class="lrow more" href="${esc(g.href)}">还有 ${g.rows.length - g.max} ${g.unit}</a>` : '')).join('')})}</div>`).join('')
-    + (empty.length ? `<div>${pbox({title: '还空着的', rows: empty.map(({d}) => `<a class="lrow dl" href="#domain-${esc(d.id)}">${dot(d)}<b>${esc(d.name)}</b><span class="side-t">${none[d.id] || '没有在推进的项目'}</span></a>`).join('')})}</div>` : '');
+  const all = allDomains().map(d => ({d, gs: areaLeft(d.id, top).filter(g => g.rows.length)})), rest = all.filter(x => !x.gs.length), up = d => top.some(x => x.dom === d.id);
+  const blocks = all.filter(x => x.gs.length).map(({d, gs}) => ({n: 1.2 + gs.reduce((n, g) => n + g.rows.slice(0, g.max).reduce((m, x) => m + (x.nx ? 1.5 : 1), 0) + (g.rows.length > g.max), 0),
+    html: i => `<div class="tone" style="--h:${domainHue(d)};--k:1;order:${i}">${pbox({title: `<a href="#domain-${esc(d.id)}">${dot(d)}${esc(d.name)}${ICON.right}</a>`,
+      rows: gs.map(g => g.rows.slice(0, g.max).map(row).join('') + (g.rows.length > g.max ? `<a class="lrow more" href="${esc(g.href)}">还有 ${g.rows.length - g.max} ${g.unit}</a>` : '')).join('')})}</div>`}));
+  if(rest.length) blocks.push({n: 1.2 + rest.length, html: i => `<div style="order:${i}">${pbox({title: rest.some(x => up(x.d)) ? '其他领域' : '还空着的', rows: rest.map(({d}) => `<a class="lrow dl" href="#domain-${esc(d.id)}">${dot(d)}<b>${esc(d.name)}</b><span class="side-t">${up(d) ? '都在最上面了' : none[d.id] || '没有在推进的项目'}</span></a>`).join('')})}</div>`});
+  const cols = [{n: 0, h: ''}, {n: 0, h: ''}];
+  blocks.forEach((b, i) => { const c = cols[+(cols[1].n < cols[0].n)]; c.n += b.n; c.h += b.html(i); });
+  return cols.filter(c => c.h).map(c => `<div class="ovcol">${c.h}</div>`).join('');
 }
 
 function renderOverview(){
@@ -1627,11 +1660,11 @@ function renderOverview(){
   const prevDom = $('ovCapDom').value;
   $('ovCapDom').innerHTML = captureTo().map(([v, t]) => `<option value="${esc(v)}" ${v === prevDom ? 'selected' : ''}>${esc(t)}</option>`).join('');
 
-  const wk = wkOf(0);
-  const stuck = allSteps().filter(x => x.st.week === wk && isStuck(x.st)).length;
-  const pills = [];
-  if(stuck) pills.push([`${stuck} 个小步骤卡住了`, '#goals', '']);
-  $('ovMoodWrap').innerHTML = pills.map(([t, h, a]) => `<a class="ov-pill" href="${h}"${a}>${t}</a>`).join('');
+  // 卡住的写出是哪一件；已经在「先做这几件」里的不重复
+  const top = urgent(), stuck = stuckSteps().filter(x => !top.some(u => u.src === x.st));
+  $('ovMoodWrap').innerHTML = stuck.slice(0, 2).map(({g, st}) => `<a class="ov-pill" href="#goals:${esc(goalDomain(g))}" title="${esc(st.title)}"><span>${esc(st.title)}</span>第 ${weekTimes(st)} 周还没做完</a>`).join('')
+    + (stuck.length > 2 ? `<a class="ov-pill" href="#goals">还有 ${stuck.length - 2} 个小步骤卡住了</a>` : '');
+  $('ovTop').innerHTML = urgentHtml(top); $('ovTop').hidden = !top.length;
 
   const due = reviewDue(), rb = $('ovReview');
   rb.hidden = due === null;
@@ -1642,7 +1675,7 @@ function renderOverview(){
     rb.innerHTML = `<span><b>${w}过得怎样？</b><span>${steps ? `做完了 ${steps} 个小步骤` : ''}</span></span><span class="go">写${due ? '上' : '本'}周回顾${ICON.right}</span>`;
   }
   $('ovWeek').innerHTML = weekHtml(); $('ovWeek').hidden = !$('ovWeek').innerHTML;
-  $('ovAreas').innerHTML = areasHtml();
+  $('ovAreas').innerHTML = areasHtml(top);
 }
 
 // 接下来 7 天：课、考试、重要日子、视频计划日、续费

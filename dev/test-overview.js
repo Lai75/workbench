@@ -14,6 +14,9 @@ ${cut('const money =', '\n')}
 ${cut('const STATUS = [', 'const KEYS')}${cut('const projProg =', '\n')}
 ${cut('function dueLabel(', '\n}')}\n}
 ${cut('function weekStart', '// 该写哪周')}${cut('function weekRange', 'function dual')}${cut('const VSTAGE =', '\n')}
+${cut('function allSteps(', '\n')}
+${cut('const weekTimes =', '\n')}
+${cut('const isStuck =', '\n')}
 ${cut('/* 归类-开始', '/* 归类-结束 */')}${cut('// 「想发展的」里的方向', '\nfunction openTrack')}${cut('const projLines =', '\n')}
 ${cut('/* 日子-开始', '/* 日子-结束 */')}${cut('/* 总览-开始', '/* 总览-结束 */')}`, ctx);
 const look = id => JSON.parse(JSON.stringify(vm.runInContext(`areaGroups('${id}')`, ctx))).map(g => ({...g, rows: g.rows.map(x => ({...x, side: x.side.filter(Boolean)}))}));
@@ -60,4 +63,33 @@ db.st.videoPage = {off: true}; assert.deepEqual(names('industry'), ['学日文']
 // 自己加的领域：项目和记下的事；已经处理的不列。兴趣只看自己的
 db.is.push({text: '买跑鞋', domain: 'd-1', status: 'new'}, {text: '办好了', domain: 'd-1', status: 'done'}, {text: '兴趣的灵感', status: 'new'}); db.ps.push({id: 'i', name: '拉伸', domain: 'd-1', status: 'dev'}, {id: 'j', name: '小工具', kind: 'dev', status: 'dev'});
 assert.deepEqual(names('d-1'), ['拉伸', '买跑鞋']); assert.deepEqual(names('interest'), ['小工具']);
+
+// 先做这几件：到期、等回复、卡住的各拿最急的一件，不够三件再补；一共最多三件
+const top = () => JSON.parse(JSON.stringify(vm.runInContext('urgent()', ctx))).map(x => [x.t, x.why, x.dom, x.href]);
+const left = id => JSON.parse(JSON.stringify(vm.runInContext(`areaLeft('${id}', urgent())`, ctx)));
+Object.assign(db, {st: {domains: [], workPages: [{id: 'w-1', name: '公司'}, {id: 'w-2', name: '咖啡店'}]}, ps: [], ns: [], is: [], wl: [], wt: [], vs: [], gs: [], ds: [], sv: []});
+assert.deepEqual(top(), []);
+// 还不急的不上来：三天后以外的日子、刚问两天的、没卡够三周的、这周没挑的、发过的
+const wk = vm.runInContext('wkOf(0)', ctx), step = (title, carry, more) => ({title, week: wk, first: 'x', carry, ...more});
+db.vs.push({title: '还早', stage: 'idea', due: '2027-01-02'}, {title: '发过', stage: 'posted', due: '2026-12-29'}, {title: '没日期', stage: 'idea'});
+db.wt.push({what: '刚问', side: 'w-1', since: '2026-12-27'});
+db.gs.push({title: '学 App', stages: [{steps: [step('两周', 1), step('没挑', 5, {week: 'old'}), step('做完', 5, {done: true})]}]});
+db.ds.push({title: '过了', date: '2026-12-20', dom: 'study'});
+assert.deepEqual(top(), []);
+// 只有一类也能补满三件，逾期最久的在前
+db.vs.push({title: '明天发', stage: 'edit', due: '2026-12-30'}, {title: '晚了', stage: 'shoot', due: '2026-12-26'});
+db.ds.push({title: '考试', date: '2026-12-29', dom: 'study'}, {title: '交作业', date: '2027-01-01', dom: 'study'});
+assert.deepEqual(top().map(x => x.slice(0, 2)), [['晚了', '逾期 3 天'], ['考试', '今天'], ['明天发', '明天']]);
+// 三类都有就各一件，不会被到期的占满
+db.wt.push({what: '权限', who: 'IT', side: 'w-1', since: '2026-12-23'}, {what: '菜单', side: 'w-2', since: '2026-12-25'});
+db.gs[0].stages[0].steps.push(step('写介绍', 2), step('找人试用', 4));
+assert.deepEqual(top(), [['晚了', '逾期 3 天', 'industry', '#domain-industry:video'], ['权限', '等了 6 天 · IT', 'work', '#domain-work:w-1'], ['找人试用', '第 5 周还没做完', 'life', '#goals:life']]);
+// 放上去的下面不再列；目标还在，只是不重复那一步；全部放上去的领域不算空
+db.vs = db.vs.filter(v => v.title !== '还早' && v.title !== '没日期' && v.title !== '明天发');
+assert.deepEqual(left('work')[1].rows.map(x => x.t), ['菜单', '刚问']);
+db.gs[0].stages[0].steps = [step('找人试用', 4)];
+assert.deepEqual(left('life')[0].rows.map(x => [x.t, x.nx || '']), [['学 App', '']]);
+assert.deepEqual(left('industry').flatMap(g => g.rows), []); assert.deepEqual(names('industry'), ['晚了']);
+// 删掉视频那页，视频就不上来
+db.st.videoPage = {off: true}; assert.equal(top()[0][0], '考试');
 console.log('总览全过');
