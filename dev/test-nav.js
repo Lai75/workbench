@@ -14,7 +14,7 @@ ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
 
 // 网址认不得时落到一个真的页面
-for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work'], ['domain', 'domain-work'], ['domain-work', 'domain-work'], ['domain-work:space', 'domain-work:space'], ['domain-work:乱写', 'domain-work'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes'], ['videos', 'domain-industry:video']])
+for(const [h, want] of [['', 'overview'], ['works', 'projects'], ['乱写的', 'overview'], ['domain-没有', 'domain-work'], ['domain', 'domain-work'], ['domain-work', 'domain-work'], ['domain-work:space', 'domain-work:space'], ['domain-work:乱写', 'domain-work'], ['proj', 'projects'], ['proj-a', 'proj-a'], ['notes', 'notes'], ['videos', 'domain-industry:video'], ['todos', 'overview']])
   assert.equal(run('pageHash', h), want, h);
 
 // 没有来路：回上一层。每一页一直往上都能走到「今天」，不会绕圈
@@ -31,9 +31,9 @@ assert.equal(run('parentOf', 'proj-e'), 'domain-industry');
 assert.equal(run('pageName', 'domain-industry:video'), '短视频');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
 assert.equal(run('parentOf', 'proj-删了'), 'domain-interest');
-for(const [h, want] of [['todos', 'overview'], ['projects', 'overview'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'overview'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'overview'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
+for(const [h, want] of [['projects', 'overview'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'overview'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'overview'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
   assert.equal(run('parentOf', h), want, h);
-for(let h of ['proj-a', 'proj-w', 'proj-c', 'todos', 'goals', 'prefs', 'domain-d-1']){
+for(let h of ['proj-a', 'proj-w', 'proj-c', 'goals', 'prefs', 'domain-d-1']){
   let n = 0; while(h !== 'overview'){ h = run('parentOf', h); assert.ok(++n < 5, '绕圈了'); }
 }
 
@@ -57,6 +57,9 @@ assert.equal(run('backStep', [], 'proj-a'), null);
 // 删掉项目后：跳过那个项目，也跳过和当前一样的页面
 assert.deepEqual(run('backStep', ['domain-interest', 'projects', 'proj-删了'], 'projects'), {h: 'domain-interest', n: 3});
 assert.equal(run('backStep', ['domain-删了', 'overview'], 'overview'), null);
+
+// 待办页拿掉了：来路里还留着的跳过去
+assert.deepEqual(run('backStep', ['domain-work', 'todos'], 'prefs'), {h: 'domain-work', n: 2});
 
 // 从弹窗里跳走的：弹窗也占一格，要一步退到真的那一页
 assert.deepEqual(run('backStep', ['overview', 'domain-interest', 'domain-interest'], 'goals'), {h: 'domain-interest', n: 2});

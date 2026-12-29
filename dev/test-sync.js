@@ -16,15 +16,15 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     localStorage: {getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k), key: i => [...ls.keys()][i], get length(){ return ls.size; }}, window: {addEventListener(){}},
     store: {get: (k, f) => ls.has(k) ? JSON.parse(ls.get(k)) : f, set: (k, v) => ls.set(k, JSON.stringify(v))},
     sbRest: async (p, o) => {
-      d.coverReads = (d.coverReads || 0) + (!o && p.includes('station-covers'));
+      d.coverReads = (d.coverReads || 0) + (!o && p.includes('station-covers')); d.todoReads = (d.todoReads || 0) + (!o && p.includes('shiji-tasks'));
       await new Promise(r => setTimeout(r, 1));
       if(!d.online) throw d.err = vm.runInContext('new TypeError("offline")', ctx);
       if(o){ d.pushes++; for(const r of JSON.parse(o.body)) cloud[r.key] = reorder(r); return null; }
-      return JSON.parse(JSON.stringify(Object.entries(cloud).map(([key, r]) => ({...r, key}))));
+      return JSON.parse(JSON.stringify(Object.entries(cloud).filter(([key]) => p.includes(key)).map(([key, r]) => ({...r, key}))));
     }});
   vm.runInContext(`const uid = () => Math.random().toString(36).slice(2); const todayStr = () => new Date().toISOString().slice(0, 10);
-    ${cut("let session = store.get('shiji-session'", 'async function sbRest(')} let loggedIn = false; const setLogin = on => { if(on !== loggedIn) tasks = on ? applyTodoQ(store.get(TODOS, []), store.get(TODO_Q, [])) : []; loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
-    const renderAll = () => { d.renders++; skills(); }; let tasks = [];
+    ${cut("let session = store.get('shiji-session'", 'async function sbRest(')} let loggedIn = false; const setLogin = on => { loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
+    const renderAll = () => { d.renders++; skills(); };
     ${cut("const KEYS = ['station", '// 项目进度')} let meta = store.get('station-sync-meta', {});
     ${cut('/* 同步-开始', '/* 同步-结束 */')}
     const safeUrl = u => /^https?:\\/\\//i.test(u || '') ? u : ''; ${cut('function normRepo(', 'let GH =')} ${cut('const STATUS = [', 'const stName')} ${cut('/* 项目合并-开始', '/* 项目合并-结束 */')}
@@ -91,19 +91,21 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     b.run('saveSession(null)'); b.yes = false; assert.equal(b.run(`claim(${JSON.stringify(sess('A'))})`), false); assert.equal(b.asked, 1); assert.equal(b.reloads, 0); assert.match(b.ls.get('station-notes'), /nb/);
     b.online = true; b.run(`saveSession(${JSON.stringify(sess('B'))})`); await b.sync(); assert.equal(B['station-notes'].value[0].id, 'nb');
   }
-  { // 待办：断网加的、勾的，重开网页、联网后都要在；别的设备同时改的也要留
-    const c = {'shiji-tasks': row([{id: 't1', title: '买菜', completed: false, u: clock}, {id: 't2', title: '交水费', completed: false, u: clock}, {id: 't3', title: '洗车', completed: false, u: clock}, {id: 'tx', del: 1, u: clock}])};
-    const cold = device({}); cold.online = false; await cold.open(); assert.equal(cold.get('todoKnown'), false, '没读到过，不能当成没有待办');
-    const a = device(c), b = device(c); await a.open(); await b.open(); assert.equal(a.get('tasks').length, 3);
-    a.online = false; await a.do("saveTask('t1', {completed: true})"); await a.do("saveTask('n1', {title: '断网加的', completed: false})"); await a.do("saveTask('n1', {title: '断网改名'})"); await a.do("saveTask('t2', {title: '交水电费', completed: true})"); await a.do("saveTask('t3', {completed: true})");
-    assert.match(a.status, /暂存/); assert.ok(a.ls.has('station-dirty'));
-    await b.do("saveTask('t2', {title: '交水费 RM 80'})"); clock += 1000; c['shiji-tasks'].value.find(t => t.id === 't3').del = 1; // 另一台改了 t2 的标题、删了 t3
-    const again = device(c, a.ls); again.online = false; await again.open(); // 断网重开
-    assert.equal(again.get("tasks.find(t => t.id === 't1').completed"), true); assert.equal(again.get("tasks.find(t => t.id === 'n1').title"), '断网改名');
-    again.online = true; await again.sync(); const v = Object.fromEntries(c['shiji-tasks'].value.map(t => [t.id, t]));
+  { // 黎记的待办工作台不再管：没有排队的就不读不写，本机的副本清掉
+    const todo = [{id: 't1', title: '买菜', completed: false, u: clock}], c = {'shiji-tasks': row(todo)}, was = JSON.stringify(c['shiji-tasks']);
+    const a = device(c, {'station-todos': todo}); await a.open(); await a.do("notes().unshift({id: 'n'}); persist('station-notes')");
+    assert.equal(c['station-notes'].value.length, 1); assert.equal(a.todoReads, 0, '没有排队的还在读待办'); assert.equal(JSON.stringify(c['shiji-tasks']), was); assert.ok(!a.ls.has('station-todos'));
+  }
+  { // 升级前断网改过的还排着队：断网重开不能丢，联网后送完一次；别的设备同时改的也要留
+    const u = clock, c = {'shiji-tasks': row([{id: 't1', title: '买菜', completed: false, u}, {id: 't2', title: '交水费', completed: false, u}, {id: 't3', title: '洗车', completed: false, u}, {id: 'tx', del: 1, u}])};
+    const q = [{qid: 'a', id: 't1', change: {completed: true}, base: {completed: false}, u: u + 1}, {qid: 'b', id: 'n1', change: {title: '断网加的', completed: false}, base: null, u: u + 2}, {qid: 'c', id: 'n1', change: {title: '断网改名'}, base: {title: '断网加的'}, u: u + 3},
+      {qid: 'd', id: 't2', change: {title: '交水电费', completed: true}, base: {title: '交水费', completed: false}, u: u + 4}, {qid: 'e', id: 't3', change: {completed: true}, base: {completed: false}, u: u + 5}];
+    Object.assign(c['shiji-tasks'].value[1], {title: '交水费 RM 80', u: u + 9}); c['shiji-tasks'].value[2].del = 1; clock += 1000; // 另一台改了 t2 的标题、删了 t3
+    const a = device(c, {'station-todo-queue': q, 'station-dirty': 1}); a.online = false; await a.open(); assert.match(a.status, /暂存/); assert.equal(a.get("store.get('station-todo-queue', [])").length, 5);
+    a.online = true; await a.sync(); const v = Object.fromEntries(c['shiji-tasks'].value.map(t => [t.id, t]));
     assert.equal(v.t1.completed, true, '断网打的勾丢了'); assert.equal(v.n1.title, '断网改名'); assert.equal(v.t2.title, '交水费 RM 80'); assert.equal(v.t2.completed, true); assert.ok(v.t3.del, '删掉的不能复活'); assert.ok(v.tx.del, '墓碑要留着');
-    assert.equal(again.get("store.get('station-todo-queue', [])").length, 0); assert.ok(!again.ls.has('station-dirty'));
-    const n = again.pushes; await again.sync(); assert.equal(again.pushes, n); await b.sync(); assert.ok(b.get("tasks.find(t => t.id === 'n1')"));
+    assert.equal(a.get("store.get('station-todo-queue', [])").length, 0); assert.ok(!a.ls.has('station-dirty'));
+    const n = a.pushes, r = a.todoReads; await a.sync(); assert.equal(a.pushes, n); assert.equal(a.todoReads, r, '送完了还在读');
   }
   { // 等回复的也同步、也进备份
     const c = copy(mine), a = device(c), b = device(c); await a.open(); await b.open();
