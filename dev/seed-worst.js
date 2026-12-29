@@ -52,7 +52,7 @@
       name: '同名项目', start: d(-i * 7), progress: i * 6, next: '', tasks: [], bugs: [], versions: [] }))
   ]);
 
-  set('station-settings', {budget: 0});
+  set('station-settings', {budget: 0, workPages: [{id: 'w-1', name: '<img src=x onerror=alert(1)>名字特别特别长不可断行_final_v12_really_final_20261229_signed_copy'}, {id: 'space', name: '"引号"&店', was: ['Space']}]});
 
   set('station-goals', [
     { // 截止日期已过 + 超长标题 + 超长 why + 一个阶段 60 个小步骤

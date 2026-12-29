@@ -1,5 +1,5 @@
 // 断网也要打得开。改了 index.html 就把 V 加一，否则旧壳子会一直留着。
-const V = 'wb-v20';
+const V = 'wb-v21';
 const SHELL = ['./', './index.html', './manifest.json', './fonts/manrope-latin.woff2', './icons/favicon-32.png', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', e => {

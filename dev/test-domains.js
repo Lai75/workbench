@@ -3,11 +3,48 @@ const fs = require('fs'), vm = require('vm'), assert = require('assert');
 const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const i = src.indexOf('/* 归类-开始'), j = src.indexOf('/* 归类-结束 */');
 assert.ok(i >= 0 && j > i, 'index.html 里找不到归类那一段');
-const ctx = vm.createContext({st: {domains: [{id: 'd-1', name: '健康', color: '#e11d48'}]}, ps: [], tasks: [], loggedIn: true, todoKnown: true});
-vm.runInContext(`const settings = () => st, projects = () => ps, byDue = () => 0, dueLabel = () => null;
+const ctx = vm.createContext({st: {domains: [{id: 'd-1', name: '健康', color: '#e11d48'}]}, ps: [], tasks: [], ns: [], is: [], wl: [], wt: [], stamps: {}, loggedIn: true, todoKnown: true});
+vm.runInContext(`const settings = () => st, projects = () => ps, notes = () => ns, ideas = () => is, worklog = () => wl, waits = () => wt, STAMPS = 'station-stamps', store = {get: (k, f) => k === STAMPS ? stamps : f}, byDue = () => 0, dueLabel = () => null;
 const LISTS = {inbox: ['收件箱'], work: ['工作'], life: ['生活'], study: ['学习']};
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
+
+// 新用户：工作不分页，记了东西也不会冒出 BTS 和 Space；名字里有 SharePoint、Space 的也不自动归工作
+const look = () => vm.runInContext('oldUser = usedBefore()', ctx), day = Date.UTC(2027, 0, 5);
+assert.equal(look(), false); assert.deepEqual(run('sides'), []);
+assert.equal(run('domKey', {name: '官网', kind: 'work'}), 'work'); assert.equal(run('guessSide', 'Space 订货'), '');
+for(const name of ['SharePoint 首页', 'Space 游戏', 'BTS 周边']) assert.equal(run('projDomain', {name, kind: 'dev'}), 'interest', name);
+assert.deepEqual(run('domOpts')[0], ['work', '工作']); assert.deepEqual(run('listOpts').map(x => x[0]), ['inbox', 'work', 'life', 'study']);
+ctx.wl.push({text: '开会', side: '', at: day}); ctx.ns.push({title: 'x', domain: 'work', at: day}); ctx.stamps['station-worklog'] = {a: day};
+assert.equal(look(), false);
+// 自己加分页：第一页收下原来的；标题里有哪一页的名字就归那页，改名后旧名字还认得；一个字的不拿来猜
+ctx.st.workPages = [{id: 'w-1', name: '公司'}, {id: 'w-2', name: '咖啡店', was: ['Cafe']}, {id: 'w-3', name: '店'}];
+assert.deepEqual(run('sides'), [['w-1', '公司'], ['w-2', '咖啡店'], ['w-3', '店']]); assert.equal(look(), false);
+assert.deepEqual(['排班', '咖啡店 排班', 'cafe 菜单', 'cafes', '书店', '公司和咖啡店'].map(t => run('guessSide', t)), ['w-1', 'w-2', 'w-2', 'w-1', 'w-1', 'w-2']);
+assert.equal(run('domKey', {name: '官网', kind: 'work'}), 'work:w-1'); assert.equal(run('domKey', {name: '官网', kind: 'work', side: 'w-3'}), 'work:w-3');
+assert.equal(run('markSide', 't1', '排班', 'w-3'), true); assert.equal(run('todoSide', 't1', '排班'), 'w-3');
+// 删掉一页：资料归第一页，撤销后回到原来那页
+ctx.st.workPages[2].off = true;
+assert.equal(run('todoSide', 't1', '排班'), 'w-1'); assert.equal(run('domKey', {name: '官网', kind: 'work', side: 'w-3'}), 'work:w-1');
+delete ctx.st.workPages[2].off; assert.equal(run('todoSide', 't1', '排班'), 'w-3');
+// 坏掉的设置不让整页打不开
+for(const bad of [null, 'x', {}, [null, {id: 'w-9'}, {name: '没有 id'}]]){ ctx.st.workPages = bad; assert.deepEqual(run('sides'), []); }
+delete ctx.st.workPages; delete ctx.st['side-t1'];
+// 以前就在用的：有一条记着 bts 或 space，或有这之前的改动时间，就照旧是 BTS 和 Space
+const old = Date.UTC(2026, 11, 25);
+for(const [box, x] of [[ctx.ps, {side: 'space'}], [ctx.wl, {side: 'bts', at: day}], [ctx.wt, {side: 'bts', at: day}], [ctx.ns, {at: old}], [ctx.is, {at: old}]]){ box.push(x); assert.equal(look(), true); box.pop(); assert.equal(look(), false); }
+for(const k of ['side-t9', 'board-work:bts']){ ctx.st[k] = k === 'side-t9' ? 'space' : []; assert.equal(look(), true, k); delete ctx.st[k]; }
+ctx.st['side-t9'] = 'w-1'; assert.equal(look(), false); delete ctx.st['side-t9'];
+ctx.st.workLinks = [{title: 'x', side: 'bts'}]; assert.equal(look(), true); delete ctx.st.workLinks;
+ctx.stamps['station-goals'] = {g: -old}; assert.equal(look(), true);
+ctx.wl.length = ctx.ns.length = 0;
+assert.deepEqual(run('sides'), [['bts', 'BTS'], ['space', 'Space']]);
+// 新设备没登录时先加了一页，登录后 BTS 和 Space 还在前面；改过名、删过的盖在原来的上面
+ctx.st.workPages = [{id: 'w-1', name: '公司'}]; assert.deepEqual(run('sides'), [['bts', 'BTS'], ['space', 'Space'], ['w-1', '公司']]);
+ctx.st.workPages = [{id: 'space', name: '咖啡店', was: ['Space']}]; assert.deepEqual(run('sides'), [['bts', 'BTS'], ['space', '咖啡店']]);
+assert.deepEqual(['Pace 菜单', 'Space 订货', '咖啡店 排班'].map(t => run('guessSide', t)), ['space', 'space', 'space']);
+ctx.st.workPages = [{id: 'bts', off: true}, {id: 'space', off: true}]; assert.deepEqual(run('sides'), []); assert.equal(run('projDomain', {name: 'BTS 官网', kind: 'dev'}), 'work');
+delete ctx.st.workPages;
 
 // 项目：看类型，不看标题里的字
 assert.equal(run('projDomain', {name: 'SharePoint 网站', kind: 'work'}), 'work');

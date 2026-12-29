@@ -85,7 +85,7 @@ The user sorts life into areas, so colour is the map. Each area owns one hue, an
 - The rail lists areas only. Tools live inside their area.
 
 **What goes where:**
-- `工作`: two sub pages, never side by side: `BTS` (default) and `Space` (name contains Space/Pace, or the user moved it with the swap icon). Each has projects with progress, a work log that copies as a weekly report, and links.
+- `工作`: sub pages the user names, adds and deletes (`workPages` in settings, read through `sides()`; never hard-code a page name, and escape it like any user text). No pages: the area is one page. Accounts from before 2026-12-29 keep `BTS` and `Space`. An item goes to the page the user picked, else the page whose name is in its title, else the first page. Each has projects with progress, a work log that copies as a weekly report, and links.
 - `学业`: projects, countdowns, timetable (hue 300).
 - `自己的兴趣`: a wall of project covers. No cover: the short name on a hue picked from the name.
 - `想发展的`: sub pages, never one mixed page: short videos, and one page per direction the user adds. A direction is a project with `domain: "industry"`, so tasks, progress and sync are the project ones.
