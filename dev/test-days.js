@@ -4,8 +4,8 @@ const src = fs.readFileSync(__dirname + '/../index.html', 'utf8');
 const cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); assert.ok(i >= 0 && j > i, '找不到 ' + a); return src.slice(i, j); };
 const at = iso => { // 假装今天是 iso
   class D extends Date{ constructor(...a){ if(a.length) super(...a); else super(iso + 'T10:00:00'); } }
-  const ctx = vm.createContext({Date: D, ds: [], ws: [], wt: []});
-  vm.runInContext(`const SIDES = [['bts', 'BTS'], ['space', 'Space']], dates = () => ds, worklog = () => ws, waits = () => wt;
+  const ctx = vm.createContext({Date: D, ds: [], ws: [], wt: [], sd: [['bts', 'BTS'], ['space', 'Space']]});
+  vm.runInContext(`const sides = () => sd, sideName = k => sd.find(x => x[0] === k)?.[1] || '', sideOf = own => sd.some(x => x[0] === own) ? own : sd[0]?.[0] || '', dates = () => ds, worklog = () => ws, waits = () => wt;
 ${cut('const localDate', '\nfunction ') /* localDate、todayStr、daysFromToday */}
 ${cut('function weekStart', 'function weekKey')}${cut('function weekRange', 'function allSteps')}${cut('/* 日子-开始', '/* 日子-结束 */')}`, ctx);
   return {ctx, run: (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)))};
@@ -39,4 +39,8 @@ assert.deepEqual([0, -1, -2].map(o => run('weekName', o)), ['这周', '上周', 
 ctx.wt.push({id: 1, what: '权限', who: 'IT', side: 'bts', since: '2026-12-26'}, {id: 2, what: '报价', who: '供应商', side: 'bts', since: '2026-12-17'}, {id: 3, what: '菜单', side: 'space', since: '2026-12-27'}, {id: 4, what: '填错', side: 'bts', since: '2027-01-03'});
 assert.deepEqual(run('waitList', 'bts').map(({x, n}) => [x.what, run('waitText', n)]), [['报价', '等了 10 天'], ['权限', '等了 1 天'], ['填错', '今天']]);
 assert.deepEqual(run('waitList', 'space').map(({x, n}) => [x.what, run('waitText', n)]), [['菜单', '今天']]);
+// 没分页的：全部在一起，汇报不写是哪一页；分页删掉的归第一页
+ctx.sd = [['space', 'Space']]; assert.equal(run('weekLogs', 'space', 0).length, 4);
+ctx.sd = []; assert.equal(run('weekLogs', '', 0).length, 4); assert.equal(run('waitList', '').length, 4);
+assert.ok(run('logReport', '', 0).startsWith('工作汇报（12月21日–12月27日）\n\n周一\n- 改导航')); assert.equal(run('allReport', 0), run('logReport', '', 0)); assert.equal(run('allReport', -5), '');
 console.log('日子和工作记录全过');

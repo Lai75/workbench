@@ -5,10 +5,11 @@ const i = src.indexOf('/* 返回-开始'), j = src.indexOf('/* 返回-结束 */'
 assert.ok(i >= 0 && j > i, 'index.html 里找不到返回那一段');
 
 const ctx = vm.createContext({
+  sd: [['bts', 'BTS'], ['space', 'Space']], vid: '短视频',
   projs: [{id: 'a', name: '黎记', d: 'interest'}, {id: 'w', name: '论文', d: 'work'}, {id: 'c', name: '跑步', d: 'd-1'}, {id: 'e', name: '英文', d: 'industry'}],
   doms: [{id: 'work', name: '工作'}, {id: 'study', name: '学业'}, {id: 'interest', name: '自己的兴趣'}, {id: 'industry', name: '想发展的'}, {id: 'life', name: '生活'}, {id: 'd-1', name: '健康'}]
 });
-vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, SIDES = [['bts', 'BTS'], ['space', 'Space']], domKey = p => p.d === 'work' ? 'work:space' : p.d;
+vm.runInContext(`const findProj = id => projs.find(p => p.id === id), projDomain = p => p.d, allDomains = () => doms, sides = () => sd, videoOn = () => !!vid, videoName = () => vid, domKey = p => p.d === 'work' ? sd.length ? 'work:space' : 'work' : p.d;
 ${src.slice(i, j)}`, ctx);
 const run = (fn, ...a) => JSON.parse(JSON.stringify(vm.runInContext(fn, ctx)(...a)));
 
@@ -64,5 +65,16 @@ assert.deepEqual(run('backStep', ['overview', 'domain-interest', 'domain-interes
 assert.equal(run('pageName', 'proj-a'), '黎记');
 assert.equal(run('pageName', 'domain-d-1'), '健康');
 for(const h of vm.runInContext('PAGES.filter(p => p !== "domain" && p !== "proj")', ctx)) assert.ok(run('pageName', h), h + ' 没有名字');
+
+// 工作没分页：笔记、项目直接是「工作」的；已经没有的分页落回「工作」
+ctx.sd = [];
+for(const [h, want] of [['notes:work', 'notes:work'], ['projects:work', 'projects:work'], ['goals:work', 'goals'], ['domain-work:bts', 'domain-work'], ['notes:work:bts', 'notes']]) assert.equal(run('pageHash', h), want, h);
+assert.equal(run('pageName', 'notes:work'), '工作笔记'); assert.equal(run('parentOf', 'notes:work'), 'domain-work'); assert.equal(run('parentOf', 'proj-w'), 'domain-work');
+assert.equal(run('pageAlive', 'domain-work:bts'), false);
+
+// 视频那页可以改名、删掉；删掉后旧网址落到「想发展的」
+ctx.vid = 'Vlog'; assert.equal(run('pageName', 'domain-industry:video'), 'Vlog');
+ctx.vid = ''; for(const h of ['videos', 'domain-industry:video']) assert.equal(run('pageHash', h), 'domain-industry', h);
+assert.equal(run('pageAlive', 'domain-industry:video'), false);
 
 console.log('返回逻辑全过');
