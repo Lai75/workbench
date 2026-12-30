@@ -82,9 +82,9 @@ assert.equal(run('goalDomain', {title: '拍视频涨粉', domain: 'industry'}), 
 assert.equal(run('goalDomain', {title: '跑 5 公里', domain: 'd-1'}), 'd-1');
 assert.equal(run('goalDomain', {title: '写完论文', domain: 'study'}), 'study');
 
-// 没登录时记的工作待办放在「日常工作事项」：没做完的要看得到，做完了才收起来；别的领域同名的不算
+// 没登录时记的工作待办放在「日常工作事项」：在「今天」的日历上看，不当成项目；别的领域同名的不算
 const daily = (status, more) => run('isDaily', {name: '日常工作事项', kind: 'work', tasks: [{id: 'u', status}], ...more});
-assert.deepEqual([daily('todo'), daily('done'), daily('done', {tasks: undefined}), daily('done', {domain: 'life', picked: true, kind: 'dev'})], [false, true, true, false]);
+assert.deepEqual([daily('todo'), daily('done'), daily('done', {tasks: undefined}), daily('done', {domain: 'life', picked: true, kind: 'dev'})], [true, true, true, false]);
 
 // 工作分 BTS 和 Space：看名字，认不出算 BTS；自己选过的照选的
 assert.equal(run('domKey', {name: 'Pace Cafe 转盘', kind: 'dev'}), 'work:space');
