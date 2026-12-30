@@ -175,7 +175,8 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .cap-bar .btn{min-height:34px;padding:0 14px;font-size:13px;flex:none}
 
 /* 接下来 7 天 */
-.week{display:grid;grid-template-columns:1.7fr repeat(6,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.weekbox{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.week{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(6,minmax(0,1fr))}
 .wday{padding:14px 12px 16px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:6px;min-height:148px}
 .wday:first-child{border-left:0;padding-left:20px}
 .wday h3{margin:0 0 4px;font-size:14px;font-weight:600;display:flex;justify-content:space-between;gap:6px;color:var(--muted);letter-spacing:0}
@@ -185,7 +186,10 @@ a.ov-pill:hover{color:var(--ink);background:var(--line)}
 .wit:hover{text-decoration:underline;text-underline-offset:3px}
 .wit b{color:light-dark(#8a1408,#ffb3a6);margin-right:6px}
 .wday.now .wit{font-size:14px;padding:6px 11px}
-.wmore{font-size:13px;color:var(--faint)}
+.wmore{font-size:13px;color:var(--faint);text-align:left}button.wmore:hover{color:var(--ink);text-decoration:underline}
+.wit.wtd{display:flex;align-items:center;gap:8px}.wtd .chk{width:16px;height:16px;border-color:currentColor}.wtd .t{min-width:0;flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wtd .t:hover{text-decoration:underline;text-underline-offset:3px}.wtd:hover{text-decoration:none}.wtd small{font-size:12px;flex:none}
+.wlater{border-top:1px solid var(--line);padding:12px 20px 14px}.wlater h3{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}.wlater>div{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.wlater .wit{max-width:min(320px,100%)}
+.wadd{border-top:1px solid var(--line);padding:10px 20px}.wadd input,.wadd select{min-width:0}.wadd #wtDue,.wadd select{flex:0 0 auto;width:auto;max-width:12em}
 
 /* 今天：最急的几件 */
 #ovTop h2{margin:0 0 10px;font-size:18px;font-weight:700}
@@ -698,7 +702,7 @@ details.rv b{font-weight:500;color:var(--muted)}
   .seg.subtabs{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.subtabs::-webkit-scrollbar{display:none}
   .side a.open{background:var(--rail-on)}
   .tops{grid-auto-flow:row;gap:10px}
-  .week{grid-template-columns:minmax(0,1fr);order:1}.wday,.wday:first-child{padding:12px 16px}.wday+.wday{border-top:1px solid var(--line)}.wday.now{border-bottom:0}.wday.free{display:none}
+  .wadd{flex-wrap:wrap;padding:10px 16px}.wadd #wtIn{flex:1 1 100%}.wadd #wtDue{flex:1 1 auto}.wlater{padding:12px 16px}.week{grid-template-columns:minmax(0,1fr)}.wday,.wday:first-child{padding:12px 16px}.wday+.wday{border-top:1px solid var(--line)}.wday.now{border-bottom:0}.wday.free{display:none}
   .ov-head{flex-direction:column;align-items:stretch}
   .cap-bar{max-width:100%;min-width:0;width:100%;flex-wrap:wrap;padding:8px 10px}
   .cap-bar input{flex:1 1 100%;width:100%;min-width:0}
@@ -768,7 +772,11 @@ details.rv b{font-weight:500;color:var(--muted)}
       </div>
       <a class="rv-bar" id="ovReview" href="#review" hidden></a>
       <section id="ovTop" aria-label="先做这几件" hidden></section>
-      <section class="week" id="ovWeek" aria-label="接下来 7 天"></section>
+      <section class="weekbox" aria-label="接下来 7 天">
+        <div class="week" id="ovWeek"></div>
+        <div class="wlater" id="ovLater" hidden></div>
+        <form class="quick wadd" id="wtForm"><input id="wtIn" placeholder="加一件工作待办" autocomplete="off" aria-label="加一件工作待办"><select id="wtSide" aria-label="哪一页" hidden></select><input id="wtDue" type="date" aria-label="日期（可空）"><button class="btn" type="submit">加上</button></form>
+      </section>
       <div class="ovs" id="ovAreas"></div>
     </section>
 
@@ -1066,7 +1074,7 @@ const services = () => data['station-services'], notes = () => data['station-not
 // 项目进度：有任务时按完成比例自动算，否则用手动填的进度
 const projProg = p => { const t = p.tasks || []; return t.length ? Math.round(t.filter(x => x.status === 'done').length / t.length * 100) : Math.max(0, Math.min(100, +p.progress || 0)); };
 let loggedIn = false;
-let ui = {proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', wcat: '', wst: '', wall: false, logw: 0, board: ''};
+let ui = {wday: -1, proj: 'all', rw: 0, score: 0, svc: 'all', ntag: 'all', nq: '', nopen: null, idea: 'all', pid: null, pcat: '', pdom: '', ndom: '', gdom: '', wcat: '', wst: '', wall: false, logw: 0, board: ''};
 let editingProj = null;
 let feed = store.get('station-feed', []);
 let meta = store.get('station-sync-meta', {});
@@ -1165,8 +1173,7 @@ async function syncOnce(){
   coversFresh = true;
   let changed = shownDay !== todayStr();
   try{
-    const q = store.get(TODO_Q, []);
-    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(${q.length ? 'shiji-tasks,' : ''}${STAMPS},${keys.join(',')})`);
+    const rows = await sbRest(`kv?select=key,value,updated_at&key=in.(shiji-tasks,${STAMPS},${keys.join(',')})`);
     if(stale()) return;
     const cloud = Object.fromEntries(rows.map(r => [r.key, r])), now = Date.now(), push = [];
     // 从这里到合并完不能 await，不然中途的改动会漏记
@@ -1181,13 +1188,16 @@ async function syncOnce(){
       takeSnap(key);
       if(after !== canon(c.value)) push.push(key); else meta[key] = cloudAt;
     }
+    const q = store.get(TODO_Q, []), allTasks = applyTodoQ(cloud['shiji-tasks']?.value, q), fresh = workOnly(allTasks);
+    if(canon(fresh) !== canon(tasks)){ tasks = fresh; changed = true; }
+    store.set(TODOS, tasks);
     store.set(STAMPS, stamps); store.set('station-merged', 1);
     push.forEach(key => meta[key] = now); store.set('station-sync-meta', meta);
     if(push.length || q.length || canon(stamps) !== canon(cs)){
       const at = new Date(now).toISOString();
       await sbRest('kv?on_conflict=user_id,key', {method: 'POST', headers: {Prefer: 'resolution=merge-duplicates'},
         body: JSON.stringify([...push.map(key => ({key, value: data[key], updated_at: at})), {key: STAMPS, value: stamps, updated_at: at},
-          ...(q.length ? [{key: 'shiji-tasks', value: applyTodoQ(cloud['shiji-tasks']?.value, q), updated_at: at}] : [])])});
+          ...(q.length ? [{key: 'shiji-tasks', value: allTasks, updated_at: at}] : [])])});
       if(q.length) store.set(TODO_Q, store.get(TODO_Q, []).filter(x => !q.some(y => y.qid === x.qid))); // 传上去了才划掉
     }
     synced = true;
@@ -1205,11 +1215,23 @@ window.addEventListener('storage', e => {
   if(stale()) return;
   if(e.key === 'station-sync-meta') meta = store.get('station-sync-meta', {});
   if(KEYS.includes(e.key) && e.newValue){ data[e.key] = store.get(e.key, data[e.key]); takeSnap(e.key); renderAll(); }
+  if(e.key === TODOS && loggedIn){ tasks = workOnly(store.get(TODOS, [])); renderAll(); }
 });
-/* 工作台不再管黎记的待办，那张表平时不读不写。以前断网改过、还没传上去的排在 TODO_Q：联网后拉最新的整张表，
-   只改动过的那几个字段，再推回去，送完一次就没了。黎记按每条的 u（更新时间）逐条合并，大的赢，不会冲掉别的设备改的 */
-const TODO_Q = 'station-todo-queue';
-try{ localStorage.removeItem('station-todos'); }catch(e){} // 以前存在本机的副本，云端那份才是真的
+/* 工作待办和黎记的「工作」清单是同一份，黎记其他清单不显示也不改。改的时候先存本机、排进队列，联网时拉最新的整张表，
+   只改动过的那几个字段，再推回去。黎记按每条的 u（更新时间）逐条合并，大的赢，不会冲掉别的设备改的 */
+const TODOS = 'station-todos', TODO_Q = 'station-todo-queue';
+let tasks = []; // 只有「工作」清单的
+const workOnly = l => l.filter(t => t && !t.del && t.title && t.listId === 'work');
+function saveTask(id, change){
+  if(stale()) return;
+  const u = Date.now(), local = tasks.find(t => t.id === id);
+  const base = local ? Object.fromEntries(Object.keys(change).map(k => [k, local[k]])) : null;
+  if(local) Object.assign(local, change, {u}); else tasks.unshift({...change, id, u});
+  store.set(TODOS, tasks);
+  store.set(TODO_Q, [...store.get(TODO_Q, []), {qid: uid(), id, change, base, u}]); store.set('station-dirty', 1);
+  renderAll();
+  if(loggedIn) sync();
+}
 function applyTodoQ(cloudArr, q){
   const arr = Array.isArray(cloudArr) ? [...cloudArr] : [];
   for(const {id, change, base, u} of q){
@@ -1246,6 +1268,7 @@ function replaceData(part){ // 返回换之前的，给撤销用；备份里没�
 /* 同步-结束 */
 function setLogin(on){
   const same = on === loggedIn; loggedIn = on;
+  if(!same) tasks = on ? workOnly(applyTodoQ(store.get(TODOS, []), store.get(TODO_Q, []))) : [];
   $('acctOut').hidden = on; $('acctIn').hidden = !on;
   $('acctEmail').textContent = session?.user?.email || '已登录';
   if(!on) setSync('');
@@ -1393,9 +1416,9 @@ const domKey = p => projDomain(p) === 'work' ? workKey(projSide(p)) : projDomain
 const noteDomain = n => n?.domain && domainAlive(n.domain) ? n.domain : 'interest';
 const goalDomain = g => /^(d-|study$)/.test(g?.domain || '') && domainAlive(g.domain) ? g.domain : 'life';
 const ideaDomain = i => i?.domain && domainAlive(i.domain) ? i.domain : 'interest';
-// 以前没登录时记的工作待办都在这个项目里。没做完的照普通项目显示，做完了就不用再看
+// 没登录时记的工作待办都存在这个项目里，在「今天」的日历上看，不当成项目列出来
 const DAILY = '日常工作事项';
-const isDaily = p => p.name === DAILY && projDomain(p) === 'work' && !(p.tasks || []).some(t => t.status !== 'done');
+const isDaily = p => p.name === DAILY && projDomain(p) === 'work';
 // 每个领域一项，工作有几页就拆成几项。下拉框里带上「工作」两个字
 const areaKeys = () => allDomains().flatMap(d => d.id === 'work' ? workKeys() : [[d.id, d.name]]);
 const domOpts = () => areaKeys().map(([k, n]) => [k, k.startsWith('work:') ? `${findDomain('work').name}（${n}）` : n]);
@@ -1446,6 +1469,52 @@ const renameVideo = () => openForm('改名', [{k: 'name', label: '名字', value
 function dropVideo(){
   putVideo({off: true}); location.hash = 'domain-industry';
   toast(`已删除「${videoName()}」，里面的视频还在`, () => { putVideo({off: false}); location.hash = 'domain-industry:video'; });
+}
+/* 工作待办-开始（dev/test-todos.js 会抠这一段出来跑）
+   登录着的在黎记的「工作」清单，没登录时记的在 DAILY 项目里。黎记那边没有分页，选了哪一页记在设置里，一条一个键 */
+const todoSide = (id, title, own) => sideOf(own || settings()['side-' + id], title);
+const dailyTodo = id => projects().filter(isDaily).flatMap(p => p.tasks || []).find(t => t.id === id);
+function workTodos(){
+  return [...tasks.filter(t => !t.completed).map(t => ({id: t.id, title: t.title, due: t.dueDate || '', side: todoSide(t.id, t.title)})),
+    ...projects().filter(isDaily).flatMap(p => p.tasks || []).filter(t => t.status !== 'done').map(t => ({id: t.id, title: t.title, due: t.due || '', side: todoSide(t.id, t.title, t.side)}))]
+    .sort((a, b) => (a.due || '9999').localeCompare(b.due || '9999'));
+}
+// 八份：0 是今天和逾期，1 到 6 是接下来几天，7 是更远的和没定日子的
+function todoDays(){
+  const out = Array.from({length: 8}, () => []);
+  workTodos().forEach(x => { const n = daysFromToday(x.due); out[n === null || n > 6 ? 7 : Math.max(0, n)].push(x); });
+  return out;
+}
+function markSide(id, title, side){ if(side && todoSide(id, title) !== side){ settings()['side-' + id] = side; persist('station-settings'); } }
+function addTodo(title, due, side){
+  title = title.trim(); if(!title) return false;
+  const id = uid();
+  if(loggedIn){
+    markSide(id, title, side);
+    saveTask(id, {title, listId: 'work', priority: 'none', dueDate: due, completed: false, subtasks: [], createdAt: Date.now()});
+  }else{
+    let p = projects().find(isDaily);
+    if(!p){ p = {id: uid(), name: DAILY, kind: 'work', domain: 'work', status: 'dev', progress: 0, next: '', start: todayStr(), tasks: [], bugs: [], versions: []}; projects().unshift(p); }
+    (p.tasks = p.tasks || []).unshift({id, title, status: 'todo', at: todayStr(), due, side}); persist('station-projects');
+  }
+  toast('已加到工作待办'); return true;
+}
+function editTodo(id, {title, due, side}){
+  const t = tasks.find(x => x.id === id), d = dailyTodo(id);
+  if(t){ markSide(id, title, side); saveTask(id, {title, dueDate: due}); }
+  else if(d){ Object.assign(d, {title, due}, side ? {side} : {}); persist('station-projects'); }
+}
+function toggleTodo(id){
+  const set = done => { const t = tasks.find(x => x.id === id), d = dailyTodo(id);
+    if(t) saveTask(id, {completed: done});
+    else if(d){ d.status = done ? 'done' : 'todo'; d.doneAt = done ? todayStr() : undefined; persist('station-projects'); } };
+  set(true); toast('完成了', () => set(false));
+}
+/* 工作待办-结束 */
+function openTodo(x){
+  openForm('修改工作待办', [{k: 'title', label: '待办', value: x.title, req: true},
+    ...(sides().length > 1 ? [{k: 'side', label: '分页', type: 'select', value: x.side, opts: sides()}] : []),
+    {k: 'due', label: '日期（可空）', type: 'date', value: x.due}], v => { if(!v.title) return false; editTodo(x.id, v); toast('已保存'); });
 }
 /* 随手记-开始（dev/test-capture.js 会抠这一段出来跑） */
 // 随手记能记到哪里：[记到哪, 名字]，顺序和侧栏一样。工作记进工作记录，学业和生活记成笔记
@@ -1674,24 +1743,33 @@ function renderOverview(){
     rb.dataset.rw = due;
     rb.innerHTML = `<span><b>${w}过得怎样？</b><span>${steps ? `做完了 ${steps} 个小步骤` : ''}</span></span><span class="go">写${due ? '上' : '本'}周回顾${ICON.right}</span>`;
   }
-  $('ovWeek').innerHTML = weekHtml(); $('ovWeek').hidden = !$('ovWeek').innerHTML;
+  const todos = todoDays(), later = todos[7], all = ui.wday === 7, sd = $('wtSide'), was = sd.value;
+  $('ovWeek').innerHTML = weekHtml(todos);
+  $('ovLater').hidden = !later.length;
+  $('ovLater').innerHTML = later.length ? `<h3>之后和没定日子的</h3><div>${later.slice(0, all ? later.length : 8).map(todoChip).join('')}${dayMore(7, later.length - 8)}</div>` : '';
+  sd.hidden = sides().length < 2; sd.innerHTML = sides().map(([k, n]) => `<option value="${esc(k)}" ${k === was ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  if(sd.dataset.day !== todayStr()){ sd.dataset.day = todayStr(); $('wtDue').value = todayStr(); }
   $('ovAreas').innerHTML = areasHtml(top);
 }
 
-// 接下来 7 天：课、考试、重要日子、视频计划日、续费
-function weekHtml(){
+// 日历上的一件工作待办：打勾做完，点名字改
+const todoChip = x => { const d = daysFromToday(x.due), pg = sides().length > 1 ? sideName(x.side) : '';
+  return `<div class="wit wtd tone" style="--h:${domainHue(findDomain('work'))};--k:1" data-tdid="${esc(x.id)}"><button type="button" class="chk" data-act="td-done" aria-label="标为完成：${esc(x.title)}"></button><button type="button" class="t" data-act="td-edit" title="${esc([x.title, pg].filter(Boolean).join(' · '))}">${d !== null && d < 0 ? '<b>逾期</b>' : ''}${esc(x.title)}</button>${d > 6 ? `<small>${md(x.due)}</small>` : ''}</div>`; };
+// 放不下的点开看
+const dayMore = (i, n) => n > 0 ? `<button type="button" class="wmore" data-act="wk-more" data-i="${i}">${ui.wday === i ? '收起' : `还有 ${n} 件`}</button>` : '';
+// 接下来 7 天：工作待办、课、考试、重要日子、视频计划日、续费
+function weekHtml(todos){
   const by = {}, add = (n, x) => { if(n !== null && n <= 6) (by[Math.max(0, n)] = by[Math.max(0, n)] || []).push({...x, late: n < 0}); };
   dates().filter(x => x.date).forEach(x => { const n = daysFromToday(nextDay(x)); if(n >= 0) add(n, {dom: dateDom(x), t: x.title, href: '#domain-' + dateDom(x)}); });
   if(videoOn()) videos().filter(v => v.stage !== 'posted').forEach(v => add(daysFromToday(v.due), {dom: 'industry', t: v.title, href: '#domain-industry:video'}));
   svcTotals().soon.forEach(x => add(daysFromToday(x.renew), {dom: 'life', t: x.name + ' 续费', href: '#services'}));
   const day = i => { const d = new Date(); d.setDate(d.getDate() + i); return d; };
   for(let i = 0; i < 7; i++) classesOn(day(i).getDay() || 7).forEach(c => add(i, {dom: 'study', t: `${c.start} ${c.title}`, href: '#domain-study', cls: 1}));
-  if(!Object.keys(by).length) return '';
   return Array.from({length: 7}, (_, i) => {
-    const d = day(i), list = (by[i] || []).sort((a, b) => b.late - a.late || (a.cls || 0) - (b.cls || 0)), max = i ? 3 : 6;
-    return `<div class="wday ${i ? '' : 'now'} ${list.length ? '' : 'free'}"><h3>${i ? DOW[d.getDay()] : '今天'}<span>${d.getDate()}日</span></h3>
-      ${list.slice(0, max).map(x => `<a class="wit tone" style="--h:${domainHue(findDomain(x.dom))};--k:1" href="${x.href}" title="${esc(x.t)}">${x.late ? '<b>逾期</b>' : ''}${esc(x.t)}</a>`).join('')}
-      ${list.length > max ? `<span class="wmore">还有 ${list.length - max} 件</span>` : ''}${list.length || !i ? '' : '<span class="wmore">没有安排</span>'}</div>`;
+    const d = day(i), list = (by[i] || []).sort((a, b) => b.late - a.late || (a.cls || 0) - (b.cls || 0)), max = i ? 3 : 8;
+    const items = [...list.map(x => `<a class="wit tone" style="--h:${domainHue(findDomain(x.dom))};--k:1" href="${x.href}" title="${esc(x.t)}">${x.late ? '<b>逾期</b>' : ''}${esc(x.t)}</a>`), ...todos[i].map(todoChip)];
+    return `<div class="wday ${i ? '' : 'now'} ${items.length ? '' : 'free'}"><h3>${i ? DOW[d.getDay()] : '今天'}<span>${d.getDate()}日</span></h3>
+      ${items.slice(0, ui.wday === i ? items.length : max).join('')}${dayMore(i, items.length - max)}${items.length || !i ? '' : '<span class="wmore">没有安排</span>'}</div>`;
   }).join('');
 }
 // 重画时留住写到一半的字和光标。key 变了（换了一页）就不留
@@ -3340,6 +3418,11 @@ $('ovCapForm').addEventListener('submit', e => {
     $('ovCapIn').value = ''; $('ovCapIn').focus();
   }
 });
+$('wtForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if(!addTodo($('wtIn').value, $('wtDue').value, $('wtSide').value)) return;
+  $('wtIn').value = ''; $('wtDue').value = todayStr(); $('wtIn').focus();
+});
 document.addEventListener('submit', e => {
   const lf = e.target.closest('form[data-log]'); if(!lf) return;
   e.preventDefault();
@@ -3366,6 +3449,9 @@ document.addEventListener('submit', e => {
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-act]'); if(!b) return;
   const act = b.dataset.act;
+  if(act === 'td-done') toggleTodo(b.closest('[data-tdid]').dataset.tdid);
+  if(act === 'td-edit'){ const id = b.closest('[data-tdid]').dataset.tdid, x = workTodos().find(x => x.id === id); if(x) openTodo(x); }
+  if(act === 'wk-more'){ const i = b.dataset.i; ui.wday = ui.wday === +i ? -1 : +i; renderOverview(); document.querySelector(`[data-act="wk-more"][data-i="${i}"]`)?.focus(); }
   if(act === 'wlink-add') openWorkLinkForm(b.dataset.side);
   if(act === 'pdom') moveProjDom(b.dataset.id, b.dataset.to);
   if(act === 'side') moveSide(b.dataset.k, b.dataset.id, b.dataset.to, b.dataset.from);

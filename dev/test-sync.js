@@ -16,7 +16,7 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     localStorage: {getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k), key: i => [...ls.keys()][i], get length(){ return ls.size; }}, window: {addEventListener(){}},
     store: {get: (k, f) => ls.has(k) ? JSON.parse(ls.get(k)) : f, set: (k, v) => ls.set(k, JSON.stringify(v))},
     sbRest: async (p, o) => {
-      d.coverReads = (d.coverReads || 0) + (!o && p.includes('station-covers')); d.todoReads = (d.todoReads || 0) + (!o && p.includes('shiji-tasks'));
+      d.coverReads = (d.coverReads || 0) + (!o && p.includes('station-covers'));
       await new Promise(r => setTimeout(r, 1));
       if(!d.online) throw d.err = vm.runInContext('new TypeError("offline")', ctx);
       if(o){ d.pushes++; for(const r of JSON.parse(o.body)) cloud[r.key] = reorder(r); return null; }
@@ -91,10 +91,16 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     b.run('saveSession(null)'); b.yes = false; assert.equal(b.run(`claim(${JSON.stringify(sess('A'))})`), false); assert.equal(b.asked, 1); assert.equal(b.reloads, 0); assert.match(b.ls.get('station-notes'), /nb/);
     b.online = true; b.run(`saveSession(${JSON.stringify(sess('B'))})`); await b.sync(); assert.equal(B['station-notes'].value[0].id, 'nb');
   }
-  { // 黎记的待办工作台不再管：没有排队的就不读不写，本机的副本清掉
-    const todo = [{id: 't1', title: '买菜', completed: false, u: clock}], c = {'shiji-tasks': row(todo)}, was = JSON.stringify(c['shiji-tasks']);
-    const a = device(c, {'station-todos': todo}); await a.open(); await a.do("notes().unshift({id: 'n'}); persist('station-notes')");
-    assert.equal(c['station-notes'].value.length, 1); assert.equal(a.todoReads, 0, '没有排队的还在读待办'); assert.equal(JSON.stringify(c['shiji-tasks']), was); assert.ok(!a.ls.has('station-todos'));
+  { // 只读黎记「工作」清单，别的清单不留副本；没改就不写
+    const c = {'shiji-tasks': row([{id: 't1', title: '买菜', listId: 'life', u: clock}, {id: 't2', title: '交报表', listId: 'work', completed: false, u: clock}, {id: 't3', title: '删了', listId: 'work', del: 1, u: clock}])}, was = JSON.stringify(c['shiji-tasks']);
+    const a = device(c), b = device(c); await a.open(); await b.open(); await a.do("notes().unshift({id: 'n'}); persist('station-notes')");
+    assert.deepEqual(a.get('tasks.map(t => t.id)'), ['t2']); assert.deepEqual(a.get("store.get('station-todos').map(t => t.id)"), ['t2']); assert.equal(JSON.stringify(c['shiji-tasks']), was);
+    // 断网打勾、加一件：存着，联网后送上去，另一台看得到，别的清单原封不动
+    a.online = false; await a.do("saveTask('t2', {completed: true})"); await a.do("saveTask('n1', {title: '新的', listId: 'work', completed: false})");
+    a.online = true; await a.sync(); await b.sync();
+    assert.deepEqual(b.get('tasks.map(t => [t.id, t.completed])').sort(), [['n1', false], ['t2', true]]);
+    assert.deepEqual(c['shiji-tasks'].value.find(t => t.id === 't1'), JSON.parse(was).value[0]); assert.ok(c['shiji-tasks'].value.find(t => t.id === 't3').del);
+    assert.equal(a.get("store.get('station-todo-queue', [])").length, 0); const n = a.pushes; await a.sync(); assert.equal(a.pushes, n);
   }
   { // 升级前断网改过的还排着队：断网重开不能丢，联网后送完一次；别的设备同时改的也要留
     const u = clock, c = {'shiji-tasks': row([{id: 't1', title: '买菜', completed: false, u}, {id: 't2', title: '交水费', completed: false, u}, {id: 't3', title: '洗车', completed: false, u}, {id: 'tx', del: 1, u}])};
@@ -105,7 +111,7 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     a.online = true; await a.sync(); const v = Object.fromEntries(c['shiji-tasks'].value.map(t => [t.id, t]));
     assert.equal(v.t1.completed, true, '断网打的勾丢了'); assert.equal(v.n1.title, '断网改名'); assert.equal(v.t2.title, '交水费 RM 80'); assert.equal(v.t2.completed, true); assert.ok(v.t3.del, '删掉的不能复活'); assert.ok(v.tx.del, '墓碑要留着');
     assert.equal(a.get("store.get('station-todo-queue', [])").length, 0); assert.ok(!a.ls.has('station-dirty'));
-    const n = a.pushes, r = a.todoReads; await a.sync(); assert.equal(a.pushes, n); assert.equal(a.todoReads, r, '送完了还在读');
+    const n = a.pushes; await a.sync(); assert.equal(a.pushes, n);
   }
   { // 等回复的也同步、也进备份
     const c = copy(mine), a = device(c), b = device(c); await a.open(); await b.open();
