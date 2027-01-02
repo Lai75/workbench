@@ -31,7 +31,7 @@ assert.equal(run('parentOf', 'proj-e'), 'domain-industry');
 assert.equal(run('pageName', 'domain-industry:video'), '短视频');
 assert.equal(run('parentOf', 'proj-c'), 'domain-d-1');
 assert.equal(run('parentOf', 'proj-删了'), 'domain-interest');
-for(const [h, want] of [['projects', 'overview'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['notes', 'overview'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'overview'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
+for(const [h, want] of [['projects', 'overview'], ['ideas', 'domain-interest'], ['skills', 'domain-interest'], ['agents', 'domain-interest'], ['notes', 'overview'], ['services', 'domain-life'], ['videos', 'domain-industry:video'], ['goals', 'overview'], ['review', 'overview'], ['prefs', 'overview'], ['domain-d-1', 'overview']])
   assert.equal(run('parentOf', h), want, h);
 for(let h of ['proj-a', 'proj-w', 'proj-c', 'goals', 'prefs', 'domain-d-1']){
   let n = 0; while(h !== 'overview'){ h = run('parentOf', h); assert.ok(++n < 5, '绕圈了'); }

@@ -24,12 +24,12 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     }});
   vm.runInContext(`const uid = () => Math.random().toString(36).slice(2); const todayStr = () => new Date().toISOString().slice(0, 10);
     ${cut("let session = store.get('shiji-session'", 'async function sbRest(')} let loggedIn = false; const setLogin = on => { loggedIn = on; }, $ = id => ({set textContent(t){ if(id === 'syncStatus') d.status = t; }});
-    const renderAll = () => { d.renders++; skills(); };
+    const renderAll = () => { d.renders++; skills(); agents(); };
     ${cut("const KEYS = ['station", '// 项目进度')} let meta = store.get('station-sync-meta', {});
     ${cut('/* 同步-开始', '/* 同步-结束 */')}
     const safeUrl = u => /^https?:\\/\\//i.test(u || '') ? u : ''; ${cut('function normRepo(', 'let GH =')} ${cut('const STATUS = [', 'const stName')} ${cut('/* 项目合并-开始', '/* 项目合并-结束 */')}
     ${cut('const SKILLS = {', 'const TOOLS =')} ${cut('const skTools =', '\n')}
-    ${cut('const AG_BUILTIN = [', 'const STAR =')}`, ctx);
+    ${cut('const AG_BUILTIN = [', 'const STAR =')} ${cut('const AGENTS = {', '/* Agent-数据结束 */')}`, ctx);
   d.run = c => vm.runInContext(c, ctx); d.get = c => JSON.parse(d.run(`JSON.stringify(${c})`) ?? 'null');
   d.open = async () => { d.run('renderAll(); sync().finally(seedAgSkills)'); await wait(); };
   d.do = async c => { clock += 1000; d.run(c); await wait(); };
@@ -54,6 +54,12 @@ function device(cloud, seed = {}, session = sess('A')){ // seed 也可以直接�
     assert.deepEqual(c2['station-skills'].value, mine['station-skills'].value); assert.equal(m.get('settings().budget'), 500);
     // 全新账号照样会补 Antigravity 清单
     const c3 = {}, f = device(c3); await f.open(); assert.ok(c3['station-skills'].value.some(s => s.tools[0] === 'antigravity')); assert.equal(c3['station-settings'].value.agSeeded, true);
+  }
+  { // Agent 名单：初始清单不上传；改过、删过的新设备照样跟着，不会被初始清单盖回来
+    const cloud = copy(mine), a = device(cloud); await a.open(); const n = a.get('agents().length'); assert.ok(n > 100); assert.ok(!cloud['station-agents']);
+    await a.do("agents().splice(0, 1); agents()[0].desc = '我改的'; persist('station-agents')");
+    const b = device(cloud); await b.open(); assert.equal(b.get('agents().length'), n - 1); assert.equal(b.get('agents()[0].desc'), '我改的');
+    await b.do("agents().push({id: 'x1', name: '自己加的', cat: '其他'}); persist('station-agents')"); await a.sync(); assert.equal(a.get('agents().length'), n);
   }
   { // 两台轮流改、断网改、删除、撤销
     const cloud = copy(mine), a = device(cloud), b = device(cloud); await a.open(); await b.open();
