@@ -829,6 +829,14 @@ details.rv b{font-weight:500;color:var(--muted)}
       <section class="box panel"><div class="hd"><div><h2>自动 <span class="tag" id="skAutoN"></span></h2><p class="cap">会按你说的话自己调用</p></div></div><div id="skAuto"></div></section>
     </section>
 
+    <!-- Agent -->
+    <section class="page" id="p-agents">
+      <div class="ph"><div><h1>Agent</h1></div><button class="btn primary" data-new="agent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" width="16" height="16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>添加 agent</button></div>
+      <section class="box panel"><div class="hd"><input class="search" id="agSearch" type="search" placeholder="搜索 Agent" aria-label="搜索 agent" autocomplete="off" spellcheck="false"><div class="seg" id="agCats"></div></div></section>
+      <section class="box panel" id="agPinBox"><div class="hd"><div><h2>常用 <span class="tag" id="agPinN"></span></h2></div></div><div id="agPin"></div></section>
+      <section class="box panel"><div class="hd"><div><h2>全部 <span class="tag" id="agN"></span></h2></div></div><div id="agList"></div></section>
+    </section>
+
     <!-- 灵感 -->
     <section class="page" id="p-ideas">
       <div class="ph"><div><h1>灵感箱</h1></div></div>
@@ -1059,7 +1067,7 @@ const ST = Object.fromEntries(STATUS.map(s => [s[0], s]));
 const stName = (p, s) => s[1];
 // 「正在推进」：进行中 / 测试中 / 构思中 / 作业；已上线但还有下一步或没修的 bug 也算
 const isActive = p => ['dev', 'test', 'idea', 'hw'].includes(p.status) || (p.status === 'live' && (!!p.next || (p.bugs || []).some(b => !b.fixed)));
-const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers', 'station-worklog', 'station-dates', 'station-classes', 'station-waits', 'station-blocks'];
+const KEYS = ['station-projects', 'station-settings', 'station-goals', 'station-reviews', 'station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-skills', 'station-works', 'station-covers', 'station-worklog', 'station-dates', 'station-classes', 'station-waits', 'station-blocks', 'station-agents'];
 let data = {'station-projects': store.get('station-projects', []), 'station-settings': store.get('station-settings', {budget: 0}),
   'station-goals': store.get('station-goals', []), 'station-reviews': store.get('station-reviews', {}),
   'station-covers': store.get('station-covers', {})}; // 截图：项目 id → 缩小过的图。单独放，改项目时不用跟着传
@@ -1068,6 +1076,7 @@ const goals = () => data['station-goals'], reviews = () => data['station-reviews
 ['station-services', 'station-notes', 'station-ideas', 'station-videos', 'station-works', 'station-worklog', 'station-dates', 'station-classes', 'station-waits', 'station-blocks'].forEach(k => data[k] = store.get(k, []));
 const videos = () => data['station-videos'], works = () => data['station-works'], covers = () => data['station-covers'];
 data['station-skills'] = store.get('station-skills', null); // null = 还没存过，skills() 会用初始清单
+data['station-agents'] = store.get('station-agents', null); // 同上，agents()
 // 工作记录、倒数和重要日子、课表、等别人回复的
 const worklog = () => data['station-worklog'], dates = () => data['station-dates'], classes = () => data['station-classes'], waits = () => data['station-waits'];
 const services = () => data['station-services'], notes = () => data['station-notes'], ideas = () => data['station-ideas'];
@@ -2054,7 +2063,7 @@ function drawDomainSpace(){
   if(id === 'interest'){
     const is = ideas().filter(i => i.status === 'new' || i.status === 'think');
     box.innerHTML = boardHead(dom, '<button class="btn primary" type="button" data-act="dom-proj" data-dom="interest">新项目</button>') + board([
-      ['more', '入口按钮', entries([['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], notesLink('interest')]), 'full'],
+      ['more', '入口按钮', entries([['#ideas', '灵感', is.length], ['#skills', 'Skill', skills().length], ['#agents', 'Agent', agents().length], notesLink('interest')]), 'full'],
       ['wall', '作品墙', wallBox(mine('interest')), 'full'], ['gh', 'GitHub 新仓库', ghBox(), 'full'], notesB], dom);
     return;
   }
@@ -2594,6 +2603,76 @@ $('p-skills').addEventListener('click', async e => {
   if(b.dataset.act === 'sk-del'){ const i = skills().indexOf(s); skills().splice(i, 1); persist('station-skills'); toast('已删除 /' + s.name, () => { skills().splice(i, 0, s); persist('station-skills'); }); }
 });
 
+/* ---------- Agent ---------- */
+// 第一次打开时的初始清单，第三格是 1 的放进常用；改过之后都存在 station-agents 里
+const AGENTS = {
+  '游戏': [['Game Designer', '玩法、数值和新手引导', 1], ['Level Designer', '关卡布局和节奏', 1], ['Narrative Designer', '剧情、对白和分支'], ['Technical Artist', '把美术做进引擎，管特效和性能', 1], ['Game Audio Engineer', '音效和互动音乐'], ['Blender Add-on Engineer', '写 Blender 插件和自动化工具'], ['Unity Architect', 'Unity 代码架构', 1], ['Unity Shader Graph Artist', 'Unity 材质和特效'], ['Unity Editor Tool Developer', 'Unity 编辑器工具'], ['Unity Multiplayer Engineer', 'Unity 联机'], ['Unreal Multiplayer Architect', 'Unreal 联机'], ['Unreal Systems Engineer', 'Unreal 系统和性能'], ['Unreal Technical Artist', 'Unreal 材质和特效'], ['Unreal World Builder', 'Unreal 大地图'], ['Godot Gameplay Scripter', 'Godot 玩法脚本'], ['Godot Multiplayer Engineer', 'Godot 联机'], ['Godot Shader Developer', 'Godot 特效'], ['Roblox Avatar Creator', 'Roblox 角色和配件'], ['Roblox Experience Designer', 'Roblox 玩法和变现'], ['Roblox Systems Scripter', 'Roblox 系统脚本']],
+  '自媒体': [['Short-Video Editing Coach', '剪辑、调色、字幕和导出', 1], ['TikTok Strategist', 'TikTok 内容和增长', 1], ['Xiaohongshu Specialist', '小红书笔记和涨粉', 1], ['Instagram Curator', 'Instagram 视觉和社群', 1], ['Carousel Growth Engine', '自动做轮播图并发布'], ['Content Creator', '多平台内容和文案'], ['Social Media Strategist', '跨平台社媒规划'], ['Growth Hacker', '低成本增长实验'], ['Video Optimization Specialist', 'YouTube 标题、封面和留存'], ['LinkedIn Content Creator', 'LinkedIn 内容和个人品牌'], ['Reddit Community Builder', 'Reddit 社群经营'], ['Twitter Engager', 'X 互动和长推'], ['X/Twitter Intelligence Analyst', 'X 趋势和受众分析'], ['Global Podcast Strategist', '海外播客增长和变现'], ['Book Co-Author', '一起写书'], ['Email Marketing Strategist', '邮件营销'], ['PR & Communications Manager', '公关、新闻稿和危机处理'], ['Cross-Border E-Commerce Specialist', 'Shopee、Lazada 等跨境电商'], ['SEO Specialist', '搜索引擎排名'], ['App Store Optimizer', '应用商店排名和转化'], ['AEO Foundations Architect', '让 AI 爬虫读懂网站'], ['Agentic Search Optimizer', '让 AI 能在网站上完成操作'], ['AI Citation Strategist', '让 AI 回答时引用你']],
+  '广告': [['Ad Creative Strategist', '广告文案和素材测试'], ['Paid Social Strategist', '社媒广告投放'], ['PPC Campaign Strategist', '搜索广告架构和出价'], ['Programmatic & Display Buyer', '展示广告采购'], ['Paid Media Auditor', '检查广告账户'], ['Search Query Analyst', '分析搜索词，减少浪费'], ['Tracking & Measurement Specialist', '转化追踪和归因']],
+  '设计': [['UI Designer', '界面和组件'], ['UX Architect', '页面结构和 CSS 基础'], ['UX Researcher', '用户研究和可用性测试'], ['Brand Guardian', '品牌形象和一致性'], ['Image Prompt Engineer', '写生图提示词'], ['Visual Storyteller', '用视觉讲故事'], ['Whimsy Injector', '加有趣的小细节'], ['Inclusive Visuals Specialist', '避免 AI 图像的刻板印象'], ['Persona Walkthrough Specialist', '扮演用户走一遍页面']],
+  '编程': [['Frontend Developer', '网页前端'], ['Backend Architect', '后端、数据库和 API'], ['Senior Developer', 'Laravel、高级 CSS 和 Three.js'], ['Software Architect', '系统架构'], ['Rapid Prototyper', '快速做原型'], ['Code Reviewer', '审查代码'], ['Minimal Change Engineer', '只做最小改动'], ['Codebase Onboarding Engineer', '带你读懂陌生代码'], ['Codebase Archaeologist', '找出多个 AI 改过后的矛盾和死代码'], ['Git Workflow Master', '分支和提交规范'], ['Technical Writer', '技术文档和教程'], ['Developer Tooling Engineer', '命令行和内部工具'], ['OrgScript Engineer', 'OrgScript 语法和解析'], ['LSP/Index Engineer', '代码索引和语言服务'], ['Terminal Integration Specialist', '终端模拟器'], ['Desktop App Engineer', 'Electron 和 Tauri 桌面应用'], ['Mobile App Builder', '手机应用'], ['Mobile Release Engineer', '手机应用签名和上架'], ['CMS Developer', 'WordPress 和 Drupal 开发'], ['WordPress Performance Engineer', 'WordPress 提速'], ['WordPress Shopping Cart Engineer', 'WooCommerce 商店'], ['Drupal Performance Engineer', 'Drupal 提速'], ['Drupal Shopping Cart Engineer', 'Drupal 商店'], ['Filament Optimization Specialist', 'Filament 后台界面'], ['API Platform Engineer', '公开 API 和 SDK'], ['Payments & Billing Engineer', '支付和订阅'], ['Realtime Collaboration Engineer', '多人实时协作'], ['Internationalization Engineer', '多语言和本地格式'], ['Identity & Access Engineer', '登录和权限'], ['Search Relevance Engineer', '站内搜索质量'], ['Video Streaming Engineer', '视频串流和转码'], ['WebAssembly Engineer', 'WebAssembly'], ['Embedded Firmware Engineer', 'ESP32、Arduino 等硬件程序'], ['IoT Fleet Engineer', '管理大量物联网设备'], ['Solidity Smart Contract Engineer', '区块链智能合约'], ['Salesforce Architect', 'Salesforce 架构'], ['Section 508 Accessibility Specialist', '美国政府无障碍标准'], ['USWDS Developer', '美国政府网站设计系统'], ['FedRAMP & RMF Compliance Engineer', '美国政府云端合规']],
+  'AI 和数据': [['AI Engineer', '把机器学习做进产品'], ['Prompt Engineer', '写和测试提示词'], ['MCP Builder', '做 MCP 连接器'], ['RAG Pipeline Engineer', '让 AI 先查资料再回答'], ['Multi-Agent Systems Architect', '设计多个 agent 的分工'], ['Agents Orchestrator', '统筹整条开发流程'], ['Autonomous Optimization Architect', '测试 API 并防止费用失控'], ['Voice AI Integration Engineer', '语音转文字和字幕'], ['Model QA Specialist', '检查机器学习模型'], ['Email Intelligence Engineer', '从邮件提取资料'], ['Agentic Identity & Trust Architect', 'agent 的身份和信任'], ['Identity Graph Operator', '辨认重复的身份资料'], ['Automation Governance Architect', '评估自动化值不值得做'], ['Data Engineer', '数据管道和数据仓库'], ['Data Consolidation Agent', '把销售数据汇成看板'], ['AI Data Remediation Engineer', '自动修复坏数据'], ['Database Optimizer', '数据库提速'], ['Database Reliability Engineer', '数据库备份和恢复']],
+  '运维': [['DevOps Automator', '自动部署'], ['SRE (Site Reliability Engineer)', '系统稳定性'], ['FinOps Engineer', '省云端费用'], ['Network Engineer', '路由器、交换机和防火墙'], ['Incident Response Commander', '指挥线上故障处理'], ['IT Service Manager', 'IT 服务流程'], ['Infrastructure Maintainer', '维护服务器']],
+  '测试': [['Reality Checker', '没有证据就不放行'], ['Evidence Collector', '截图找问题'], ['Accessibility Auditor', '无障碍检查'], ['API Tester', '测试接口'], ['Performance Benchmarker', '测试性能'], ['Test Automation Engineer', 'Playwright 和 Cypress 自动测试'], ['Test Results Analyzer', '分析测试结果'], ['Tool Evaluator', '比较和挑选工具'], ['Workflow Optimizer', '优化工作流程']],
+  '产品和项目': [['Product Manager', '产品方向和路线图'], ['Trend Researcher', '市场趋势和竞品'], ['Feedback Synthesizer', '整理用户反馈'], ['Sprint Prioritizer', '排功能优先级'], ['Behavioral Nudge Engine', '用行为心理提高参与'], ['Workflow Architect', '画出完整流程和异常情况'], ['Senior Project Manager', '把需求拆成任务'], ['Project Shepherd', '协调跨团队项目'], ['Studio Producer', '管理多个创意项目'], ['Studio Operations', '工作室日常运作'], ['Experiment Tracker', '跟踪 A/B 测试'], ['Jira Workflow Steward', 'Jira 和 Git 流程'], ['Meeting Notes Specialist', '整理会议记录']],
+  '财务': [['Financial Analyst', '财务模型和预测'], ['FP&A Analyst', '预算和差异分析'], ['Bookkeeper & Controller', '记账、对账和月结'], ['Finance Tracker', '跟踪预算和现金流'], ['Investment Researcher', '投资研究'], ['Tax Strategist', '税务规划'], ['Chief Financial Officer', '资金和财务决策'], ['Accounts Payable Agent', '处理付款'], ['Pricing Analyst', '定价']],
+  '销售': [['Offer & Lead Gen Strategist', '设计优惠，吸引潜在客户'], ['Outbound Strategist', '主动开发客户'], ['Sales Outreach', '写开发信和跟进'], ['Discovery Coach', '练习问出客户需求'], ['Deal Strategist', '评估和推进大单'], ['Proposal Strategist', '写提案'], ['Sales Engineer', '售前演示和技术说明'], ['Sales Coach', '训练销售'], ['Account Strategist', '经营和扩展老客户'], ['Pipeline Analyst', '分析成交进度'], ['Sales Data Extraction Agent', '从 Excel 提取销售数据']],
+  '公司管理': [['Business Strategist', '竞争分析和商业模式'], ['Operations Manager', '流程和运营效率'], ['Chief of Staff', '帮老板整理和分派事情'], ['Change Management Consultant', '推动公司转型'], ['M&A Integration Manager', '公司并购后的整合'], ['HR Onboarding', '新员工入职'], ['Corporate Training Designer', '设计员工培训'], ['Organizational Psychologist', '团队氛围和倦怠'], ['Data Privacy Officer', '隐私法规'], ['ESG & Sustainability Officer', '可持续发展报告'], ['Executive Summary Generator', '给高层写摘要'], ['Analytics Reporter', '数据分析和报告'], ['Report Distribution Agent', '自动发送销售报告'], ['Document Generator', '生成 PDF、PPT、Word 和 Excel'], ['Customer Success Manager', '客户上手和续约']],
+  '客服和行业': [['Customer Service', '通用客服'], ['Support Responder', '客户支持'], ['Hospitality Guest Services', '酒店和餐厅服务'], ['Retail Customer Returns', '退货和换货'], ['Real Estate Buyer & Seller', '房产买卖'], ['Loan Officer Assistant', '贷款申请'], ['Civil Engineer', '土木和结构工程'], ['Developer Advocate', '经营开发者社群'], ['French Consulting Market Navigator', '在法国接案'], ['Korean Business Navigator', '韩国商务文化'], ['Cultural Intelligence Strategist', '避免文化冒犯']],
+  '个人': [['Resume Tailor', '按职位修改履历', 1], ['Personal Growth Mentor', '目标、习惯和决定'], ['Study Abroad Advisor', '留学规划'], ['Language Translator', '西班牙语和英语互译'], ['Grant Writer', '写资助申请'], ['ZK Steward', '卡片笔记和知识库'], ['Strategy Duel Agent', '用三十六计对战']],
+  '学术': [['Anthropologist', '文化、仪式和信仰'], ['Geographer', '地形、气候和聚落'], ['Historian', '历史考证'], ['Narratologist', '故事结构和人物'], ['Psychologist', '人物心理和动机'], ['Statistician', '统计和实验设计']],
+  '地图': [['GIS Analyst', '日常地图和空间查询'], ['Technical Consultant', '地图方案规划'], ['Solution Engineer', '地图方案原型'], ['Cartography Designer', '地图美术'], ['Web GIS Developer', '网页地图'], ['3D & Scene Developer', '网页 3D 地形和场景'], ['BIM/GIS Specialist', '建筑模型结合地图'], ['Drone/Reality Mapping Specialist', '无人机建图'], ['GeoAI/ML Engineer', '用 AI 分析卫星图'], ['Geoprocessing Specialist', 'ArcGIS 自动处理'], ['Spatial Data Engineer', '整理地图数据'], ['Spatial Data Scientist', '空间统计和预测'], ['GIS QA Engineer', '检查地图数据']],
+  'Apple 和 VR': [['macOS Spatial/Metal Engineer', 'Mac 和 Vision Pro 3D 渲染'], ['visionOS Spatial Engineer', 'Vision Pro 应用'], ['XR Immersive Developer', '网页 AR 和 VR'], ['XR Interface Architect', 'AR 和 VR 界面'], ['XR Cockpit Interaction Specialist', 'VR 座舱操作']]
+};
+// id 用名字定死，每台设备都一样，同步时才认得出是同一条
+function agents(){
+  if(!data['station-agents']){ data['station-agents'] = Object.entries(AGENTS).flatMap(([cat, list]) => list.map(([name, desc, star]) => ({id: 'ag-' + name, name, desc, cat, star: !!star}))); takeSnap('station-agents'); } // 初始清单不算改动
+  return data['station-agents'];
+}
+/* Agent-数据结束 */
+function agRow(a){
+  return `<div class="sk" data-aid="${esc(a.id)}"><button class="skn" data-act="ag-copy" title="复制">${esc(a.name)}</button>
+    <span><button type="button" class="skd tedit" data-act="ag-edit">${esc(a.desc || '添加说明…')}</button></span>
+    <div class="acts"><button class="star ${a.star ? 'on' : ''}" data-act="ag-star" aria-pressed="${!!a.star}" aria-label="${a.star ? '移出常用' : '标为常用'}">${STAR}</button><button data-act="ag-edit" aria-label="编辑 ${esc(a.name)}">${ICON.edit}</button><button data-act="ag-del" aria-label="删除 ${esc(a.name)}">${ICON.del}</button></div></div>`;
+}
+function renderAgents(){
+  const all = agents(), q = (ui.agq || '').toLowerCase(), cats = [...new Set(all.map(a => a.cat || '其他'))];
+  if(!cats.includes(ui.agcat)) ui.agcat = 'all';
+  $('agCats').innerHTML = ['all'].concat(cats).map(c => `<button data-c="${esc(c)}" class="${ui.agcat === c ? 'on' : ''}">${c === 'all' ? '全部' : esc(c)}</button>`).join('');
+  const shown = all.filter(a => (ui.agcat === 'all' || (a.cat || '其他') === ui.agcat) && (!q || [a.name, a.desc, a.cat].join(' ').toLowerCase().includes(q)));
+  const pins = shown.filter(a => a.star);
+  $('agPinBox').hidden = !pins.length;
+  $('agPinN').textContent = pins.length;
+  $('agPin').innerHTML = `<div class="sk-cat">${pins.map(agRow).join('')}</div>`;
+  $('agN').textContent = shown.length;
+  $('agList').innerHTML = cats.filter(c => shown.some(a => (a.cat || '其他') === c)).map(c => `<div class="sk-cat"><h3>${esc(c)}</h3>${shown.filter(a => (a.cat || '其他') === c).map(agRow).join('')}</div>`).join('')
+    || `<div class="empty" style="padding:18px 22px">${all.length ? '没有匹配的 agent' : '这里还没有 agent'}</div>`;
+}
+function openAgent(a){
+  openForm(a ? '编辑 agent' : '添加 agent', [
+    {k: 'name', label: '名字', value: a?.name, req: true},
+    {k: 'desc', label: '说明', value: a?.desc},
+    {k: 'cat', label: '类别', value: a?.cat ?? (ui.agcat === 'all' ? '' : ui.agcat), list: [...new Set(agents().map(x => x.cat))]}
+  ], v => {
+    const name = v.name.trim();
+    if(!name) return false;
+    if(agents().some(x => x !== a && x.name.toLowerCase() === name.toLowerCase())){ toast(`已经有 ${name} 了`); return false; }
+    const rec = {name, desc: v.desc, cat: v.cat || '其他'};
+    if(a) Object.assign(a, rec); else agents().push({id: uid(), ...rec, star: false});
+    persist('station-agents');
+  });
+}
+seg('agCats', 'c', v => { ui.agcat = v; renderAgents(); });
+$('agSearch').addEventListener('input', e => { ui.agq = e.target.value.trim(); renderAgents(); });
+$('p-agents').addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if(!b) return;
+  const a = agents().find(x => x.id === b.closest('[data-aid]')?.dataset.aid); if(!a) return;
+  if(b.dataset.act === 'ag-copy'){ try{ await navigator.clipboard.writeText(`派 ${a.name} 这个 agent：`); toast('已复制 ' + a.name); }catch(err){ toast('复制失败，浏览器不允许访问剪贴板'); } }
+  if(b.dataset.act === 'ag-star'){ a.star = !a.star; persist('station-agents'); }
+  if(b.dataset.act === 'ag-edit') openAgent(a);
+  if(b.dataset.act === 'ag-del'){ const i = agents().indexOf(a); agents().splice(i, 1); persist('station-agents'); toast('已删除 ' + a.name, () => { agents().splice(i, 0, a); persist('station-agents'); }); }
+});
+
 /* ---------- 灵感 ---------- */
 const ISTAT = {new: '新想法', think: '考虑中', done: '已转项目', drop: '放弃'};
 function renderIdeas(){
@@ -2738,22 +2817,22 @@ function renderAll(){
   ['pdom', 'ndom'].forEach(k => { if(gone(ui[k])) ui[k] = ''; });
   projects().forEach(p => { if(p.repo && p.repo !== normRepo(p.repo)) p.repo = normRepo(p.repo); }); // 旧数据或云端数据里可能是完整网址
   renderSide(); renderOverview(); renderDomainSpace(); renderGoals(); renderProjects(); renderReview();
-  renderServices(); renderNotes(); renderSkills(); renderIdeas(); renderVideos();
+  renderServices(); renderNotes(); renderSkills(); renderAgents(); renderIdeas(); renderVideos();
   if($('p-proj').classList.contains('on') && !document.activeElement?.closest?.('#projDetail form, #projDetail [data-addtask], #projDetail [data-tinp]')) renderProjDetail();
   syncNavActive();
 }
 
 /* ---------- 路由与返回 ---------- */
 /* 返回-开始（dev/test-nav.js 会抠这一段出来跑） */
-const PAGES = ['overview', 'domain', 'goals', 'projects', 'proj', 'services', 'notes', 'skills', 'ideas', 'videos', 'review', 'prefs'];
+const PAGES = ['overview', 'domain', 'goals', 'projects', 'proj', 'services', 'notes', 'skills', 'agents', 'ideas', 'videos', 'review', 'prefs'];
 // 子页面属于哪个领域：侧栏高亮、颜色、上一层都看这张表
-const SUB_OF = {ideas: 'interest', skills: 'interest', videos: 'industry:video', services: 'life'};
+const SUB_OF = {ideas: 'interest', skills: 'interest', agents: 'interest', videos: 'industry:video', services: 'life'};
 // 这三页每个领域都有，领域写在网址里（notes:study），刷新和后退才认得；不写就是全部，不算任何领域的
 const SCOPED = ['notes', 'goals', 'projects'];
 const scopeOf = h => SCOPED.includes(h.split(':')[0]) ? h.split(':').slice(1).join(':') : '';
 const scopeOk = (page, key) => (key !== 'work' || !sides().length) && key !== 'industry:video' && hasDomain(key) && (page !== 'goals' || /^(life$|study$|d-)/.test(key));
 const keyPage = key => 'domain-' + key;
-const PAGE_NAME = {overview: '今天', projects: '项目', services: '服务与费用', notes: '笔记', skills: 'Skill', ideas: '灵感箱', videos: '短视频', goals: '目标', review: '每周回顾', prefs: '设置'};
+const PAGE_NAME = {overview: '今天', projects: '项目', services: '服务与费用', notes: '笔记', skills: 'Skill', agents: 'Agent', ideas: '灵感箱', videos: '短视频', goals: '目标', review: '每周回顾', prefs: '设置'};
 const hasDomain = id => id === 'industry:video' ? videoOn() : id.startsWith('work:') ? sides().some(([k]) => 'work:' + k === id) : allDomains().some(d => d.id === id);
 // 网址里的 # 换成一定存在的页面；works 是旧书签
 function pageHash(h){
@@ -2977,7 +3056,7 @@ const open = id => { const d = $(id); if(!d.open) d.showModal(); d.querySelector
 const close = id => $(id).close();
 document.querySelectorAll('.sheet').forEach(sh => sh.addEventListener('click', e => { if(e.target === sh || e.target.closest('[data-close]')) close(sh.id); }));
 document.addEventListener('click', e => { const b = e.target.closest('[data-new]'); if(!b) return;
-  ({proj: () => openProj(null, pageScope('projects') || ui.pdom), goal: () => openGoal(null, pageScope('goals') || ui.gdom), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null)})[b.dataset.new](); });
+  ({proj: () => openProj(null, pageScope('projects') || ui.pdom), goal: () => openGoal(null, pageScope('goals') || ui.gdom), svc: () => openSvc(null), video: () => openVideo(null), note: () => openNote(null), skill: () => openSkill(null), agent: () => openAgent(null)})[b.dataset.new](); });
 
 $('p-status').innerHTML = STATUS.map(s => `<option value="${s[0]}">${s[1]}</option>`).join('');
 // 截图缩成 480×300：太长或太扁的整张放进去，其余填满
@@ -3537,7 +3616,7 @@ const cmdPages = () => [
   ...domOpts().map(([k, n]) => ({p: 'domain-' + k, label: n})),
   ...(sides().length ? [{p: 'domain-work', label: findDomain('work').name}] : []), {p: 'overview', label: '今天'}, {p: 'projects', label: '全部项目'}, {p: 'ideas', label: '灵感箱'},
   ...(videoOn() ? [{p: 'domain-industry:video', label: videoName()}] : []), {p: 'goals', label: '全部目标'}, {p: 'notes', label: '全部笔记'},
-  {p: 'skills', label: 'Skill'}, {p: 'services', label: '服务与费用'}, {p: 'review', label: '每周回顾'}, {p: 'prefs', label: '设置'}
+  {p: 'skills', label: 'Skill'}, {p: 'agents', label: 'Agent'}, {p: 'services', label: '服务与费用'}, {p: 'review', label: '每周回顾'}, {p: 'prefs', label: '设置'}
 ];
 let cmdItems = [], cmdAt = 0;
 
